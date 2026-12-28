@@ -158,17 +158,31 @@ internal class PhotoQueue(private val store: SessionStore, private val api: ApiC
 
     private suspend fun start(photo: SavedPhoto): WireCheck {
         photo.checkId?.let { return check(photo.productId, it) }
+        val sent = if (photo.uploadId != null) photo else uploaded(photo)
         return try {
-            send(photo)
-        } catch (failure: TraceSourceException) {
+            send(sent)
+        } catch (failure: TraceSourceException.Invalid) {
+            // Only this answer says that no check was made. After any other, a new key could make a second one.
             if (!failure.isUploadGone()) throw failure
-            // The address or the upload ran out. No check was made, so new keys are safe.
-            send(photo.copy(uploadId = null, uploadKey = newKey(), checkKey = newKey()).also { save(it) })
+            send(uploaded(renewed(sent)))
         }
     }
 
-    private suspend fun send(photo: SavedPhoto): WireCheck {
-        val sent = if (photo.uploadId != null) photo else photo.copy(uploadId = upload(photo)).also { save(it) }
+    private suspend fun uploaded(photo: SavedPhoto): SavedPhoto {
+        val (from, uploadId) = try {
+            photo to upload(photo)
+        } catch (failure: TraceSourceException) {
+            // The address ran out. No check was asked for yet, so new keys are safe.
+            if (!failure.isUploadGone() && !failure.isAddressRefused()) throw failure
+            renewed(photo).let { it to upload(it) }
+        }
+        return from.copy(uploadId = uploadId).also { save(it) }
+    }
+
+    private suspend fun renewed(photo: SavedPhoto) =
+        photo.copy(uploadId = null, uploadKey = newKey(), checkKey = newKey()).also { save(it) }
+
+    private suspend fun send(sent: SavedPhoto): WireCheck {
         val check = api.call(
             ApiRequest(
                 ApiMethod.POST, checksPath(sent.productId), key = IdempotencyKey(sent.checkKey),
@@ -227,11 +241,10 @@ internal class PhotoQueue(private val store: SessionStore, private val api: ApiC
     private fun TraceSourceException.isFinal() = this is TraceSourceException.Conflict ||
         this is TraceSourceException.Invalid || this is TraceSourceException.NotFound
 
-    private fun TraceSourceException.isUploadGone() = when (this) {
-        is TraceSourceException.UnexpectedAnswer -> status in 400..499
-        is TraceSourceException.Invalid -> fields.any { it.code == "UPLOAD_NOT_FOUND" }
-        else -> false
-    }
+    private fun TraceSourceException.isUploadGone() =
+        this is TraceSourceException.Invalid && fields.any { it.code == "UPLOAD_NOT_FOUND" }
+
+    private fun TraceSourceException.isAddressRefused() = this is TraceSourceException.UnexpectedAnswer && status in 400..499
 
     private suspend fun saved() = store.read(NAME, SavedPhotos.serializer()) ?: SavedPhotos()
     private suspend fun save(photo: SavedPhoto) = change { it.with(photo) }

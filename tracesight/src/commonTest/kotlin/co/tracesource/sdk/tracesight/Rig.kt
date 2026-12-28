@@ -24,6 +24,7 @@ import io.ktor.client.request.HttpResponseData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
 import kotlin.test.assertTrue
 import kotlin.test.fail
 import kotlin.time.Clock
@@ -56,6 +57,9 @@ class Rig(private val work: CoroutineDispatcher) {
 
     /** The next check is made, but its answer is lost on the way. */
     var losesNextCheckAnswer = false
+
+    /** The next checks are made, but the phone is told these instead. */
+    val nextCheckRefusals = mutableListOf<HttpStatusCode>()
     val filesWithToken = mutableListOf<String>()
 
     private val folder = Path(SystemTemporaryDirectory, "tracesight-${IdempotencyKey.random()}")
@@ -120,6 +124,10 @@ class Rig(private val work: CoroutineDispatcher) {
             losesNextCheckAnswer = false
             isOnline = false
             throw IOException("lost")
+        }
+        if (operation == "createTraceSightCheck") nextCheckRefusals.removeFirstOrNull()?.let { status ->
+            val wait = if (status == HttpStatusCode.Conflict) headersOf(HttpHeaders.RetryAfter, "1") else headersOf()
+            return respond("""{"error":{"code":"IDEMPOTENCY_KEY_IN_USE"}}""", status, wait)
         }
         respond(JsonObject(mapOf("data" to answer.data)).toString(), HttpStatusCode.fromValue(answer.status))
     }

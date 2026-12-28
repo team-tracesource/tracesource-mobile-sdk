@@ -5,6 +5,7 @@ import co.tracesource.sdk.TraceSourceException
 import co.tracesource.sdk.tracesight.picture.RawPhoto
 import co.tracesource.sdk.tracesight.picture.RetakeReason
 import co.tracesource.sdk.tracesight.testing.DrawnItem
+import io.ktor.http.HttpStatusCode
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -111,6 +112,32 @@ class TraceSightClientTest : PictureTest() {
         rig.losesNextCheckAnswer = true
         check("test-pass").assertWaitsFor<TraceSourceException.ConnectionFailed>()
         rig.isOnline = true
+        assertEquals(CheckResult.Pass, sight.sendWaiting().checks.single().result)
+        assertEquals(1, rig.server.checksMade)
+    }
+
+    @Test
+    fun waitsWhileTheFirstTryStillRuns() = runTest(time) {
+        repeat(2) { rig.nextCheckRefusals += HttpStatusCode.Conflict }
+        assertEquals(CheckResult.Pass, check("test-pass").check().result)
+        assertEquals(1, rig.server.checksMade)
+    }
+
+    @Test
+    fun keepsThePhotoWhenTheFirstTryRunsForLong() = runTest(time) {
+        repeat(3) { rig.nextCheckRefusals += HttpStatusCode.Conflict }
+        check("test-pass").assertWaitsFor<TraceSourceException.Busy>()
+        assertEquals(1, rig.photosOnDisk)
+        assertEquals(CheckResult.Pass, rig.restarted().sendWaiting().checks.single().result)
+        assertEquals(1, rig.server.checksMade)
+        assertEquals(0, rig.photosOnDisk)
+    }
+
+    /** Such as a proxy that gave up: the server may have made the check. */
+    @Test
+    fun anUnknownAnswerDoesNotMakeASecondCheck() = runTest(time) {
+        rig.nextCheckRefusals += HttpStatusCode.RequestTimeout
+        check("test-pass").assertWaitsFor<TraceSourceException.UnexpectedAnswer>()
         assertEquals(CheckResult.Pass, sight.sendWaiting().checks.single().result)
         assertEquals(1, rig.server.checksMade)
     }
