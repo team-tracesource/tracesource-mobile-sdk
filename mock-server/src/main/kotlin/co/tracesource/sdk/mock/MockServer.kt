@@ -16,6 +16,7 @@ import java.net.InetSocketAddress
 import java.net.URLDecoder
 import java.time.Clock
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executors
@@ -76,7 +77,7 @@ class MockServer(port: Int = 0, spec: String = bundledSpec(), private val clock:
     /** What the partner's own server would do after its own sign-in. */
     fun issueToken(customerId: String, userId: String): IssuedToken = synchronized(this) {
         val token = "mock-${UUID.randomUUID()}"
-        val expiresAt = clock.instant().plusSeconds(15 * 60)
+        val expiresAt = clock.instant().truncatedTo(ChronoUnit.SECONDS).plusSeconds(15 * 60) // whole seconds, as the Api
         tokens[token] = Token(Who(customerId, userId), expiresAt)
         IssuedToken(token, expiresAt.toString(), customerId, userId)
     }

@@ -8,6 +8,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class MockServerTest {
     private val mock = MockServer()
@@ -43,6 +44,11 @@ class MockServerTest {
         val unknown = call("POST", "/scheduling/me/leave-requests", token(), """{"firstDay":"2027-01-01","lastDay":"2027-01-02","reason":"x"}""", "12345678")
         assertEquals(422, unknown.statusCode())
         assertContains(unknown.body(), "UNKNOWN_FIELD")
+    }
+
+    @Test
+    fun `a token's end has whole seconds, as the Api sends it`() {
+        assertTrue(Regex("\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ").matches(mock.issueToken("hotel-12", "emp-101").expiresAt))
     }
 
     @Test

@@ -51,9 +51,7 @@ let names = ShiftNames(
     }
     let url = URL(string: "\(mock)/partner/token?customerId=\(person.customerID)&userId=\(person.userID)")!
     let answer = try JSONDecoder().decode(Answer.self, from: try await URLSession.shared.data(from: url).0)
-    let dates = ISO8601DateFormatter()
-    dates.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-    guard let expiresAt = dates.date(from: answer.expiresAt) else { throw URLError(.cannotParseResponse) }
+    guard let expiresAt = ISO8601DateFormatter().date(from: answer.expiresAt) else { throw URLError(.cannotParseResponse) }
     return EndUserToken(
         token: answer.token, expiresAt: expiresAt, customerID: answer.customerId, userID: answer.userId
     )

@@ -29,7 +29,7 @@ final class SwiftPackageTests: XCTestCase {
             let url = URL(string: "\(mock)/partner/token?customerId=\(person.customerID)&userId=\(person.userID)")!
             let token = try JSONDecoder().decode(Token.self, from: try await URLSession.shared.data(from: url).0)
             return EndUserToken(
-                token: token.token, expiresAt: Date().addingTimeInterval(900),
+                token: token.token, expiresAt: try XCTUnwrap(ISO8601DateFormatter().date(from: token.expiresAt)),
                 customerID: token.customerId, userID: token.userId
             )
         }
