@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An app can change or translate any of these by declaring the same name. -->
+<resources>
+    <string name="tracesource_today">Today</string>
+    <string name="tracesource_tomorrow">Tomorrow</string>
+    <string name="tracesource_loading">Loading shifts</string>
+    <string name="tracesource_empty">No shifts coming up</string>
+    <string name="tracesource_show_more">Show later weeks</string>
+    <string name="tracesource_try_again">Try again</string>
+    <string name="tracesource_ok">OK</string>
+    <string name="tracesource_offline_saved">Offline. Saved %1$s</string>
+    <string name="tracesource_offline">You are offline</string>
+    <string name="tracesource_sign_in">Sign in again to see your shifts</string>
+    <string name="tracesource_not_allowed">You cannot see this schedule</string>
+    <string name="tracesource_clock_refused">Your clock time was not accepted. Ask your manager.</string>
+    <string name="tracesource_other_problem">Something went wrong</string>
+    <string name="tracesource_clock_in">Clock in</string>
+    <string name="tracesource_clock_out">Clock out</string>
+    <string name="tracesource_at_work_since">At work since %1$s</string>
+    <string name="tracesource_will_be_sent">Saved. We send it when you are online.</string>
+    <string name="tracesource_next_day">next day</string>
+    <string name="tracesource_hours">%1$s h</string>
+    <string name="tracesource_local_time">%1$s time</string>
+</resources>

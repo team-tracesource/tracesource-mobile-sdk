@@ -1,0 +1,34 @@
+public final class co/tracesource/sdk/scheduling/ui/MyShiftsScreenKt {
+	public static final fun MyShiftsContent (Lco/tracesource/sdk/scheduling/myshifts/MyShiftsState;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lco/tracesource/sdk/scheduling/ui/MyShiftsTheme;Lco/tracesource/sdk/scheduling/ui/ShiftNames;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/runtime/Composer;II)V
+	public static final fun MyShiftsScreen (Lco/tracesource/sdk/scheduling/SchedulingClient;Landroidx/compose/ui/Modifier;Lco/tracesource/sdk/scheduling/ui/MyShiftsTheme;Lco/tracesource/sdk/scheduling/ui/ShiftNames;Lco/tracesource/sdk/scheduling/myshifts/MyShiftsOptions;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class co/tracesource/sdk/scheduling/ui/MyShiftsTheme {
+	public static final field $stable I
+	public static final field Companion Lco/tracesource/sdk/scheduling/ui/MyShiftsTheme$Companion;
+	public synthetic fun <init> (JJJJJJJJLandroidx/compose/ui/graphics/Shape;Landroidx/compose/ui/graphics/Shape;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAccent-0d7_KjU ()J
+	public final fun getBackground-0d7_KjU ()J
+	public final fun getButtonShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getCard-0d7_KjU ()J
+	public final fun getCardShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getNotice-0d7_KjU ()J
+	public final fun getOnAccent-0d7_KjU ()J
+	public final fun getOnNotice-0d7_KjU ()J
+	public final fun getQuietText-0d7_KjU ()J
+	public final fun getText-0d7_KjU ()J
+}
+
+public final class co/tracesource/sdk/scheduling/ui/MyShiftsTheme$Companion {
+	public final fun fromMaterial-GS6A5fE (JJJJJJJJLandroidx/compose/ui/graphics/Shape;Landroidx/compose/ui/graphics/Shape;Landroidx/compose/runtime/Composer;III)Lco/tracesource/sdk/scheduling/ui/MyShiftsTheme;
+}
+
+public final class co/tracesource/sdk/scheduling/ui/ShiftNames {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getRole ()Lkotlin/jvm/functions/Function1;
+	public final fun getSite ()Lkotlin/jvm/functions/Function1;
+}
+

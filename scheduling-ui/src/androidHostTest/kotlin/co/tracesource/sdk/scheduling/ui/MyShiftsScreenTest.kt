@@ -1,0 +1,153 @@
+package co.tracesource.sdk.scheduling.ui
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
+import co.tracesource.sdk.DataMode
+import co.tracesource.sdk.EndUserToken
+import co.tracesource.sdk.Person
+import co.tracesource.sdk.TraceSource
+import co.tracesource.sdk.TraceSourceConfig
+import co.tracesource.sdk.mock.Fault
+import co.tracesource.sdk.mock.MockServer
+import co.tracesource.sdk.scheduling.scheduling
+import org.junit.After
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.io.FileOutputStream
+import java.util.TimeZone
+import kotlin.time.Instant
+
+/** The real screen on the real SDK and the mock server. Set SDK_SHOTS to a folder to keep pictures. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w393dp-h852dp-xxhdpi")
+class MyShiftsScreenTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val mock = MockServer()
+    private val usual = TimeZone.getDefault()
+
+    @Before
+    fun setUp() = TimeZone.setDefault(TimeZone.getTimeZone("Europe/Stockholm"))
+
+    @After
+    fun tearDown() {
+        TimeZone.setDefault(usual)
+        mock.close()
+    }
+
+    private fun show(userId: String = "emp-101", theme: Boolean = false) {
+        val sdk = TraceSource(compose.activity, TraceSourceConfig(mock.apiAddress, DataMode.Test)) { person ->
+            val token = mock.issueToken(person.customerId, person.userId)
+            EndUserToken(token.token, Instant.parse(token.expiresAt), token.customerId, token.userId)
+        }
+        val scheduling = sdk.session(Person("hotel-12", userId)).scheduling
+        val names = ShiftNames(
+            role = { id -> id.replace('-', ' ').replaceFirstChar { it.uppercase() } },
+            site = { id -> id.split('-').joinToString(" ") { part -> part.replaceFirstChar { it.uppercase() } } },
+        )
+        compose.setContent {
+            MaterialTheme(lightColorScheme()) {
+                if (theme) {
+                    val own = MyShiftsTheme.fromMaterial(
+                        accent = Color(0xFF0B5D3B), card = Color(0xFFF1F5EE), background = Color.White,
+                        cardShape = RoundedCornerShape(6.dp), buttonShape = RoundedCornerShape(6.dp),
+                    )
+                    MyShiftsScreen(scheduling, names = names, theme = own)
+                } else {
+                    MyShiftsScreen(scheduling, names = names)
+                }
+            }
+        }
+    }
+
+    private fun waitFor(text: String) =
+        compose.waitUntil(20_000) { compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
+
+    private fun picture(name: String) {
+        val folder = System.getenv("SDK_SHOTS") ?: return
+        compose.waitForIdle()
+        val view = compose.activity.window.decorView
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        compose.runOnUiThread { view.draw(Canvas(bitmap)) }
+        File(folder).mkdirs()
+        FileOutputStream(File(folder, "android-$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test
+    fun showsShiftsAndClocksInAndOut() {
+        show()
+        waitFor("Clock in")
+        compose.onNodeWithText("Today").assertIsDisplayed()
+        picture("shifts")
+        compose.onNodeWithText("Clock in").performClick()
+        waitFor("At work since")
+        picture("at-work")
+        compose.onNodeWithText("Clock out").performClick()
+        waitFor("Clock in")
+        // The button turns around before the server has answered.
+        compose.waitUntil(5_000) { mock.calls.map { it.operationId }.containsAll(listOf("clockIn", "clockOut")) }
+    }
+
+    @Test
+    fun saysWhenThereIsNothing() {
+        show("emp-900")
+        waitFor("No shifts")
+        picture("empty")
+    }
+
+    @Test
+    fun loadingThenOfflineWithNothingSaved() {
+        mock.close()
+        show()
+        compose.onNodeWithContentDescription("Loading shifts").assertIsDisplayed()
+        picture("loading")
+        waitFor("You are offline")
+        picture("offline-nothing-saved")
+    }
+
+    @Test
+    fun offlineKeepsTheListAndTheTap() {
+        show()
+        waitFor("Clock in")
+        mock.close()
+        compose.onNodeWithText("Clock in").performClick()
+        waitFor("We send it when you are online")
+        compose.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.STARTED)
+        compose.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+        waitFor("Offline. Saved")
+        compose.onNodeWithText("Today").assertIsDisplayed()
+        picture("offline")
+    }
+
+    @Test
+    fun takesThePartnersColours() {
+        mock.faults += Fault("clockIn", status = 409)
+        show(theme = true)
+        waitFor("Clock in")
+        compose.onNodeWithText("Clock in").performClick()
+        waitFor("not accepted")
+        picture("own-theme-clock-refused")
+        compose.onNodeWithText("OK").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("not accepted", substring = true).fetchSemanticsNodes().isEmpty() }
+    }
+}
