@@ -43,7 +43,7 @@ public class TraceSource @InternalTraceSourceApi constructor(
 
     private fun newSession(person: Person): Session {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        val tokens = TokenSource(person, tokenProvider, scope, clock)
+        val tokens = TokenSource(person, config.mode, tokenProvider, scope, clock)
         return Session(
             person = person,
             clock = clock,
@@ -77,15 +77,20 @@ public class Session internal constructor(
     public suspend fun awaitSignOut(): Unit = signedOut.await()
 
     /**
-     * Forgets the token and deletes this person's offline copy, including clock-ins and photos that
-     * were not sent yet. Calls still running end with [TraceSourceException.SignedOut].
+     * Forgets the token and deletes this person's copy on the phone. Calls still running end with
+     * [TraceSourceException.SignedOut].
+     *
+     * If clock times or photos were not sent yet, it changes nothing and answers [SignOut.Waiting]: the
+     * person is **still signed in**. Send them and sign out again, or pass [deleteUnsent] to drop them.
      */
-    public suspend fun signOut() {
+    public suspend fun signOut(deleteUnsent: Boolean = false): SignOut {
+        store.close(deleteUnsent)?.let { return it }
         api.close()
         scope.cancel()
         onSignedOut(this)
         signedOut.complete(Unit)
-        store.closeAndDelete()
+        store.delete()
+        return SignOut.Done
     }
 
     /** One instance of each product per session, so two screens share one clock-in queue. */

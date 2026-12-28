@@ -7,9 +7,10 @@ public final class co/tracesource/sdk/DataMode : java/lang/Enum {
 }
 
 public final class co/tracesource/sdk/EndUserToken {
-	public fun <init> (Ljava/lang/String;Lkotlin/time/Instant;Ljava/lang/String;Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Lkotlin/time/Instant;Lco/tracesource/sdk/DataMode;Ljava/lang/String;Ljava/lang/String;)V
 	public final fun getCustomerId ()Ljava/lang/String;
 	public final fun getExpiresAt ()Lkotlin/time/Instant;
+	public final fun getMode ()Lco/tracesource/sdk/DataMode;
 	public final fun getToken ()Ljava/lang/String;
 	public final fun getUserId ()Ljava/lang/String;
 	public fun toString ()Ljava/lang/String;
@@ -55,7 +56,24 @@ public final class co/tracesource/sdk/Person {
 
 public final class co/tracesource/sdk/Session {
 	public final fun getPerson ()Lco/tracesource/sdk/Person;
-	public final fun signOut (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun signOut (ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun signOut$default (Lco/tracesource/sdk/Session;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public abstract interface class co/tracesource/sdk/SignOut {
+}
+
+public final class co/tracesource/sdk/SignOut$Done : co/tracesource/sdk/SignOut {
+	public static final field INSTANCE Lco/tracesource/sdk/SignOut$Done;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/SignOut$Waiting : co/tracesource/sdk/SignOut {
+	public final fun getPhotos ()I
+	public final fun getRefusedTaps ()I
+	public final fun getTaps ()I
 }
 
 public final class co/tracesource/sdk/StorageFolder {
@@ -137,6 +155,10 @@ public final class co/tracesource/sdk/TraceSourceException$UnexpectedAnswer : co
 	public fun <init> (ILjava/lang/String;)V
 	public final fun getRequestId ()Ljava/lang/String;
 	public final fun getStatus ()I
+}
+
+public final class co/tracesource/sdk/TraceSourceException$WrongMode : co/tracesource/sdk/TraceSourceException {
+	public fun <init> ()V
 }
 
 public final class co/tracesource/sdk/TraceSourceException$WrongPerson : co/tracesource/sdk/TraceSourceException {

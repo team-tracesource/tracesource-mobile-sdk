@@ -5,7 +5,7 @@ import XCTest
 
 /// The whole photo check from Swift. `StillCamera` shows one drawn photo; no real camera is used.
 final class TraceSightTests: MockTestCase {
-    private let product = "box-a"
+    private let product = "test-product"
 
     override func tearDown() async throws { try await mock.tell("online") }
 
@@ -66,7 +66,11 @@ final class TraceSightTests: MockTestCase {
         try await mock.tell("offline")
         _ = try await sight.check(productID: product, photo: photo)
         XCTAssertEqual(try photosOnDisk(), 1)
-        try await session.signOut()
+        let waits = try await session.signOut()
+        XCTAssertEqual(waits, .waiting(taps: 0, refusedTaps: 0, photos: 1))
+        XCTAssertEqual(try photosOnDisk(), 1)
+        let out = try await session.signOut(deleteUnsent: true)
+        XCTAssertEqual(out, .done)
         XCTAssertEqual(try photosOnDisk(), 0)
         let failure = await kind { _ = try await sight.sendWaiting() }
         XCTAssertEqual(failure, .signedOut)
@@ -230,7 +234,7 @@ final class TraceSightTests: MockTestCase {
             try await wait(for: model) { if case .noCamera(let needs) = $0 { needs == (opening == .noPermission) } else { false } }
             try await draw(model, name, item)
         }
-        let notReady = CheckModel(sight, productID: "box-b", camera: StillCamera(photo: item))
+        let notReady = CheckModel(sight, productID: "product-without-version", camera: StillCamera(photo: item))
         notReady.start()
         try await wait(for: notReady) { if case .cannotStart(.notReady) = $0 { true } else { false } }
         try await draw(notReady, "16-not-ready", item)
@@ -246,7 +250,8 @@ final class TraceSightTests: MockTestCase {
         model.take()
         try await wait(for: model) { if case .finished(let now) = $0 { now.photo != nil } else { false } }
         // The next person must not see the photo.
-        try await session.signOut()
+        let out = try await session.signOut()
+        XCTAssertEqual(out, .done)
         try await wait(for: model) { if case .cannotStart(.signInNeeded) = $0 { true } else { false } }
         model.start()
         model.take()

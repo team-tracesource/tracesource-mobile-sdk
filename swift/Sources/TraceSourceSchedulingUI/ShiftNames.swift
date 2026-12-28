@@ -1,4 +1,5 @@
 import Foundation
+import TraceSourceScheduling
 @_exported import TraceSourceUI
 
 /// Turns your ids into names. The API holds ids only.
@@ -28,7 +29,17 @@ public struct MyShiftsTexts: Sendable {
     public var notUpdated: @Sendable (_ time: String) -> String = { "Could not update. Saved \($0)" }
     public var signIn = "Sign in again to see your shifts"
     public var notAllowed = "You cannot see this schedule"
-    public var clockRefused = "Your clock time was not accepted. Ask your manager."
+    public var refusal: @Sendable (ClockRefusal) -> String = {
+        switch $0 {
+        case .alreadyClockedIn: "You are already clocked in"
+        case .notClockedIn: "You are not clocked in"
+        case .inFuture: "Check the clock on this phone"
+        case .tooOld: "Too long ago. Ask your manager."
+        case .outBeforeIn: "This is before you clocked in"
+        case .overlaps: "This overlaps another time. Ask your manager."
+        case .other: "Your clock time was not accepted. Ask your manager."
+        }
+    }
     public var otherProblem = "Something went wrong"
     public var clockIn = "Clock in"
     public var clockOut = "Clock out"

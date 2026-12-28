@@ -60,6 +60,10 @@ public class ApiRequest(
     }
 }
 
+/** [retryAfter] is set when the work is not finished and the server said when to look again. */
+@InternalTraceSourceApi
+public class Reply<T> internal constructor(public val data: T, public val retryAfter: Duration?)
+
 @InternalTraceSourceApi
 public class FileAnswer internal constructor(public val status: Int, public val bytes: ByteArray)
 
@@ -80,13 +84,15 @@ public class ApiClient internal constructor(
     }
 
     /** Sends [request] and reads `data` from the answer. */
-    public suspend fun <T> call(request: ApiRequest, answer: KSerializer<T>): T {
+    public suspend fun <T> call(request: ApiRequest, answer: KSerializer<T>): T = reply(request, answer).data
+
+    public suspend fun <T> reply(request: ApiRequest, answer: KSerializer<T>): Reply<T> {
         val reply = send(request)
         val text = readText(reply)
         ensureOpen()
         // The cause is dropped on purpose: it quotes the answer, which holds personal data.
         return try {
-            json.decodeFromString(Answer.serializer(answer), text).data
+            Reply(json.decodeFromString(Answer.serializer(answer), text).data, reply.retryAfter())
         } catch (_: RuntimeException) {
             throw TraceSourceException.UnexpectedAnswer(reply.status.value, null)
         }

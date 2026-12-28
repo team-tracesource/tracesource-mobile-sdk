@@ -47,7 +47,8 @@ public class CheckedRegion internal constructor(
 
 public class DecisionMade internal constructor(
     public val decision: Decision,
-    public val decidedBy: String,
+    /** The person, or null when your server did not say. */
+    public val decidedBy: String?,
     public val decidedAt: Instant,
     public val note: String?,
 )
@@ -68,6 +69,10 @@ public class CheckSummary internal constructor(
     public val createdAt: Instant,
 )
 
+/** Checks of the same item before this one. A pass after these may only mean that someone tried until it passed. */
+@ConsistentCopyVisibility
+public data class EarlierChecks internal constructor(val fail: Int, val review: Int)
+
 public class Check internal constructor(
     public val summary: CheckSummary,
     public val regions: List<CheckedRegion>,
@@ -75,6 +80,8 @@ public class Check internal constructor(
     public val decision: DecisionMade?,
     /** The check this one replaces. */
     public val replaces: String?,
+    /** Null without an item id, or when there were none that failed or needed a person. */
+    public val earlierChecks: EarlierChecks?,
     internal val photoUrl: String?,
 ) {
     public val id: String get() = summary.id

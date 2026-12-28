@@ -25,8 +25,9 @@ public class FakeRefusal(public val status: Int, public val code: String, public
 
 /**
  * The calls of openapi/tracesight.yaml and its photo storage, in memory. **It inspects nothing.** The item ids `test-pass`,
- * `test-fail`, `test-review` and `test-retake` give that result, as in the contract. Any other photo is measured for
- * light, shine, place and blur, and then always needs a person, because there is no engine here to judge it.
+ * `test-fail`, `test-review` and `test-retake` give that result, as in the contract, and on [TEST_PRODUCT] every other
+ * one gives a review. Any other photo is measured for light, shine, place and blur, and then always needs a person,
+ * because there is no engine here to judge it.
  *
  * It has no lock: call it from one thread at a time.
  *
@@ -53,7 +54,7 @@ public class FakeTraceSight(private val address: () -> String, private val clock
         val photo: ByteArray, val at: Instant, var looksLeft: Int, var decision: JsonObject? = null,
     )
     private class Link(val until: Instant, val photo: () -> ByteArray?)
-    private class Upload(val customerId: String, var jpeg: ByteArray? = null)
+    private class Upload(val customerId: String, val userId: String, var jpeg: ByteArray? = null, var isUsed: Boolean = false)
 
     private val products = mutableMapOf<Product, Boolean>()
     private val checks = mutableListOf<Made>()
@@ -69,19 +70,31 @@ public class FakeTraceSight(private val address: () -> String, private val clock
 
     /** Runs one call by its `operationId`. @throws FakeRefusal when the server would say no. */
     public fun run(operation: String, customerId: String, userId: String, path: Map<String, String>, body: JsonObject): FakeAnswer {
-        if (operation == "createTraceSightUpload") return FakeAnswer(201, newUpload(customerId))
+        if (operation == "createTraceSightUpload") return FakeAnswer(201, newUpload(customerId, userId))
         val product = Product(customerId, path.getValue("productId"))
         val hasVersion = products[product] ?: missing()
         fun check() = checks.find { it.id == path["checkId"] && it.product == product } ?: missing()
         return when (operation) {
             "getTraceSightCamera" -> if (hasVersion) FakeAnswer(200, camera()) else throw FakeRefusal(409, "NO_VERSION_IN_USE")
-            "createTraceSightCheck" -> newCheck(product, body).let { FakeAnswer(if (it.looksLeft > 0) 202 else 201, json(it)) }
+            "createTraceSightCheck" -> made(newCheck(product, userId, body))
             "listTraceSightChecks" -> FakeAnswer(200, waiting(product))
             "getTraceSightCheck" -> check().let { if (it.looksLeft > 0) it.looksLeft--; FakeAnswer(200, json(it)) }
             "decideTraceSightCheck" -> check().let { decide(it, userId, body); FakeAnswer(200, json(it)) }
             else -> throw FakeRefusal(500, "FAKE_GAP")
         }
     }
+
+    /** For a key that was used before, with its [first] answer: the same upload with a new address, or the check as it is now. */
+    public fun again(first: FakeAnswer): FakeAnswer {
+        first.data.text("uploadId")?.let { id ->
+            if (uploads[id]?.isUsed != false) uploadIsGone()
+            return FakeAnswer(first.status, json(id))
+        }
+        val check = checks.find { it.id == first.data.text("checkId") } ?: return first
+        return if (first.status == 200) FakeAnswer(200, json(check)) else made(check)
+    }
+
+    private fun made(check: Made) = FakeAnswer(if (check.looksLeft > 0) 202 else 201, json(check))
 
     /** Photo storage. Answers with a status. */
     public fun put(id: String, contentType: String?, bytes: ByteArray): Int {
@@ -107,23 +120,35 @@ public class FakeTraceSight(private val address: () -> String, private val clock
     private fun newId(kind: String) = "${kind}_${++numbers}"
     private fun missing(): Nothing = throw FakeRefusal(404, "NOT_FOUND")
 
-    private fun newUpload(customerId: String): JsonObject {
+    private fun newUpload(customerId: String, userId: String): JsonObject {
         val id = newId("upl")
-        uploads[id] = Upload(customerId)
-        return JsonObject(
-            newLink(id) { null } + buildJsonObject {
-                put("uploadId", id)
-                put("method", "PUT")
-                putJsonObject("headers") { put("Content-Type", JPEG) }
-            },
-        )
+        uploads[id] = Upload(customerId, userId)
+        return json(id)
     }
 
-    private fun newCheck(product: Product, body: JsonObject): Made {
-        val jpeg = uploads[body.text("photo")]?.takeIf { it.customerId == product.customerId }?.jpeg
-            ?: throw FakeRefusal(422, "VALIDATION_FAILED", "photo" to "UPLOAD_NOT_FOUND")
+    private fun json(uploadId: String) = JsonObject(
+        newLink(uploadId) { null } + buildJsonObject {
+            put("uploadId", uploadId)
+            put("method", "PUT")
+            putJsonObject("headers") { put("Content-Type", JPEG) }
+        },
+    )
+
+    private fun uploadIsGone(): Nothing = throw FakeRefusal(422, "VALIDATION_FAILED", "photo" to "UPLOAD_NOT_FOUND")
+
+    /** One upload makes one check, for the person who sent it. */
+    private fun take(upload: Upload?, product: Product, userId: String): ByteArray {
+        if (upload == null || upload.isUsed || upload.customerId != product.customerId || upload.userId != userId) uploadIsGone()
+        val jpeg = upload.jpeg ?: uploadIsGone()
+        upload.isUsed = true
+        upload.jpeg = null
+        return jpeg
+    }
+
+    private fun newCheck(product: Product, userId: String, body: JsonObject): Made {
+        val jpeg = take(uploads[body.text("photo")], product, userId)
         val itemId = body.text("itemId")
-        val fixed = itemId?.takeIf { it in FIXED }?.removePrefix("test-")
+        val fixed = itemId?.takeIf { it in FIXED }?.removePrefix("test-") ?: "review".takeIf { product.id == TEST_PRODUCT }
         val reason = if (fixed == null) whyNot(jpeg) else "alignment".takeIf { fixed == "retake" }
         val result = fixed ?: if (reason == null) "review" else "retake"
         return Made(newId("chk"), product, itemId, body.text("replaces"), result, reason, jpeg, clock.now(), looksBeforeResult).also { checks += it }
@@ -171,7 +196,7 @@ public class FakeTraceSight(private val address: () -> String, private val clock
                 put("guide", box(guide!!))
             }
         }
-        if (sendsGoodPhoto) put("goodPhoto", newLink(newId("good")) { goodPhoto })
+        put("goodPhoto", if (sendsGoodPhoto) newLink(newId("good")) { goodPhoto } else JsonNull)
     }
 
     private fun summary(check: Made) = buildJsonObject {
@@ -195,15 +220,23 @@ public class FakeTraceSight(private val address: () -> String, private val clock
             put("retake", check.reason?.takeIf { isDone }?.let { buildJsonObject { put("reason", it); put("message", "Take it again.") } } ?: JsonNull)
             put("decision", check.decision ?: JsonNull)
             put("replaces", check.replaces)
+            put("earlierChecks", check.itemId?.let { earlier(check) } ?: JsonNull)
             put("photo", newLink(newId("photo")) { check.photo })
             put("failure", JsonNull)
         },
     )
 
-    private companion object {
-        const val JPEG = "image/jpeg"
-        val LINK_WORKS = 5.minutes
-        val FIXED = setOf("test-pass", "test-fail", "test-review", "test-retake")
+    private fun earlier(check: Made) = buildJsonObject {
+        val before = checks.takeWhile { it !== check }.filter { it.product == check.product && it.itemId == check.itemId && it.looksLeft == 0 }
+        listOf("fail", "review").forEach { result -> put(result, before.count { it.result == result }) }
+    }
+
+    public companion object {
+        /** With a test key it is there for every customer. */
+        public const val TEST_PRODUCT: String = "test-product"
+        private const val JPEG = "image/jpeg"
+        private val LINK_WORKS = 5.minutes
+        private val FIXED = setOf("test-pass", "test-fail", "test-review", "test-retake")
     }
 }
 

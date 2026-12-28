@@ -66,7 +66,7 @@ namespace StandIn
         }
     }
 
-    public sealed class AskForLeave : StaffCall
+    public sealed class RequestLeave : StaffCall
     {
         public override void Configure() { Post("/scheduling/me/leave-requests"); Open(changes: true); }
 
@@ -88,7 +88,7 @@ namespace StandIn
         public override Task HandleAsync(CancellationToken ct) => Page("req_");
     }
 
-    public sealed class Withdraw : StaffCall
+    public sealed class WithdrawRequest : StaffCall
     {
         public override void Configure() { Delete("/scheduling/me/requests/{requestId}"); Open(); }
 
@@ -112,7 +112,11 @@ namespace StandIn
             // Without the token on purpose: work that has started goes on when the phone hangs up.
             if (body.ShiftId == "slow") await Task.Delay(TimeSpan.FromSeconds(9), CancellationToken.None);
             var id = $"tim_{Guid.NewGuid():N}";
-            await this.SendSuccessAsync(Keep(id, new { entryId = id, shiftId = body.ShiftId, clockedInAt = body.At.UtcDateTime, sentLate = false }), statusCode: 201, ct: ct);
+            await this.SendSuccessAsync(Keep(id, new
+            {
+                entryId = id, staffId = HttpContext.DeveloperCaller().UserId, shiftId = body.ShiftId, clockedInAt = body.At.UtcDateTime,
+                status = "open", receivedInAt = DateTime.UtcNow, sentLate = false,
+            }), statusCode: 201, ct: ct);
         }
     }
 

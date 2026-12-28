@@ -7,15 +7,17 @@ info:
     **This is a design, not a live API.** Nothing in this file answers a call today. Each operation has `x-status`:
 
     - `exists`: works now, as written here
-    - `needs-change`: code exists, but not in this shape
+    - `needs change`: code exists, but not in this shape
     - `new`: not built
 
     `x-engine` names the inspection engine command behind an operation, when there is one.
-    `x-release: later` is not part of the first release.
 
     Shared rules (keys, errors, paging, retries, limits, webhooks, test mode, versions) are in `../api.md`.
     The shared `Access` and `Webhooks` calls (customers, end-user tokens, adding a webhook) are written out in `scheduling.yaml`.
     The guide to this file is `../tracesight.md`.
+
+    Your server names the customer in the address of every call, with `customerId`. A phone never does: its token already names
+    the customer, and sending `customerId` with it is refused with 422. The shared code checks this once, for every call.
 
     TraceSight looks only at the regions a person has set. It says nothing about the rest of the item.
     When it is not sure, a person looks. It judges the item, never the person who made it, packed it or took the photo.
@@ -35,22 +37,29 @@ tags:
     description: What a photo has to meet, so the phone can say so before it sends.
   - name: Checks
     description: One photo of one item, and what came of it.
-  - name: Training
-    description: Later. Teaching TraceSight from many photos.
 
 paths:
   /tracesight/uploads:
-    parameters: [{ $ref: '#/components/parameters/CustomerId' }]
+    parameters: [{ $ref: '#/components/parameters/ServerCustomerId' }]
     post:
       tags: [Photos]
       operationId: createTraceSightUpload
       security: [{ serverKey: ['tracesight:write'] }, { endUserToken: ['tracesight:capture'] }]
       summary: Ask for an upload address
       description: |
-        Answers with an address that takes one JPEG. Send the file there with `PUT` and the given headers, without your key.
-        Then use its `uploadId`. An upload that nothing uses is deleted after 24 hours.
-      x-status: needs-change
-      x-status-note: The Api makes such addresses today (`Endpoints/Assets/CreatePresignedUploadEndpoint.cs`), but refuses these keys there, sets no size limit and lets the caller choose the bucket.
+        Answers with an address that takes one JPEG, for 5 minutes. Send the file there with `PUT` and the given headers, without
+        your key. The file must have exactly the size you gave. Then use its `uploadId`.
+
+        An upload can be used once, by the person who sent it. When a check or a version uses it, we make our own copy, turned
+        upright and without location or phone details. That copy is judged and kept, and the file you sent is deleted. So a photo
+        cannot be changed after it was judged. An upload that nothing uses is deleted after 24 hours.
+
+        Repeat the call with the same `Idempotency-Key` to get the same upload with a new address. If the upload is used or gone
+        you get 422 `UPLOAD_NOT_FOUND`: start again with a new key.
+
+        At most 60 unused uploads for one person, and 200 for one customer. After that you get 429 `TOO_MANY_UPLOADS`.
+      x-status: needs change
+      x-status-note: The Api makes such addresses today (`Endpoints/Assets/CreatePresignedUploadEndpoint.cs`), but refuses these keys there, sets no size limit and lets the caller choose the bucket. Signing the exact size must first be tried on our photo storage.
       parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
       requestBody:
         required: true
@@ -71,7 +80,7 @@ paths:
                   method: PUT
                   url: https://uploads.example.com/tracesight/upl_8sK2mQ4v?signature=example
                   headers: { Content-Type: image/jpeg }
-                  expiresAt: '2027-02-03T09:25:00Z'
+                  expiresAt: '2027-02-03T09:15:00Z'
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -83,8 +92,9 @@ paths:
     get:
       tags: [Products]
       operationId: listTraceSightProducts
-      security: [{ serverKey: ['tracesight:read'] }, { endUserToken: ['tracesight:capture'] }, { endUserToken: ['tracesight:review'] }]
+      security: [{ serverKey: ['tracesight:read'] }]
       summary: List products
+      description: With `waitingForReview`, so your app can show a reviewer which product to open.
       x-status: new
       parameters:
         - { $ref: '#/components/parameters/Cursor' }
@@ -103,6 +113,7 @@ paths:
                   nextCursor: null
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
         '429': { $ref: '#/components/responses/TooMany' }
 
   /tracesight/products/{productId}:
@@ -115,7 +126,9 @@ paths:
       description: |
         The id is yours. Sending it twice is safe, so it needs no `Idempotency-Key`. If the design of the item changes so that
         old photos no longer fit, add a new product.
-      x-status: needs-change
+
+        With a test key, `test-product` is already there for every customer. It is fixed: changing it is refused with 422.
+      x-status: needs change
       x-status-note: The engine keeps products, but only with lowercase ids and a revision, and without a name. No public address calls it.
       x-engine: inspect_product_add
       requestBody:
@@ -141,7 +154,7 @@ paths:
     get:
       tags: [Products]
       operationId: getTraceSightProduct
-      security: [{ serverKey: ['tracesight:read'] }, { endUserToken: ['tracesight:capture'] }, { endUserToken: ['tracesight:review'] }]
+      security: [{ serverKey: ['tracesight:read'] }]
       summary: Read a product
       x-status: new
       responses:
@@ -156,6 +169,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
         '429': { $ref: '#/components/responses/TooMany' }
 
   /tracesight/products/{productId}/versions:
@@ -165,7 +179,7 @@ paths:
       operationId: listTraceSightVersions
       security: [{ serverKey: ['tracesight:read'] }]
       summary: List versions
-      x-status: needs-change
+      x-status: needs change
       x-engine: inspect_reference_status
       parameters:
         - { $ref: '#/components/parameters/Cursor' }
@@ -185,6 +199,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
         '429': { $ref: '#/components/responses/TooMany' }
     post:
       tags: [Versions]
@@ -195,11 +210,15 @@ paths:
         Send the whole set-up at once: one photo of a good item, at least 5 landmarks, the regions, at least 2 more photos of
         good items, and at least 2 examples you know the answer to. At least one example must be a faulty item.
 
-        All photos must be the same size as the good photo. Nothing is kept when an example comes out differently from what
-        you said: the answer is 422 `EXAMPLES_DISAGREE` and names them.
+        The good photo sets the size for every later photo. If its long side is over 2,048 pixels we scale it down to that.
+        All other photos must have the same shape. We turn and scale larger ones. A photo that is smaller, or has another shape,
+        is refused with 422 `PHOTO_SIZE`. One version takes at most 60 photos in all, dial photos included.
+
+        Nothing is kept when an example comes out differently from what you said: the answer is 422 `EXAMPLES_DISAGREE` and names
+        them. Your uploads are then still unused, so you can correct the set-up and send it again with a new key.
 
         The new version is a `draft`. It checks nothing until a person turns it on.
-      x-status: needs-change
+      x-status: needs change
       x-status-note: The engine does this today with raw pixels and whole-pixel boxes. It takes no JPEG.
       x-engine: inspect_reference_add
       parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
@@ -313,6 +332,14 @@ paths:
                       message: An example did not come out as you said.
                       requestId: req_5f3
                       errors: [{ path: 'examples[1]', code: EXAMPLE_DISAGREES, message: You said fail. TraceSight said review. }]
+                size:
+                  summary: A photo has another shape
+                  value:
+                    error:
+                      code: VALIDATION_FAILED
+                      message: A photo does not fit the good photo.
+                      requestId: req_5fa
+                      errors: [{ path: 'goodPhotos[0]', code: PHOTO_SIZE, message: Use the same shape as the good photo. }]
         '429': { $ref: '#/components/responses/TooMany' }
         '503': { $ref: '#/components/responses/Unavailable' }
 
@@ -326,7 +353,7 @@ paths:
       operationId: getTraceSightVersion
       security: [{ serverKey: ['tracesight:read'] }]
       summary: Read a version with its set-up
-      x-status: needs-change
+      x-status: needs change
       x-status-note: The engine lists versions, but its answer leaves out the boxes and the photo.
       x-engine: inspect_reference_status
       responses:
@@ -376,6 +403,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
         '429': { $ref: '#/components/responses/TooMany' }
 
   /tracesight/products/{productId}/versions/{version}/use:
@@ -391,7 +419,7 @@ paths:
       description: |
         A person confirms the regions, and new checks use this version. The one before becomes `older`.
         Use an older version's number to go back to it. Turning on the version in use changes nothing.
-      x-status: needs-change
+      x-status: needs change
       x-status-note: The engine confirms a draft and then uses the newest confirmed version. Going back needs the server to remember which version is in use and name it on each check.
       x-engine: inspect_reference_confirm
       parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
@@ -419,7 +447,7 @@ paths:
         '429': { $ref: '#/components/responses/TooMany' }
 
   /tracesight/products/{productId}/camera:
-    parameters: [{ $ref: '#/components/parameters/ProductId' }, { $ref: '#/components/parameters/CustomerId' }]
+    parameters: [{ $ref: '#/components/parameters/ProductId' }, { $ref: '#/components/parameters/ServerCustomerId' }]
     get:
       tags: [Camera]
       operationId: getTraceSightCamera
@@ -428,6 +456,9 @@ paths:
       description: |
         Read this when the camera opens. Scale the photo to `photoSize` first, then measure it, then send it.
         The limits belong to the version in use. The server measures again and has the last word.
+
+        With a test key, `test-product` always has a version in use, a good photo and fixed limits. So you can build the camera
+        screen without setting up a product.
       x-status: new
       x-status-note: The engine stores these limits with each version, but no command returns them on their own.
       responses:
@@ -441,6 +472,7 @@ paths:
                 data:
                   version: 1
                   photoSize: { width: 1600, height: 1200 }
+                  goodPhoto: { url: 'https://photos.example.com/good?signature=example', expiresAt: '2027-02-01T08:45:00Z' }
                   limits:
                     blurMinVariance: 100
                     glareLevel: 250
@@ -451,7 +483,6 @@ paths:
                     framingMinMargin: 0.01
                     framingMinIou: 0.5
                     guide: { x: 0.04, y: 0.05, width: 0.92, height: 0.893 }
-                  goodPhoto: { url: 'https://photos.example.com/good?signature=example', expiresAt: '2027-02-01T08:45:00Z' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -461,17 +492,18 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorAnswer' }
               example: { error: { code: NO_VERSION_IN_USE, message: Turn on a version first., requestId: req_5f4 } }
+        '422': { $ref: '#/components/responses/Invalid' }
         '429': { $ref: '#/components/responses/TooMany' }
 
   /tracesight/products/{productId}/checks:
-    parameters: [{ $ref: '#/components/parameters/ProductId' }, { $ref: '#/components/parameters/CustomerId' }]
+    parameters: [{ $ref: '#/components/parameters/ProductId' }, { $ref: '#/components/parameters/ServerCustomerId' }]
     get:
       tags: [Checks]
       operationId: listTraceSightChecks
       security: [{ serverKey: ['tracesight:read'] }, { endUserToken: ['tracesight:review'] }]
       summary: List checks
       description: Newest first. Use `waiting=true` for the ones a person still has to look at.
-      x-status: needs-change
+      x-status: needs change
       x-status-note: The engine returns only the latest few checks, without filters.
       x-engine: inspect_reference_status
       parameters:
@@ -508,11 +540,17 @@ paths:
         Waits up to 10 seconds. `201` means the check is finished. `202` means it is still `running`: read it again, or wait
         for the webhook. The body has the same shape both times.
 
-        Send the same `Idempotency-Key` when you retry the same photo. You get the first check back.
+        Send the same `Idempotency-Key` when you retry the same photo. You get the first check back, as it is now.
+
+        We turn and scale a photo that is larger than the good photo and has the same shape. A photo that is smaller, or has
+        another shape, comes back as `retake` with `wrong_size`. A JPEG over 60 million pixels is refused with 422 `PHOTO_SIZE`.
+
+        A phone can use only its own uploads. `replaces` must be a check of the same product. Otherwise you get 422.
 
         With a test key, four item ids always give the same answer and do not need the engine: `test-pass`, `test-fail`,
-        `test-review` and `test-retake`. Any other item id is really checked.
-      x-status: needs-change
+        `test-review` and `test-retake`. They work on `test-product` and on your own products. On `test-product` every other
+        item id gives `review`. On your own products any other item id is really checked.
+      x-status: needs change
       x-status-note: The engine checks a photo sent as raw pixels, for staff only.
       x-engine: inspect_unit_check
       parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
@@ -535,8 +573,8 @@ paths:
                 review: { $ref: '#/components/examples/CheckReview' }
                 retake: { $ref: '#/components/examples/CheckRetake' }
         '202':
-          description: Still checking.
-          headers: { RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }, RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }, RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' } }
+          description: Still checking. Read it again after `Retry-After` seconds.
+          headers: { Retry-After: { $ref: '#/components/headers/RetryAfter' }, RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }, RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }, RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' } }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CheckAnswer' }
@@ -554,15 +592,17 @@ paths:
   /tracesight/products/{productId}/checks/{checkId}:
     parameters:
       - { $ref: '#/components/parameters/ProductId' }
-      - { $ref: '#/components/parameters/CustomerId' }
+      - { $ref: '#/components/parameters/ServerCustomerId' }
       - { $ref: '#/components/parameters/CheckId' }
     get:
       tags: [Checks]
       operationId: getTraceSightCheck
       security: [{ serverKey: ['tracesight:read'] }, { endUserToken: ['tracesight:capture'] }, { endUserToken: ['tracesight:review'] }]
       summary: Read a check
-      description: Includes a short-lived link to the photo.
-      x-status: needs-change
+      description: |
+        Includes a short-lived link to the photo. A token with only `tracesight:capture` can read the checks that person made, and
+        gets 404 for others. `tracesight:review` can read every check at the customer.
+      x-status: needs change
       x-status-note: The engine can read one stored report, but only for its own chat, and it keeps no whole photo.
       responses:
         '200':
@@ -576,13 +616,14 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
         '429': { $ref: '#/components/responses/TooMany' }
     delete:
       tags: [Checks]
       operationId: deleteTraceSightCheck
       security: [{ serverKey: ['tracesight:write'] }]
       summary: Delete a check and its photo
-      description: Removes the check, the photo and every cut-out of it.
+      description: Removes the check, the photo, the note and every cut-out. It is gone when you get 204.
       x-status: new
       x-status-note: The engine cannot delete checks or stored cut-outs today.
       responses:
@@ -592,12 +633,13 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
         '429': { $ref: '#/components/responses/TooMany' }
 
   /tracesight/products/{productId}/checks/{checkId}/decision:
     parameters:
       - { $ref: '#/components/parameters/ProductId' }
-      - { $ref: '#/components/parameters/CustomerId' }
+      - { $ref: '#/components/parameters/ServerCustomerId' }
       - { $ref: '#/components/parameters/CheckId' }
     post:
       tags: [Checks]
@@ -608,7 +650,7 @@ paths:
         For a check that waits for a person, or to correct a `pass` or `fail`. The decision covers the whole item, so show every
         region that is not right before asking. `result` keeps what TraceSight said; `finalResult` becomes the decision.
 
-        A check takes one decision. A `retake` takes none: take the photo again.
+        A check takes one decision. A `retake` takes none: take the photo again. Look at `earlierChecks` before you accept a pass.
       x-status: new
       x-status-note: The engine has no command that stores a decision.
       parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
@@ -640,133 +682,6 @@ paths:
         '422': { $ref: '#/components/responses/Invalid' }
         '429': { $ref: '#/components/responses/TooMany' }
 
-  /tracesight/products/{productId}/training-photos:
-    parameters: [{ $ref: '#/components/parameters/ProductId' }, { $ref: '#/components/parameters/CustomerId' }]
-    post:
-      tags: [Training]
-      operationId: addTraceSightTrainingPhoto
-      security: [{ serverKey: ['tracesight:write'] }]
-      summary: Add a photo to learn from
-      description: Say what it shows. Give every photo of the same item the same `itemId`, so one item is never both learned from and tested on.
-      x-status: new
-      x-release: later
-      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/NewTrainingPhoto' }
-            example: { photo: upl_train001, itemId: SN-19002, batch: week-05, shows: fault, fault: dent }
-      responses:
-        '201':
-          description: Added.
-          headers: { RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }, RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }, RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' } }
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/TrainingPhotoAnswer' }
-              example: { data: { trainingPhotoId: tph_61, itemId: SN-19002, batch: week-05, shows: fault, fault: dent } }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '422': { $ref: '#/components/responses/Invalid' }
-        '429': { $ref: '#/components/responses/TooMany' }
-
-  /tracesight/products/{productId}/training-runs:
-    parameters: [{ $ref: '#/components/parameters/ProductId' }, { $ref: '#/components/parameters/CustomerId' }]
-    post:
-      tags: [Training]
-      operationId: startTraceSightTraining
-      security: [{ serverKey: ['tracesight:write'] }]
-      summary: Start a training run
-      description: The test batch is kept back and never learned from. A finished run makes a draft version. A person still has to turn it on.
-      x-status: needs-change
-      x-status-note: The engine trains and scores from a scheduled job. No command starts one from outside, and a trained model cannot check a photo yet.
-      x-engine: ih_train
-      x-release: later
-      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/NewTrainingRun' }
-            example: { testBatch: week-06 }
-      responses:
-        '202':
-          description: Waiting to start.
-          headers: { RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }, RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }, RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' } }
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/TrainingRunAnswer' }
-              example: { data: { runId: trn_9, status: queued, testBatch: week-06, version: null, score: null, failure: null, createdAt: '2027-05-01T10:00:00Z' } }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '422': { $ref: '#/components/responses/Invalid' }
-        '429': { $ref: '#/components/responses/TooMany' }
-
-  /tracesight/products/{productId}/training-runs/{runId}:
-    parameters:
-      - { $ref: '#/components/parameters/ProductId' }
-      - { $ref: '#/components/parameters/CustomerId' }
-      - { $ref: '#/components/parameters/RunId' }
-    get:
-      tags: [Training]
-      operationId: getTraceSightTraining
-      security: [{ serverKey: ['tracesight:read'] }]
-      summary: Read a training run
-      x-status: needs-change
-      x-release: later
-      responses:
-        '200':
-          description: The run. The score is in counts, so you can always see how many items it stands on.
-          headers: { RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }, RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }, RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' } }
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/TrainingRunAnswer' }
-              example:
-                data:
-                  runId: trn_9
-                  status: completed
-                  testBatch: week-06
-                  version: 4
-                  score: { faults: 40, missed: 6, good: 60, stoppedByMistake: 1, asked: 9 }
-                  failure: null
-                  createdAt: '2027-05-01T10:00:00Z'
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '429': { $ref: '#/components/responses/TooMany' }
-
-  /tracesight/products/{productId}/training-runs/{runId}/stop:
-    parameters:
-      - { $ref: '#/components/parameters/ProductId' }
-      - { $ref: '#/components/parameters/CustomerId' }
-      - { $ref: '#/components/parameters/RunId' }
-    post:
-      tags: [Training]
-      operationId: stopTraceSightTraining
-      security: [{ serverKey: ['tracesight:write'] }]
-      summary: Stop a training run
-      x-status: new
-      x-release: later
-      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
-      responses:
-        '200':
-          description: The run, stopped.
-          headers: { RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }, RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }, RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' } }
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/TrainingRunAnswer' }
-              example: { data: { runId: trn_9, status: stopped, testBatch: week-06, version: null, score: null, failure: null, createdAt: '2027-05-01T10:00:00Z' } }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/Conflict' }
-        '429': { $ref: '#/components/responses/TooMany' }
-
 webhooks:
   check.completed:
     post:
@@ -774,7 +689,7 @@ webhooks:
       security: []
       summary: A check is finished
       description: Sent for every result, also a retake. Read the check for the result.
-      x-status: needs-change
+      x-status: needs change
       x-status-note: Signing, 8 attempts and the delivery log exist for forms (`Services/Webhooks/`). They belong to one form and know one event.
       parameters:
         - { $ref: '#/components/parameters/WebhookId' }
@@ -794,7 +709,7 @@ webhooks:
       security: []
       summary: A check broke
       description: TraceSight could not finish. It says nothing about the item. Send the photo again as a new check.
-      x-status: needs-change
+      x-status: needs change
       x-status-note: Signing, 8 attempts and the delivery log exist for forms (`Services/Webhooks/`). They belong to one form and know one event.
       parameters:
         - { $ref: '#/components/parameters/WebhookId' }
@@ -814,7 +729,7 @@ webhooks:
       security: []
       summary: A person has decided a check
       description: Read the check for the decision.
-      x-status: needs-change
+      x-status: needs change
       x-status-note: Signing, 8 attempts and the delivery log exist for forms (`Services/Webhooks/`). They belong to one form and know one event.
       parameters:
         - { $ref: '#/components/parameters/WebhookId' }
@@ -841,31 +756,40 @@ components:
       bearerFormat: JWT
       description: |
         A 15-minute token for one person, which your server asks for (`createEndUserToken`). The only thing a phone may hold. New.
-        `tracesight:capture` takes photos and starts checks. `tracesight:review` also lists checks and decides them.
+        `tracesight:capture` takes photos, starts checks and reads the person's own checks. `tracesight:review` lists and reads
+        every check at the customer and decides them. Your key may hand it out only if you turned that on for the key.
 
   parameters:
     CustomerId:
       name: customerId
       in: query
-      description: Your customer. Needed with your server key. Leave it out with an end-user token, which already names the customer.
+      required: true
+      description: "Your customer. Without it you get 422 with path `customerId` and code `REQUIRED`."
+      schema: { $ref: '#/components/schemas/PartnerId' }
+      example: customer-12
+    ServerCustomerId:
+      name: customerId
+      in: query
+      description: |
+        Your customer. **Needed with your server key**: without it you get 422 with path `customerId` and code `REQUIRED`.
+        **Never with an end-user token**, which already names the customer: you get 422 with code `NOT_ALLOWED`.
       schema: { $ref: '#/components/schemas/PartnerId' }
       example: customer-12
     ProductId: { name: productId, in: path, required: true, description: Your id for the product., schema: { $ref: '#/components/schemas/PartnerId' } }
     VersionNumber: { name: version, in: path, required: true, schema: { type: integer, minimum: 1 } }
     CheckId: { name: checkId, in: path, required: true, schema: { type: string, pattern: '^[\w-]{1,64}$' } }
-    RunId: { name: runId, in: path, required: true, schema: { type: string, pattern: '^[\w-]{1,64}$' } }
     Cursor: { name: cursor, in: query, description: The `nextCursor` of the page before., schema: { type: string } }
     Limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
     IdempotencyKey:
       name: Idempotency-Key
       in: header
       required: true
-      description: A new random value, such as a UUID, for each thing you want done once. Send the same value when you retry. We remember it for 24 hours.
+      description: A new random value, such as a UUID, for each thing you want done once. Send the same value when you retry. We remember it for 24 hours with a server key, and for 8 days with an end-user token, because a phone can be offline for long.
       schema: { type: string, minLength: 8, maxLength: 100 }
       example: 4f0c6b52-1c1e-4d0b-9a55-0a5e3f1c2d10
     WebhookId: { name: webhook-id, in: header, required: true, description: The same on every retry. Use it to skip repeats., schema: { type: string } }
     WebhookTimestamp: { name: webhook-timestamp, in: header, required: true, description: Unix seconds., schema: { type: string } }
-    WebhookSignature: { name: webhook-signature, in: header, required: true, description: "`v1,` and the base64 HMAC-SHA256 of `id.timestamp.body`.", schema: { type: string } }
+    WebhookSignature: { name: webhook-signature, in: header, required: true, description: "`v1,` and the base64 HMAC-SHA256 of `id.timestamp.body`. There can be several values with a space between them. Accept the event if any of them matches.", schema: { type: string } }
 
   headers:
     RateLimitLimit: { description: Calls allowed in this window., schema: { type: integer }, example: 600 }
@@ -881,19 +805,39 @@ components:
       description: The key or token is fine but not allowed to do this.
       content: { application/json: { schema: { $ref: '#/components/schemas/ErrorAnswer' }, example: { error: { code: FORBIDDEN, message: 'This token needs the scope tracesight:review.', requestId: req_5ef } } } }
     Unauthorized:
-      description: The key or token is missing, wrong or expired.
+      description: "The key or token is missing, wrong, revoked or expired, or the person has been signed out."
       content: { application/json: { schema: { $ref: '#/components/schemas/ErrorAnswer' }, example: { error: { code: TOKEN_EXPIRED, message: This token has expired., requestId: req_5f0 } } } }
     NotFound:
       description: It does not exist, or it is not yours.
       content: { application/json: { schema: { $ref: '#/components/schemas/ErrorAnswer' }, example: { error: { code: NOT_FOUND, message: There is no such check., requestId: req_5f1 } } } }
     Conflict:
-      description: It clashes with something that is already there.
-      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorAnswer' }, example: { error: { code: IDEMPOTENCY_KEY_REUSED, message: This key was used with a different body., requestId: req_5f6 } } } }
+      description: |
+        It clashes with something that is already there. `code` says what. Only `IDEMPOTENCY_KEY_IN_USE` means try again: the first
+        request with this key is still running, so send the same request again after `Retry-After`.
+      headers: { Retry-After: { $ref: '#/components/headers/RetryAfter' } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorAnswer' }
+          examples:
+            reused: { summary: IDEMPOTENCY_KEY_REUSED, value: { error: { code: IDEMPOTENCY_KEY_REUSED, message: This key was used with a different body., requestId: req_5f6 } } }
+            stillRunning: { summary: IDEMPOTENCY_KEY_IN_USE, value: { error: { code: IDEMPOTENCY_KEY_IN_USE, message: The first request with this key is still running. Send it again shortly., requestId: req_5fb } } }
     Invalid:
       description: Something in the request is wrong.
-      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorAnswer' }, example: { error: { code: VALIDATION_FAILED, message: The photo was not found., requestId: req_5f7, errors: [{ path: photo, code: UPLOAD_NOT_FOUND, message: Send the photo to its address first. }] } } } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorAnswer' }
+          examples:
+            upload:
+              summary: UPLOAD_NOT_FOUND. The upload is not there, is used, or is not yours. Ask for a new one.
+              value: { error: { code: VALIDATION_FAILED, message: The photo was not found., requestId: req_5f7, errors: [{ path: photo, code: UPLOAD_NOT_FOUND, message: Send the photo to its address first. }] } }
+            customer:
+              summary: A server key without a customer
+              value: { error: { code: VALIDATION_FAILED, message: One field is wrong., requestId: req_5fc, errors: [{ path: customerId, code: REQUIRED, message: Say which customer this is for. }] } }
+            token:
+              summary: An end-user token with a customer
+              value: { error: { code: VALIDATION_FAILED, message: One field is wrong., requestId: req_5fd, errors: [{ path: customerId, code: NOT_ALLOWED, message: The token already names the customer. }] } }
     TooMany:
-      description: Too many calls. Wait for `Retry-After` seconds.
+      description: "Too many calls, too many unused uploads, or the daily limit is used up. `code` says which. Wait for `Retry-After` seconds."
       headers: { Retry-After: { $ref: '#/components/headers/RetryAfter' } }
       content: { application/json: { schema: { $ref: '#/components/schemas/ErrorAnswer' }, example: { error: { code: RATE_LIMIT_EXCEEDED, message: Too many calls. Try again in 12 seconds., requestId: req_5f8 } } } }
     Unavailable:
@@ -902,7 +846,7 @@ components:
       content: { application/json: { schema: { $ref: '#/components/schemas/ErrorAnswer' }, example: { error: { code: SERVICE_UNAVAILABLE, message: TraceSight is not answering. Try again soon., requestId: req_5f9 } } } }
 
   schemas:
-    PartnerId: { type: string, minLength: 1, maxLength: 100, pattern: '^[A-Za-z0-9._:-]+$', description: Your own id. Never use an email address or a personal number. }
+    PartnerId: { type: string, minLength: 1, maxLength: 100, pattern: '^[A-Za-z0-9._:-]+$', description: "Your own id. Never use an email address or a personal number. For a person, a value that looks like a Swedish personal number is refused with 422." }
     SetupId: { type: string, pattern: '^[a-z0-9][a-z0-9_-]{0,47}$' }
     UploadId: { type: string, pattern: '^[\w-]{1,64}$', description: The id of an upload you have sent. }
 
@@ -920,8 +864,8 @@ components:
       type: object
       required: [width, height]
       properties:
-        width: { type: integer, minimum: 64 }
-        height: { type: integer, minimum: 64 }
+        width: { type: integer, minimum: 64, maximum: 2048 }
+        height: { type: integer, minimum: 64, maximum: 2048 }
     PhotoLink:
       type: object
       description: A link to a photo. It stops working at `expiresAt`; read the object again for a new one.
@@ -936,7 +880,7 @@ components:
       additionalProperties: false
       properties:
         contentType: { type: string, const: image/jpeg }
-        sizeBytes: { type: integer, minimum: 1, maximum: 10485760, description: At most 10 MB. }
+        sizeBytes: { type: integer, minimum: 1, maximum: 10485760, description: 'The exact size of the file, at most 10 MB.' }
     Upload:
       type: object
       required: [uploadId, method, url, headers, expiresAt]
@@ -1023,7 +967,7 @@ components:
           maxItems: 16
           items: { $ref: '#/components/schemas/SetupId' }
         wiresRun: { type: string, enum: [down, up, left, right], description: Which way the wires leave the connector. }
-        source: { type: string, minLength: 1, maxLength: 200, description: Where the right order comes from, such as a drawing. }
+        source: { type: string, minLength: 1, maxLength: 200, description: 'Where the right order comes from, such as a drawing.' }
         spots:
           type: array
           description: Where to read each colour, in the same order. Leave out to have them spaced evenly.
@@ -1049,7 +993,7 @@ components:
       additionalProperties: false
       properties:
         type: { type: string, const: position }
-        tolerance: { type: number, exclusiveMinimum: 0, maximum: 0.1, description: How far off it may be, as a share of the photo's width. Leave out for the engine's own limit of 2 pixels. }
+        tolerance: { type: number, exclusiveMinimum: 0, maximum: 0.1, description: "How far off it may be, as a share of the photo's width. Leave out for the engine's own limit of 2 pixels." }
     DialCheck:
       type: object
       description: A round dial points to the right label. The box must fit the dial closely.
@@ -1070,11 +1014,12 @@ components:
               angle: { type: number, minimum: 0, maximum: 360, description: Degrees clockwise from the top. }
         expected: { type: string, description: One of the labels. }
         shownOnGoodPhoto: { type: string, description: The label it points to in the good photo. }
-        turnsAroundCentre: { type: boolean, description: A person has checked that it turns around the middle of the box. Without it, only positions with a photo can be read; the rest go to a person. }
+        turnsAroundCentre: { type: boolean, description: 'A person has checked that it turns around the middle of the box. Without it, only positions with a photo can be read; the rest go to a person.' }
         source: { type: string, minLength: 1, maxLength: 200 }
         photos:
           type: array
           description: Photos of the dial at other labels.
+          maxItems: 20
           items:
             type: object
             required: [label, photo]
@@ -1173,12 +1118,14 @@ components:
         guide: { $ref: '#/components/schemas/Box', description: Where the item has to be. Draw it over the camera. }
     Camera:
       type: object
-      required: [version, photoSize, limits]
+      required: [version, photoSize, goodPhoto, limits]
       properties:
         version: { type: integer, minimum: 1 }
-        photoSize: { $ref: '#/components/schemas/Size', description: Send photos in exactly this size. It is the size of the good photo. }
+        photoSize: { $ref: '#/components/schemas/Size', description: Scale photos to exactly this size. It is the size of the good photo. }
+        goodPhoto:
+          description: "The good photo of the version in use. Draw it as a faint outline over the camera picture. Do not save it. Null when there is none to show."
+          oneOf: [{ $ref: '#/components/schemas/PhotoLink' }, { type: 'null' }]
         limits: { $ref: '#/components/schemas/CameraLimits' }
-        goodPhoto: { $ref: '#/components/schemas/PhotoLink', description: The good photo of the version in use. Draw it as a faint outline over the camera picture. Do not save it. }
     CameraAnswer: { type: object, required: [data], properties: { data: { $ref: '#/components/schemas/Camera' } } }
 
     Result:
@@ -1194,7 +1141,7 @@ components:
       properties:
         photo: { $ref: '#/components/schemas/UploadId' }
         itemId: { $ref: '#/components/schemas/PartnerId', description: 'Your id for the one item in the photo, such as a serial number. Never a person.' }
-        replaces: { type: string, description: The check this one replaces, after a repair or a retake. }
+        replaces: { type: string, description: 'The check this one replaces, after a repair or a retake. Of the same product.' }
     RegionResult:
       type: object
       required: [regionId, name, result, reason, message, box, expected, seen]
@@ -1228,16 +1175,16 @@ components:
       additionalProperties: false
       properties:
         decision: { type: string, enum: [pass, fail] }
-        decidedBy: { $ref: '#/components/schemas/PartnerId', description: Needed with your server key. With an end-user token it is the token's user, and sending it is an error. }
-        note: { type: string, maxLength: 500 }
+        decidedBy: { $ref: '#/components/schemas/PartnerId', description: "Needed with your server key. With an end-user token it is the token's user, and sending it is an error." }
+        note: { type: string, maxLength: 200, description: 'About the item. Do not write about a person. It is deleted together with the photo.' }
     Decision:
       type: object
       required: [decision, decidedBy, decidedAt, note]
       properties:
         decision: { type: string, enum: [pass, fail] }
-        decidedBy: { $ref: '#/components/schemas/PartnerId' }
+        decidedBy: { type: [string, 'null'], description: Null after that person's data has been deleted. }
         decidedAt: { type: string, format: date-time }
-        note: { type: [string, 'null'] }
+        note: { type: [string, 'null'], description: Null once the photo has been deleted. }
     CheckSummary:
       type: object
       required: [checkId, productId, version, itemId, status, result, finalResult, mode, createdAt, finishedAt]
@@ -1248,7 +1195,7 @@ components:
         itemId: { type: [string, 'null'] }
         status: { type: string, enum: [running, completed, failed], description: "`failed` means TraceSight broke, not the item." }
         result: { description: What TraceSight said. It never changes. Null until completed., oneOf: [{ $ref: '#/components/schemas/Result' }, { type: 'null' }] }
-        finalResult: { type: [string, 'null'], enum: [pass, fail, null], description: The person's decision if there is one, else TraceSight's pass or fail. Null while a person must look, and for a retake. }
+        finalResult: { type: [string, 'null'], enum: [pass, fail, null], description: "The person's decision if there is one, else TraceSight's pass or fail. Null while a person must look, and for a retake." }
         mode: { type: string, enum: [test, live], description: Which kind of key made it. }
         createdAt: { type: string, format: date-time }
         finishedAt: { type: [string, 'null'], format: date-time }
@@ -1256,13 +1203,25 @@ components:
       allOf:
         - { $ref: '#/components/schemas/CheckSummary' }
         - type: object
-          required: [regions, retake, decision, replaces, photo, failure]
+          required: [regions, retake, decision, replaces, earlierChecks, photo, failure]
           properties:
-            regions: { type: array, description: Every region, right or wrong. Empty for a retake., items: { $ref: '#/components/schemas/RegionResult' } }
+            regions: { type: array, description: 'Every region, right or wrong. Empty for a retake.', items: { $ref: '#/components/schemas/RegionResult' } }
             retake: { oneOf: [{ $ref: '#/components/schemas/Retake' }, { type: 'null' }] }
             decision: { oneOf: [{ $ref: '#/components/schemas/Decision' }, { type: 'null' }] }
             replaces: { type: [string, 'null'] }
-            photo: { description: Null once the photo has been deleted., oneOf: [{ $ref: '#/components/schemas/PhotoLink' }, { type: 'null' }] }
+            earlierChecks:
+              description: |
+                Finished checks of this product with the same `itemId`, made before this one, that came out as `fail` or `review`.
+                A pass after a fail without `replaces` may mean that someone photographed again until it passed. It counts per item,
+                never per person. Null without an `itemId`.
+              oneOf:
+                - type: object
+                  required: [fail, review]
+                  properties:
+                    fail: { type: integer, minimum: 0 }
+                    review: { type: integer, minimum: 0 }
+                - { type: 'null' }
+            photo: { description: 'Null once the photo has been deleted, after 30 days.', oneOf: [{ $ref: '#/components/schemas/PhotoLink' }, { type: 'null' }] }
             failure: { oneOf: [{ type: object, required: [code, message], properties: { code: { type: string }, message: { type: string } } }, { type: 'null' }] }
     CheckAnswer: { type: object, required: [data], properties: { data: { $ref: '#/components/schemas/Check' } } }
     CheckPage:
@@ -1291,59 +1250,6 @@ components:
           properties:
             productId: { $ref: '#/components/schemas/PartnerId' }
             checkId: { type: string }
-
-    NewTrainingPhoto:
-      type: object
-      required: [photo, itemId, batch, shows]
-      additionalProperties: false
-      properties:
-        photo: { $ref: '#/components/schemas/UploadId' }
-        itemId: { $ref: '#/components/schemas/PartnerId' }
-        batch: { type: string, minLength: 1, maxLength: 64 }
-        shows: { type: string, enum: [good, fault] }
-        fault: { type: string, maxLength: 64 }
-    TrainingPhotoAnswer:
-      type: object
-      required: [data]
-      properties:
-        data:
-          type: object
-          required: [trainingPhotoId, itemId, batch, shows]
-          properties:
-            trainingPhotoId: { type: string }
-            itemId: { type: string }
-            batch: { type: string }
-            shows: { type: string, enum: [good, fault] }
-            fault: { type: [string, 'null'] }
-    NewTrainingRun:
-      type: object
-      required: [testBatch]
-      additionalProperties: false
-      properties:
-        testBatch: { type: string }
-    TrainingRun:
-      type: object
-      required: [runId, status, testBatch, version, score, failure, createdAt]
-      properties:
-        runId: { type: string }
-        status: { type: string, enum: [queued, running, completed, stopped, failed] }
-        testBatch: { type: string }
-        version: { type: [integer, 'null'], description: The draft version it made. }
-        score:
-          oneOf:
-            - type: object
-              description: Items in the test batch, in counts.
-              required: [faults, missed, good, stoppedByMistake, asked]
-              properties:
-                faults: { type: integer }
-                missed: { type: integer }
-                good: { type: integer }
-                stoppedByMistake: { type: integer }
-                asked: { type: integer }
-            - { type: 'null' }
-        failure: { oneOf: [{ type: object, required: [code, message], properties: { code: { type: string }, message: { type: string } } }, { type: 'null' }] }
-        createdAt: { type: string, format: date-time }
-    TrainingRunAnswer: { type: object, required: [data], properties: { data: { $ref: '#/components/schemas/TrainingRun' } } }
 
     ErrorAnswer:
       type: object
@@ -1390,6 +1296,7 @@ components:
           retake: null
           decision: null
           replaces: null
+          earlierChecks: { fail: 0, review: 0 }
           photo: { url: 'https://photos.example.com/chk_7Rw2?signature=example', expiresAt: '2027-02-03T09:25:03Z' }
           failure: null
     CheckFail:
@@ -1413,6 +1320,7 @@ components:
           retake: null
           decision: null
           replaces: null
+          earlierChecks: { fail: 0, review: 0 }
           photo: { url: 'https://photos.example.com/chk_8Ka1?signature=example', expiresAt: '2027-02-03T09:26:03Z' }
           failure: null
     CheckReview:
@@ -1436,6 +1344,7 @@ components:
           retake: null
           decision: null
           replaces: null
+          earlierChecks: { fail: 0, review: 0 }
           photo: { url: 'https://photos.example.com/chk_9Lp4?signature=example', expiresAt: '2027-02-03T09:27:03Z' }
           failure: null
     CheckDecided:
@@ -1459,6 +1368,7 @@ components:
           retake: null
           decision: { decision: pass, decidedBy: staff-204, decidedAt: '2027-02-03T09:14:00Z', note: Only a reflection }
           replaces: null
+          earlierChecks: { fail: 0, review: 0 }
           photo: { url: 'https://photos.example.com/chk_9Lp4?signature=example', expiresAt: '2027-02-03T09:27:03Z' }
           failure: null
     CheckRetake:
@@ -1479,6 +1389,7 @@ components:
           retake: { reason: alignment, message: Line it up with the outline. }
           decision: null
           replaces: null
+          earlierChecks: { fail: 0, review: 0 }
           photo: { url: 'https://photos.example.com/chk_2Vd8?signature=example', expiresAt: '2027-02-03T09:28:03Z' }
           failure: null
     CheckChecking:
@@ -1499,5 +1410,6 @@ components:
           retake: null
           decision: null
           replaces: null
+          earlierChecks: { fail: 0, review: 0 }
           photo: { url: 'https://photos.example.com/chk_3Tz6?signature=example', expiresAt: '2027-02-03T09:30:02Z' }
           failure: null

@@ -101,7 +101,7 @@ class TraceSightScreenTest {
         val folder = StorageFolder(File(compose.activity.noBackupFilesDir, "photos").path)
         val tokens = TokenProvider { person ->
             val token = mock.issueToken(person.customerId, person.userId)
-            EndUserToken(token.token, Instant.parse(token.expiresAt), token.customerId, token.userId)
+            EndUserToken(token.token, Instant.parse(token.expiresAt), DataMode.Test, token.customerId, token.userId)
         }
         // The usual start of the SDK has no clock to set.
         val http = HttpClient(OkHttp) { install(HttpTimeout) }

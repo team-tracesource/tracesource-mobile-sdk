@@ -27,6 +27,16 @@ class WireTest {
     }
 
     @Test
+    fun aDecisionNeedNotSayWho() {
+        val text = """{"checkId":"c","productId":"p","version":1,"itemId":"i","status":"completed","result":"review","finalResult":"pass","mode":"test",
+            "createdAt":"2027-02-03T09:11:02Z","decision":{"decision":"pass","decidedBy":null,"decidedAt":"2027-02-03T09:12:02Z","note":null},
+            "earlierChecks":{"fail":2,"review":1}}"""
+        val check = ApiClient.json.decodeFromString<WireCheck>(text).read()
+        assertEquals(Decision.Pass to null, check.decision?.let { it.decision to it.decidedBy })
+        assertEquals(EarlierChecks(fail = 2, review = 1), check.earlierChecks)
+    }
+
+    @Test
     fun readsColoursAndOneLabel() = with(check("fail", "fail").regions.single()) {
         assertEquals(listOf("brown", null), expected)
         assertEquals(listOf<String?>("1"), seen)

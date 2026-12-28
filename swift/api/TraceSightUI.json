@@ -2113,6 +2113,118 @@
           },
           {
             "kind": "Var",
+            "name": "earlierChecks",
+            "printedName": "earlierChecks",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(TraceSight.Check.EarlierChecks) -> Swift.String",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "EarlierChecks",
+                    "printedName": "TraceSight.Check.EarlierChecks",
+                    "usr": "s:10TraceSight5CheckV13EarlierChecksV"
+                  }
+                ]
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:12TraceSightUI0aB5TextsV13earlierChecksySS0aB05CheckV07EarlierF0VYbcvp",
+            "mangledName": "$s12TraceSightUI0aB5TextsV13earlierChecksySS0aB05CheckV07EarlierF0VYbcvp",
+            "moduleName": "TraceSightUI",
+            "declAttributes": [
+              "HasInitialValue",
+              "HasStorage"
+            ],
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "(TraceSight.Check.EarlierChecks) -> Swift.String",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "EarlierChecks",
+                        "printedName": "TraceSight.Check.EarlierChecks",
+                        "usr": "s:10TraceSight5CheckV13EarlierChecksV"
+                      }
+                    ]
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:12TraceSightUI0aB5TextsV13earlierChecksySS0aB05CheckV07EarlierF0VYbcvg",
+                "mangledName": "$s12TraceSightUI0aB5TextsV13earlierChecksySS0aB05CheckV07EarlierF0VYbcvg",
+                "moduleName": "TraceSightUI",
+                "implicit": true,
+                "declAttributes": [
+                  "Transparent"
+                ],
+                "accessorKind": "get"
+              },
+              {
+                "kind": "Accessor",
+                "name": "Set",
+                "printedName": "Set()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
+                  },
+                  {
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "(TraceSight.Check.EarlierChecks) -> Swift.String",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "EarlierChecks",
+                        "printedName": "TraceSight.Check.EarlierChecks",
+                        "usr": "s:10TraceSight5CheckV13EarlierChecksV"
+                      }
+                    ]
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:12TraceSightUI0aB5TextsV13earlierChecksySS0aB05CheckV07EarlierF0VYbcvs",
+                "mangledName": "$s12TraceSightUI0aB5TextsV13earlierChecksySS0aB05CheckV07EarlierF0VYbcvs",
+                "moduleName": "TraceSightUI",
+                "implicit": true,
+                "declAttributes": [
+                  "Transparent"
+                ],
+                "accessorKind": "set"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
             "name": "itIsRight",
             "printedName": "itIsRight",
             "children": [

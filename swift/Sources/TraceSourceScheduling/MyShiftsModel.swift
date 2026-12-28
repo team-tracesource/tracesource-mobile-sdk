@@ -35,6 +35,8 @@ public struct MyShiftsState: Sendable {
     /// Set while the list is the copy on the phone, because the server did not answer: its age.
     public internal(set) var savedAt: Date?
     public internal(set) var problem: Problem?
+    /// Why, when ``problem`` is `clockRefused`.
+    public internal(set) var clockRefusal: ClockRefusal?
     public internal(set) var clock: ClockStatus?
     /// What the clock button does now. `nil` means no button.
     public internal(set) var clockAction: ClockAction?
@@ -80,6 +82,7 @@ private extension MyShiftsState {
         isLoading = state.isLoading
         isLoadingMore = state.isLoadingMore
         savedAt = state.savedAt.map { Date($0) }
+        clockRefusal = state.clockRefusal.map(ClockRefusal.init)
         clock = state.clock.map(ClockStatus.init)
         isClocking = state.isClocking
         problem = state.problem.map {

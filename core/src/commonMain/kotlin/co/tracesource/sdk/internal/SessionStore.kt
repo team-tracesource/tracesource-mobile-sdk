@@ -1,6 +1,7 @@
 package co.tracesource.sdk.internal
 
 import co.tracesource.sdk.InternalTraceSourceApi
+import co.tracesource.sdk.SignOut
 import co.tracesource.sdk.StorageFolder
 import co.tracesource.sdk.TraceSourceException
 import kotlinx.coroutines.NonCancellable
@@ -67,8 +68,19 @@ public class SessionStore internal constructor(private val folder: Path, private
         }
     }
 
-    internal suspend fun closeAndDelete() = locked(evenIfClosed = true) {
-        closed = true
+    /** Closes for good, unless something was not sent. One step, so no tap can slip in between. */
+    internal suspend fun close(evenIfUnsent: Boolean): SignOut.Waiting? = locked(evenIfClosed = true) {
+        val waiting = if (closed || evenIfUnsent) null else waiting()
+        if (waiting == null) closed = true
+        waiting
+    }
+
+    private fun waiting(): SignOut.Waiting? {
+        val (clock, photos) = UnsentFile.entries.map { parse(readText(it.title), HasUnsent.serializer())?.unsent ?: Unsent() }
+        return if (clock == Unsent() && photos == Unsent()) null else SignOut.Waiting(clock.waiting, clock.refused, photos.waiting)
+    }
+
+    internal suspend fun delete() = locked(evenIfClosed = true) {
         deleteTree(folder)
         // The folders above are named after the person's id, so they go too, unless someone else is in them.
         var above = folder.parent
@@ -78,18 +90,19 @@ public class SessionStore internal constructor(private val folder: Path, private
         }
     }
 
-    private fun <T : Any> load(name: String, type: KSerializer<T>): T? {
-        val text = try {
-            if (!SystemFileSystem.exists(file(name))) return null
-            SystemFileSystem.source(file(name)).buffered().use { it.readString() }
-        } catch (_: IOException) {
-            return null
-        }
-        return try {
-            ApiClient.json.decodeFromString(type, text)
-        } catch (_: IllegalArgumentException) {
-            null
-        }
+    private fun <T : Any> load(name: String, type: KSerializer<T>): T? = try {
+        parse(readText(name), type)
+    } catch (_: IOException) {
+        null
+    }
+
+    private fun readText(name: String): String? =
+        if (SystemFileSystem.exists(file(name))) SystemFileSystem.source(file(name)).buffered().use { it.readString() } else null
+
+    private fun <T : Any> parse(text: String?, type: KSerializer<T>): T? = try {
+        text?.let { ApiClient.json.decodeFromString(type, it) }
+    } catch (_: IllegalArgumentException) {
+        null
     }
 
     /** Writes beside the old file and swaps, so a crash half-way keeps the old one. */

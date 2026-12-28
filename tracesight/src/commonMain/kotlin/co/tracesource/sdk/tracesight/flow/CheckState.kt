@@ -101,7 +101,7 @@ internal fun TraceSourceException.toProblem(): SightProblem = when (this) {
     is TraceSourceException.ConnectionFailed -> SightProblem.Offline
     is TraceSourceException.Busy -> SightProblem.Busy
     is TraceSourceException.TokenUnavailable, is TraceSourceException.NotSignedIn,
-    is TraceSourceException.SignedOut, is TraceSourceException.WrongPerson,
+    is TraceSourceException.SignedOut, is TraceSourceException.WrongPerson, is TraceSourceException.WrongMode,
     -> SightProblem.SignInNeeded
     is TraceSourceException.NotAllowed -> SightProblem.NotAllowed
     is TraceSourceException.NotFound -> SightProblem.NotFound

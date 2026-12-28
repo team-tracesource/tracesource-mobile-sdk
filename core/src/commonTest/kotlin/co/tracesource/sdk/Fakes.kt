@@ -24,8 +24,8 @@ class TestClock(var time: Instant = Instant.parse("2027-03-01T06:00:00Z")) : Clo
 
 fun newFolder() = StorageFolder(Path(SystemTemporaryDirectory, "sdk-${IdempotencyKey.random()}").toString())
 
-fun tokenFor(person: Person, name: String, clock: Clock) =
-    EndUserToken(name, clock.now() + 15.minutes, person.customerId, person.userId)
+fun tokenFor(person: Person, name: String, clock: Clock, mode: DataMode = DataMode.Test) =
+    EndUserToken(name, clock.now() + 15.minutes, mode, person.customerId, person.userId)
 
 fun MockRequestHandleScope.json(body: String, status: Int = 200, retryAfter: String? = null): HttpResponseData = respond(
     body,

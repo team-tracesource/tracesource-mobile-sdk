@@ -5,7 +5,8 @@ info:
   version: 0.1.0-draft
   summary: A design. No route in this file answers today.
   description: >-
-    Send people, shifts and rules with your own ids. Get a roster back, with the reason for every open shift.
+    Send people, shifts and rules with your own ids. Get a roster back, with the reason for every
+    open shift.
 
 
     **This is a design, not a live API.** Each operation has `x-status`:
@@ -13,7 +14,8 @@ info:
 
     - `exists`: works today at this address. Nothing here does yet.
 
-    - `needs change`: the logic works today inside one of our Apps, but not at this address or with your ids.
+    - `needs change`: the logic works today inside one of our Apps, but not at this address or with
+    your ids.
 
     - `new`: not built.
 
@@ -22,8 +24,13 @@ info:
     `scheduling-server`.
 
 
-    Shared rules (keys, errors, paging, retries, limits, webhooks, test mode, versions) are in `../api.md`.
-    The `Access` and `Webhooks` calls are shared with TraceSight.
+    Shared rules (keys, errors, paging, retries, limits, webhooks, test mode, versions) are in
+    `../api.md`. The `Access` and `Webhooks` calls are shared with TraceSight.
+
+
+    Your server names the customer in the address of every scheduling call, with `customerId`. A
+    phone never does: its token already says who and where, and sending `customerId` with it is
+    refused with 422.
   license:
     name: Proprietary
     url: https://tracesource.co
@@ -51,9 +58,15 @@ paths:
       operationId: createEndUserToken
       summary: Swap your server key for a token for one person
       description: >-
-        Call this from your server, after your own sign-in, and pass the token to the phone. It works for one
-        person at one customer and lasts 15 minutes. There is no refresh token: the SDK asks your server for a
-        new one. No Idempotency-Key is needed.
+        Call this from your server, after your own sign-in, and pass the token to the phone. Take
+        `customerId` and `userId` from that sign-in, never from what the phone sends: otherwise anyone
+        can ask for a colleague’s token.
+
+
+        It works for one person at one customer and lasts 15 minutes. There is no refresh token: the
+        SDK asks your server for a new one. No Idempotency-Key is needed. A key can hand out only the
+        phone scopes you chose when you made it, or you get 403. `tracesight:review` is off unless you
+        turn it on.
       tags:
         - Access
       x-status: new
@@ -126,6 +139,7 @@ paths:
                     required:
                       - token
                       - expiresAt
+                      - mode
                       - customerId
                       - userId
                       - scopes
@@ -137,6 +151,12 @@ paths:
                         type: string
                         format: date-time
                         description: When it stops working.
+                      mode:
+                        type: string
+                        description: Which kind of key made it. The SDK refuses a token of the other kind.
+                        enum:
+                          - test
+                          - live
                       customerId:
                         allOf:
                           - $ref: '#/components/schemas/PartnerId'
@@ -157,6 +177,7 @@ paths:
                     data:
                       token: EXAMPLE_END_USER_TOKEN
                       expiresAt: '2027-03-01T06:15:00Z'
+                      mode: test
                       customerId: hotel-12
                       userId: emp-102
                       scopes:
@@ -177,7 +198,9 @@ paths:
     get:
       operationId: listCustomers
       summary: List your customers
-      description: The customers you have added with this kind of key, test or live.
+      description: >-
+        The customers you have added with this kind of key, test or live. One that is being deleted
+        stays in the list, with `deletesAt`, until all its data is gone.
       tags:
         - Access
       x-status: new
@@ -232,7 +255,10 @@ paths:
                           name: Example Hotel
                           timeZone: Europe/Stockholm
                           swapsNeedApproval: true
+                          keepMonths: 24
+                          maxClockDelayHours: 72
                           createdAt: '2027-02-01T08:00:00Z'
+                          deletesAt: null
                       nextCursor: null
         '401':
           $ref: '#/components/responses/Unauthorized'
@@ -247,8 +273,9 @@ paths:
       operationId: putCustomer
       summary: Add or update a customer
       description: >-
-        Do this once for each customer, before anything else. A wrong customer id is then refused instead of
-        quietly starting an empty customer. Sending it twice is safe.
+        Do this once for each customer, before anything else. A wrong customer id is then refused
+        instead of quietly starting an empty customer. Sending it twice is safe. 409
+        `CUSTOMER_BEING_DELETED` after a delete.
       tags:
         - Access
       x-status: new
@@ -272,11 +299,27 @@ paths:
                   maxLength: 120
                 timeZone:
                   type: string
-                  description: IANA time zone for days that staff enter.
+                  description: >-
+                    Used for leave and for days that staff mark, at every site. A customer with sites in several
+                    time zones has only this one.
                 swapsNeedApproval:
                   type: boolean
                   default: true
                   description: Whether a manager must approve a swap.
+                keepMonths:
+                  type: integer
+                  minimum: 3
+                  maximum: 84
+                  default: 24
+                  description: >-
+                    How many months we keep published shifts, requests, marked days and clocked time after they
+                    end. Then we delete them.
+                maxClockDelayHours:
+                  type: integer
+                  minimum: 1
+                  maximum: 72
+                  default: 72
+                  description: How late a phone may send a clock time.
               additionalProperties: false
             examples:
               default:
@@ -314,11 +357,16 @@ paths:
                       name: Example Hotel
                       timeZone: Europe/Stockholm
                       swapsNeedApproval: true
+                      keepMonths: 24
+                      maxClockDelayHours: 72
                       createdAt: '2027-02-01T08:00:00Z'
+                      deletesAt: null
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Invalid'
         '429':
@@ -326,16 +374,25 @@ paths:
     delete:
       operationId: deleteCustomer
       summary: Delete a customer and all their data
-      description: Removes their rosters, shifts, requests and clocked time. It cannot be undone.
+      description: >-
+        The customer is hidden at once and its tokens stop working. After 7 days we remove everything
+        we hold for them: rosters with their request and solver copy, shifts, requests, marked days,
+        clocked time, names, TraceSight products, versions, photos, checks and cut-outs, unused
+        uploads, stored answers and webhook logs. Until then you can undo it with `restoreCustomer`.
+
+
+        The customer is gone from `listCustomers` only when all of it is removed. Backups are
+        overwritten later, on their own schedule. We allow 5 of these an hour, and we email the owner
+        of the account each time.
       tags:
         - Access
       x-status: new
       security:
         - serverKey:
-            - customers:write
+            - customers:delete
       responses:
-        '204':
-          description: Deleted.
+        '202':
+          description: Hidden. The data goes after 7 days.
           headers:
             RateLimit-Limit:
               $ref: '#/components/headers/RateLimitLimit'
@@ -343,6 +400,83 @@ paths:
               $ref: '#/components/headers/RateLimitRemaining'
             RateLimit-Reset:
               $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Customer'
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      customerId: hotel-12
+                      name: Example Hotel
+                      timeZone: Europe/Stockholm
+                      swapsNeedApproval: true
+                      keepMonths: 24
+                      maxClockDelayHours: 72
+                      createdAt: '2027-02-01T08:00:00Z'
+                      deletesAt: '2027-06-08T08:00:00Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /developer/customers/{customerId}/restore:
+    parameters:
+      - $ref: '#/components/parameters/PathCustomer'
+    post:
+      operationId: restoreCustomer
+      summary: Undo a delete
+      description: Works until `deletesAt`. After that you get 404. It is safe to repeat and needs no Idempotency-Key.
+      tags:
+        - Access
+      x-status: new
+      security:
+        - serverKey:
+            - customers:delete
+      responses:
+        '200':
+          description: The customer, back again.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Customer'
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      customerId: hotel-12
+                      name: Example Hotel
+                      timeZone: Europe/Stockholm
+                      swapsNeedApproval: true
+                      keepMonths: 24
+                      maxClockDelayHours: 72
+                      createdAt: '2027-02-01T08:00:00Z'
+                      deletesAt: null
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -359,17 +493,67 @@ paths:
       operationId: deleteUser
       summary: Delete one person’s data
       description: >-
-        Removes what we hold about one person. Stop issuing tokens for them first. A token already on a phone
-        can work for up to 15 more minutes.
+        Removes what we hold about one person, and refuses the tokens they already have. Stop issuing
+        tokens for them first. It cannot be undone, so copy anything you must keep, such as hours for
+        payroll.
+
+
+        Their leave, requests, marked days, clocked time, name and stored answers are deleted. They are
+        taken off published shifts. In stored rosters that also hold other people, their id becomes
+        `deleted-person`. In TraceSight, `decidedBy`, `confirmedBy`, the note and our own record of who
+        sent a photo are emptied; the check itself stays, because it is about an item.
       tags:
         - Access
       x-status: new
       security:
         - serverKey:
-            - customers:write
+            - customers:delete
+      responses:
+        '202':
+          description: Still removing. Send the same call again until you get 204.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+        '204':
+          description: All of it is gone. Also when we held nothing.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /developer/customers/{customerId}/users/{userId}/sign-out:
+    parameters:
+      - $ref: '#/components/parameters/PathCustomer'
+      - $ref: '#/components/parameters/PathUser'
+    post:
+      operationId: signOutUser
+      summary: End a person’s tokens now
+      description: >-
+        For a lost phone, or someone who has left. Every token made for this person before now is
+        refused. Stop issuing new ones first. It is safe to repeat and needs no Idempotency-Key.
+      tags:
+        - Access
+      x-status: new
+      security:
+        - serverKey:
+            - tokens:issue
       responses:
         '204':
-          description: Deleted.
+          description: Signed out.
           headers:
             RateLimit-Limit:
               $ref: '#/components/headers/RateLimitLimit'
@@ -460,7 +644,14 @@ paths:
     post:
       operationId: createWebhook
       summary: Add a webhook
-      description: The signing secret is shown once, in this answer.
+      description: >-
+        The signing secret is shown once, in this answer. Save it, then send a test: the webhook starts
+        only when your address has answered a test with 2xx. At most 5 webhooks in test and 5 in live;
+        one more is refused with 409 `TOO_MANY_WEBHOOKS`.
+
+
+        We never store the secret with the answer. If you repeat the call with the same Idempotency-Key
+        you get the webhook with `signingSecret` as `null`. Use `rotateWebhookSecret` to get a new one.
       tags:
         - Webhooks
       x-status: needs change
@@ -530,8 +721,10 @@ paths:
                       webhook:
                         $ref: '#/components/schemas/Webhook'
                       signingSecret:
-                        type: string
-                        description: Keep it on your server.
+                        type:
+                          - string
+                          - 'null'
+                        description: Keep it on your server. `null` when this is a repeat.
               examples:
                 default:
                   summary: Example
@@ -543,7 +736,7 @@ paths:
                         events:
                           - roster.completed
                           - request.created
-                        enabled: true
+                        enabled: false
                         secretLastFour: x7Qa
                         createdAt: '2027-02-01T08:00:00Z'
                       signingSecret: EXAMPLE_SIGNING_SECRET
@@ -592,13 +785,99 @@ paths:
           $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /developer/webhooks/{webhookId}/rotate-secret:
+    parameters:
+      - $ref: '#/components/parameters/PathWebhook'
+    post:
+      operationId: rotateWebhookSecret
+      summary: Get a new signing secret
+      description: >-
+        For 24 hours we sign with both the old and the new secret, so nothing is lost while you change
+        over. `webhook-signature` then holds two values with a space between them. Accept the event if
+        any value matches.
+
+
+        The new secret is shown once, as when you add a webhook.
+      tags:
+        - Webhooks
+      x-status: needs change
+      x-reuses:
+        - Endpoints/Forms/Webhooks/FormWebhookEndpoints.cs (rotates today, but the old secret stops at once)
+      security:
+        - serverKey:
+            - webhooks:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: The new secret.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    type: object
+                    description: The webhook and its secret.
+                    required:
+                      - webhook
+                      - signingSecret
+                    properties:
+                      webhook:
+                        $ref: '#/components/schemas/Webhook'
+                      signingSecret:
+                        type:
+                          - string
+                          - 'null'
+                        description: Keep it on your server. `null` when this is a repeat.
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      webhook:
+                        webhookId: whk_2Lp9
+                        url: https://partner.example/hooks
+                        events:
+                          - roster.completed
+                          - request.created
+                        enabled: true
+                        secretLastFour: q2Zd
+                        createdAt: '2027-02-01T08:00:00Z'
+                      signingSecret: EXAMPLE_SIGNING_SECRET
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/Unavailable'
   /developer/webhooks/{webhookId}/test:
     parameters:
       - $ref: '#/components/parameters/PathWebhook'
     post:
       operationId: testWebhook
       summary: Send a test event
-      description: Sends `webhook.test`, signed like a real event.
+      description: >-
+        Sends `webhook.test`, signed like a real event. A 2xx answer turns the webhook on. One a minute
+        for each webhook.
       tags:
         - Webhooks
       x-status: needs change
@@ -638,7 +917,12 @@ paths:
       description: >-
         Send people, shifts and rules in one body. You get a roster id back at once. Wait for the
         `roster.completed` webhook, or read the roster every 5 seconds. Nothing reaches staff until you
-        publish. Today this works only inside one of our Apps, with our record ids.
+        publish.
+
+
+        At most 2 rosters wait or run for one customer and 5 for you, and 1 of yours runs at a time.
+        There is also a daily limit. Both answer 429 and `code` says which. Today this works only
+        inside one of our Apps, with our record ids.
       tags:
         - Rosters
       x-status: needs change
@@ -651,6 +935,7 @@ paths:
         - serverKey:
             - scheduling:write
       parameters:
+        - $ref: '#/components/parameters/CustomerId'
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
@@ -662,7 +947,6 @@ paths:
               newWeek:
                 summary: One week, three people
                 value:
-                  customerId: hotel-12
                   siteId: stockholm-city
                   timeZone: Europe/Stockholm
                   startsAt: '2027-03-01T00:00:00+01:00'
@@ -719,7 +1003,6 @@ paths:
               withLocked:
                 summary: Fill the gaps around a person who must stay
                 value:
-                  customerId: hotel-12
                   siteId: stockholm-city
                   timeZone: Europe/Stockholm
                   startsAt: '2027-03-01T00:00:00+01:00'
@@ -1057,7 +1340,7 @@ paths:
                       finishedAt: '2027-02-15T09:10:00Z'
                       publishedAt: null
                       failure:
-                        code: SOLVER_TIMEOUT
+                        code: ROSTER_TIMED_OUT
                         message: No roster was ready in time. Try again, or ask for a shorter period.
                       proposal: null
                       status: failed
@@ -1122,8 +1405,12 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Invalid'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
   /scheduling/rosters/{rosterId}/publish:
     parameters:
       - $ref: '#/components/parameters/PathRoster'
@@ -1131,13 +1418,18 @@ paths:
       operationId: publishRoster
       summary: Publish a roster
       description: >-
-        Staff can now see their shifts. The published roster for a site and period is always the last one you
-        published: shifts in that period that are not in it are taken away. Open shifts stay open.
+        Staff can now see their shifts. The published roster for a site and period is always the last
+        one you published: shifts that start in the period and are not in it are taken away. Open
+        shifts stay open.
 
 
-        Refused with 409 `ROSTER_BREAKS_RULES` when `canPublish` is `false`, and with 409 `ROSTER_OUT_OF_DATE`
-        when a swap or another publish changed the schedule after you asked for this roster. Publishing twice
-        returns the first result.
+        A shift belongs to the period it starts in. Publishing next week never touches the shift from
+        Sunday 22:00 to Monday 06:00, because it started this week.
+
+
+        Refused with 409 `ROSTER_BREAKS_RULES` when `canPublish` is `false`, and with 409
+        `ROSTER_OUT_OF_DATE` when a swap or another publish changed the schedule after you asked for
+        this roster. Publishing twice returns the first result.
       tags:
         - Rosters
       x-status: needs change
@@ -1147,6 +1439,7 @@ paths:
         - serverKey:
             - scheduling:publish
       parameters:
+        - $ref: '#/components/parameters/CustomerId'
         - $ref: '#/components/parameters/IdempotencyKey'
       responses:
         '200':
@@ -1231,6 +1524,8 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Invalid'
         '429':
           $ref: '#/components/responses/TooManyRequests'
   /scheduling/rosters/{rosterId}/cover:
@@ -1240,8 +1535,12 @@ paths:
       operationId: findCover
       summary: Ask who can cover a shift
       description: >-
-        Uses the people and rules you sent for this roster. If it is published, it looks at the shifts as they
-        are now. It changes nothing, so it needs no Idempotency-Key.
+        Uses the people and rules you sent for this roster. If it is published, it looks at the shifts
+        as they are now. It changes nothing, so it needs no Idempotency-Key.
+
+
+        At most 30 of these calls (cover and checks together) a minute and 2 at once for your account.
+        After 5 seconds without an answer you get 503 with `Retry-After`.
       tags:
         - Rosters
       x-status: new
@@ -1249,7 +1548,7 @@ paths:
         - 'scheduling-server: solver/RosterConstraintProvider.kt (the same rules)'
       security:
         - serverKey:
-            - scheduling:read
+            - scheduling:write
       requestBody:
         required: true
         content:
@@ -1308,6 +1607,8 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
         '503':
           $ref: '#/components/responses/Unavailable'
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
   /scheduling/rosters/{rosterId}/replans:
     parameters:
       - $ref: '#/components/parameters/PathRoster'
@@ -1315,9 +1616,10 @@ paths:
       operationId: replanRoster
       summary: Replan after someone falls ill
       description: >-
-        Frees that person’s shifts in the given time and fills them, changing as little as possible. You get a
-        new roster to read and publish. The old one stays as it is until then. Today a manager must free each
-        shift by hand first.
+        Frees that person’s shifts in the given time and fills them, changing as little as possible.
+        Other people may be moved to fill more shifts, unless you send `moveOthers` as `false`. You get
+        a new roster to read and publish. The old one stays as it is until then. Today a manager must
+        free each shift by hand first.
       tags:
         - Rosters
       x-status: new
@@ -1327,6 +1629,7 @@ paths:
         - serverKey:
             - scheduling:write
       parameters:
+        - $ref: '#/components/parameters/CustomerId'
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
@@ -1342,14 +1645,14 @@ paths:
                     - staffId: emp-102
                       startsAt: '2027-03-01T12:00:00+01:00'
                       endsAt: '2027-03-03T00:00:00+01:00'
-              moveOthers:
-                summary: Let others move if it fills more shifts
+              nobodyMoves:
+                summary: Nobody else may move
                 value:
                   unavailable:
                     - staffId: emp-102
                       startsAt: '2027-03-01T12:00:00+01:00'
                       endsAt: '2027-03-03T00:00:00+01:00'
-                  moveOthers: true
+                  moveOthers: false
       responses:
         '202':
           description: Accepted.
@@ -1414,8 +1717,12 @@ paths:
       operationId: checkRoster
       summary: Check a roster without solving
       description: >-
-        Same body as asking for a roster, with your own people in `assigned`. You get every broken rule back
-        at once. We store nothing, and no Idempotency-Key is needed.
+        Same body as asking for a roster, with your own people in `assigned`. You get every broken rule
+        back at once, up to 500. We store nothing, and no Idempotency-Key is needed.
+
+
+        At most 30 of these calls (cover and checks together) a minute and 2 at once for your account.
+        After 5 seconds without an answer you get 503 with `Retry-After`.
       tags:
         - Rosters
       x-status: new
@@ -1423,7 +1730,7 @@ paths:
         - 'scheduling-server: test/support/RosterScoring.kt (scoring without solving, in tests only)'
       security:
         - serverKey:
-            - scheduling:read
+            - scheduling:write
       requestBody:
         required: true
         content:
@@ -1434,7 +1741,6 @@ paths:
               default:
                 summary: One person on two shifts in a row
                 value:
-                  customerId: hotel-12
                   siteId: stockholm-city
                   timeZone: Europe/Stockholm
                   startsAt: '2027-03-01T00:00:00+01:00'
@@ -1517,7 +1823,7 @@ paths:
                           shiftIds:
                             - desk-0301-am
                             - desk-0301-pm
-                          message: Sam has 0 hours of rest between these shifts. The rule is 11.
+                          message: emp-101 has 0 hours of rest between desk-0301-am and desk-0301-pm. The rule asks for 11.
                       unfilled: []
         '401':
           $ref: '#/components/responses/Unauthorized'
@@ -1533,11 +1839,15 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
         '503':
           $ref: '#/components/responses/Unavailable'
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
   /scheduling/shifts:
     get:
       operationId: listShifts
       summary: List published shifts
-      description: The schedule as it is now, after swaps. Works today only inside an App.
+      description: >-
+        The schedule as it is now, after swaps, with every shift that overlaps the time. Works today
+        only inside an App.
       tags:
         - Schedule
       x-status: needs change
@@ -1774,6 +2084,7 @@ paths:
         - serverKey:
             - scheduling:publish
       parameters:
+        - $ref: '#/components/parameters/CustomerId'
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
@@ -1784,6 +2095,7 @@ paths:
               description: The decision.
               required:
                 - decision
+                - decidedBy
               properties:
                 decision:
                   type: string
@@ -1791,12 +2103,17 @@ paths:
                   enum:
                     - approve
                     - decline
+                decidedBy:
+                  allOf:
+                    - $ref: '#/components/schemas/PartnerId'
+                  description: Your id for the manager who decided.
               additionalProperties: false
             examples:
               default:
                 summary: Approve
                 value:
                   decision: approve
+                  decidedBy: emp-900
       responses:
         '200':
           description: Decided.
@@ -1828,6 +2145,7 @@ paths:
                       staffId: emp-102
                       createdAt: '2027-02-20T08:00:00Z'
                       decidedAt: '2027-02-20T12:00:00Z'
+                      decidedBy: emp-900
                       swap:
                         shift:
                           shiftId: desk-0301-pm
@@ -1858,7 +2176,7 @@ paths:
     get:
       operationId: listTimeEntries
       summary: List clocked time
-      description: 'For your payroll or time system. Correct mistakes there: this version has no edit call.'
+      description: 'For your payroll or time system. Look at entries with `sentLate` or `needs_correction` first. Correct a wrong one with `correctTimeEntry`.'
       tags:
         - Schedule
       x-status: new
@@ -1918,7 +2236,12 @@ paths:
                           shiftId: desk-0301-am
                           clockedInAt: '2027-03-01T05:58:00Z'
                           clockedOutAt: '2027-03-01T14:03:00Z'
+                          status: closed
+                          receivedInAt: '2027-03-01T05:58:01Z'
+                          receivedOutAt: '2027-03-01T14:03:02Z'
                           sentLate: false
+                          firstTimes: null
+                          correctedAt: null
                       nextCursor: null
         '401':
           $ref: '#/components/responses/Unauthorized'
@@ -1930,11 +2253,111 @@ paths:
           $ref: '#/components/responses/Invalid'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /scheduling/time-entries/{entryId}:
+    parameters:
+      - $ref: '#/components/parameters/PathEntry'
+    put:
+      operationId: correctTimeEntry
+      summary: Correct a clocked time
+      description: >-
+        For a forgotten clock-out, or a wrong time. Only your server can do this. Send both times. We
+        keep the times from the phone in `firstTimes`.
+
+
+        It also closes an entry that is still open. An out before the in is refused with 422
+        `OUT_BEFORE_IN`, and a time that overlaps another entry with 409 `TIME_OVERLAPS`. Sends
+        `time_entry.changed`. Sending it twice is safe.
+      tags:
+        - Schedule
+      x-status: new
+      security:
+        - serverKey:
+            - scheduling:write
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: The right times.
+              required:
+                - clockedInAt
+                - clockedOutAt
+              properties:
+                clockedInAt:
+                  type: string
+                  format: date-time
+                  description: In.
+                clockedOutAt:
+                  type: string
+                  format: date-time
+                  description: Out. Must be after `clockedInAt`.
+              additionalProperties: false
+            examples:
+              default:
+                summary: They left at 15:00 and forgot to clock out
+                value:
+                  clockedInAt: '2027-03-01T05:58:00Z'
+                  clockedOutAt: '2027-03-01T14:00:00Z'
+      responses:
+        '200':
+          description: Corrected.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TimeEntry'
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      entryId: tim_3Rd1
+                      staffId: emp-101
+                      shiftId: desk-0301-am
+                      clockedInAt: '2027-03-01T05:58:00Z'
+                      clockedOutAt: '2027-03-01T14:00:00Z'
+                      status: closed
+                      receivedInAt: '2027-03-01T05:58:01Z'
+                      receivedOutAt: null
+                      sentLate: false
+                      firstTimes:
+                        clockedInAt: '2027-03-01T05:58:00Z'
+                        clockedOutAt: null
+                      correctedAt: '2027-03-02T08:00:00Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /scheduling/me/shifts:
     get:
       operationId: listMyShifts
       summary: My shifts
-      description: Published shifts for the person in the token. Works today only for a member of our App.
+      description: >-
+        Published shifts for the person in the token, also one that began before `from` and is still
+        going on. Works today only for a member of our App.
       tags:
         - Staff app
       x-status: needs change
@@ -2063,11 +2486,18 @@ paths:
     parameters:
       - $ref: '#/components/parameters/PathDate'
     put:
-      operationId: setMyUnavailableDay
+      operationId: markUnavailable
       summary: Mark a day I cannot work
       description: >-
-        Send an empty object for the whole day. Sending the same day again replaces it. This never cancels a
-        published shift. Limits kept from today: no past days, 365 days ahead, 90 days in all.
+        Send an empty object for the whole day. Sending the same day again replaces it. This never
+        cancels a published shift. Limits kept from today: no past days, 365 days ahead, 90 days in
+        all.
+
+
+        Days are read in the customer’s time zone, also for sites elsewhere, and run from midnight to
+        midnight there. Any shift that overlaps the day clashes, also a night shift that began the
+        evening before. When the clocks change, a time that does not exist means the next one that
+        does. A time that happens twice means the first for the start and the second for the end.
       tags:
         - Staff app
       x-status: needs change
@@ -2153,7 +2583,7 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
     delete:
-      operationId: clearMyUnavailableDay
+      operationId: clearUnavailable
       summary: Clear a marked day
       description: Clearing a day that is not marked is fine.
       tags:
@@ -2264,9 +2694,11 @@ paths:
     parameters:
       - $ref: '#/components/parameters/PathRequest'
     delete:
-      operationId: withdrawMyRequest
+      operationId: withdrawRequest
       summary: Take back a request
-      description: Works until it is decided. After that you get 409.
+      description: >-
+        Works until it is decided. After that you get 409. Taking back a request twice is fine: you get
+        204 both times.
       tags:
         - Staff app
       x-status: new
@@ -2295,9 +2727,12 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
   /scheduling/me/leave-requests:
     post:
-      operationId: askForLeave
+      operationId: requestLeave
       summary: Ask for leave
-      description: There is no field for a reason, on purpose. A manager decides.
+      description: >-
+        There is no field for a reason, on purpose. A manager decides. Days are read in the customer’s
+        time zone, also for sites elsewhere, and run from midnight to midnight there. Any shift that
+        overlaps the day clashes, also a night shift that began the evening before.
       tags:
         - Staff app
       x-status: new
@@ -2454,7 +2889,7 @@ paths:
         '503':
           $ref: '#/components/responses/Unavailable'
     post:
-      operationId: offerMyShift
+      operationId: offerShift
       summary: Offer my shift
       description: >-
         Colleagues who can take it will see it. The shift stays yours until the swap is approved, and the
@@ -2619,7 +3054,7 @@ paths:
     get:
       operationId: listMyTimeEntries
       summary: My clocked time
-      description: Newest first. The first row with no `clockedOutAt` means the person is at work now.
+      description: Newest first. An entry with `status` `open` means the person is at work now.
       tags:
         - Staff app
       x-status: new
@@ -2675,7 +3110,12 @@ paths:
                           shiftId: desk-0301-am
                           clockedInAt: '2027-03-01T05:58:00Z'
                           clockedOutAt: null
+                          status: open
+                          receivedInAt: '2027-03-01T05:58:01Z'
+                          receivedOutAt: null
                           sentLate: false
+                          firstTimes: null
+                          correctedAt: null
                       nextCursor: null
         '401':
           $ref: '#/components/responses/Unauthorized'
@@ -2688,9 +3128,19 @@ paths:
       operationId: clockIn
       summary: Clock in
       description: >-
-        `at` is the time on the phone, so it also works offline: the SDK keeps the call and sends it later
-        with the same Idempotency-Key. We refuse times in the future or more than 72 hours old. We do not
-        collect location. 409 `ALREADY_CLOCKED_IN` when a time is still open.
+        `at` is the time on the phone, so it also works offline: the SDK keeps the call and sends it
+        later with the same Idempotency-Key. We do not collect location.
+
+
+        We refuse a time that is more than 5 minutes ahead with 422 `TIME_IN_FUTURE`. Up to 5 minutes
+        ahead we use the time we got it, because some phone clocks run fast. We refuse a time older
+        than the customer’s `maxClockDelayHours` with 422 `TIME_TOO_OLD`. These codes are in `errors`,
+        with path `at`.
+
+
+        409 `ALREADY_CLOCKED_IN` when an entry is `open`, and 409 `TIME_OVERLAPS` when `at` lies inside
+        an earlier entry. An entry that is still open after 16 hours becomes `needs_correction` and no
+        longer blocks the next clock-in. A `shiftId` that is not the person’s own is refused with 404.
       tags:
         - Staff app
       x-status: new
@@ -2754,24 +3204,67 @@ paths:
                       shiftId: desk-0301-am
                       clockedInAt: '2027-03-01T05:58:00Z'
                       clockedOutAt: null
+                      status: open
+                      receivedInAt: '2027-03-01T05:58:01Z'
+                      receivedOutAt: null
                       sentLate: false
+                      firstTimes: null
+                      correctedAt: null
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
         '422':
-          $ref: '#/components/responses/Invalid'
+          description: The time cannot be used, or a field is wrong.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tooOld:
+                  summary: VALIDATION_FAILED
+                  value:
+                    error:
+                      code: VALIDATION_FAILED
+                      message: One field is wrong.
+                      requestId: 0HN7Q2
+                      errors:
+                        - path: at
+                          code: TIME_TOO_OLD
+                          message: This is too long ago. Ask your manager to correct it.
+                inFuture:
+                  summary: VALIDATION_FAILED
+                  value:
+                    error:
+                      code: VALIDATION_FAILED
+                      message: One field is wrong.
+                      requestId: 0HN7Q2
+                      errors:
+                        - path: at
+                          code: TIME_IN_FUTURE
+                          message: This time has not happened yet. Check the clock on the phone.
         '429':
           $ref: '#/components/responses/TooManyRequests'
   /scheduling/me/clock-out:
     post:
       operationId: clockOut
       summary: Clock out
-      description: Closes the open time. 409 `NOT_CLOCKED_IN` when there is none.
+      description: >-
+        Closes the open entry. A clock-out sent late also closes an entry that `needs_correction`, if
+        `at` is within 16 hours of its clock-in. Otherwise 409 `NOT_CLOCKED_IN`. An `at` before the
+        clock-in is refused with 422 `OUT_BEFORE_IN`.
+
+
+        We refuse a time that is more than 5 minutes ahead with 422 `TIME_IN_FUTURE`. Up to 5 minutes
+        ahead we use the time we got it, because some phone clocks run fast. We refuse a time older
+        than the customer’s `maxClockDelayHours` with 422 `TIME_TOO_OLD`. These codes are in `errors`,
+        with path `at`.
       tags:
         - Staff app
       x-status: new
@@ -2830,7 +3323,12 @@ paths:
                       shiftId: desk-0301-am
                       clockedInAt: '2027-03-01T05:58:00Z'
                       clockedOutAt: '2027-03-01T14:03:00Z'
+                      status: closed
+                      receivedInAt: '2027-03-01T05:58:01Z'
+                      receivedOutAt: '2027-03-01T14:03:02Z'
                       sentLate: false
+                      firstTimes: null
+                      correctedAt: null
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -2840,7 +3338,45 @@ paths:
         '409':
           $ref: '#/components/responses/Conflict'
         '422':
-          $ref: '#/components/responses/Invalid'
+          description: The time cannot be used, or a field is wrong.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tooOld:
+                  summary: VALIDATION_FAILED
+                  value:
+                    error:
+                      code: VALIDATION_FAILED
+                      message: One field is wrong.
+                      requestId: 0HN7Q2
+                      errors:
+                        - path: at
+                          code: TIME_TOO_OLD
+                          message: This is too long ago. Ask your manager to correct it.
+                inFuture:
+                  summary: VALIDATION_FAILED
+                  value:
+                    error:
+                      code: VALIDATION_FAILED
+                      message: One field is wrong.
+                      requestId: 0HN7Q2
+                      errors:
+                        - path: at
+                          code: TIME_IN_FUTURE
+                          message: This time has not happened yet. Check the clock on the phone.
+                beforeIn:
+                  summary: VALIDATION_FAILED
+                  value:
+                    error:
+                      code: VALIDATION_FAILED
+                      message: One field is wrong.
+                      requestId: 0HN7Q2
+                      errors:
+                        - path: at
+                          code: OUT_BEFORE_IN
+                          message: This is before you clocked in.
         '429':
           $ref: '#/components/responses/TooManyRequests'
 webhooks:
@@ -2878,8 +3414,9 @@ webhooks:
           in: header
           required: true
           description: >-
-            `v1,` and the base64 HMAC-SHA256 of `{webhook-id}.{webhook-timestamp}.{raw body}`. The key is the
-            whole secret as text.
+            `v1,` and the base64 HMAC-SHA256 of `{webhook-id}.{webhook-timestamp}.{raw body}`. The key is
+            the whole secret as text. There can be several values with a space between them. Accept the
+            event if any of them matches.
           schema:
             type: string
           example: v1,EXAMPLE=
@@ -2921,9 +3458,9 @@ components:
       type: http
       scheme: bearer
       description: >-
-        Your secret key, `ts_sk_test_...` or `ts_sk_live_...`. Only on your server, never in an app. New:
-        today’s keys start with `ts_pat_live_`, belong to a person and need an Enterprise plan. The list on
-        each call shows the scope it needs.
+        Your secret key, `ts_sk_test_...` or `ts_sk_live_...`. Only on your server, never in an app.
+        New: today’s keys start with `ts_pat_live_`, belong to a person and need an Enterprise plan.
+        `../api.md` says how to make one. The list on each call shows the scope it needs.
     endUserToken:
       type: http
       scheme: bearer
@@ -2935,8 +3472,9 @@ components:
       in: header
       required: true
       description: >-
-        A new random value, such as a UUID, for each thing you want done once. Send the same value when you
-        retry. We remember it for 24 hours.
+        A new random value, such as a UUID, for each thing you want done once. Send the same value when
+        you retry. We remember it for 24 hours with a server key, and for 8 days with an end-user
+        token, because a phone can be offline for long.
       schema:
         type: string
         minLength: 8
@@ -2960,7 +3498,9 @@ components:
     CustomerId:
       name: customerId
       in: query
-      description: Your customer.
+      description: >-
+        Your customer. Without it you get 422 with path `customerId` and code `REQUIRED`. When the id
+        in the address belongs to another customer you get 404.
       schema:
         $ref: '#/components/schemas/PartnerId'
       required: true
@@ -2968,7 +3508,10 @@ components:
     From:
       name: from
       in: query
-      description: Start, with an offset. At most 62 days before `to`.
+      description: >-
+        Start, with an offset. You get everything that overlaps the time from `from` to `to`, so a
+        night shift that began the evening before is included. At most 62 days, counted as local days
+        in the customer’s time zone, so a clock change does not matter.
       schema:
         type: string
         format: date-time
@@ -2977,7 +3520,7 @@ components:
     To:
       name: to
       in: query
-      description: End, with an offset.
+      description: End, with an offset. Not included.
       schema:
         type: string
         format: date-time
@@ -3038,6 +3581,14 @@ components:
         type: string
         format: date
       example: '2027-03-10'
+    PathEntry:
+      name: entryId
+      in: path
+      required: true
+      description: The clocked time.
+      schema:
+        type: string
+      example: tim_3Rd1
   headers:
     RateLimitLimit:
       description: Calls allowed in this window.
@@ -3081,8 +3632,8 @@ components:
                   requestId: 0HN7Q2
     Unauthorized:
       description: >-
-        The key or token is missing, wrong, revoked or expired. In an SDK, fetch a new token and try once
-        more.
+        The key or token is missing, wrong, revoked or expired, or the person has been signed out. In
+        an SDK, fetch a new token and try once more.
       content:
         application/json:
           schema:
@@ -3109,6 +3660,13 @@ components:
                   code: FORBIDDEN
                   message: This key needs the scope scheduling:write.
                   requestId: 0HN7Q2
+            tokenScope:
+              summary: FORBIDDEN
+              value:
+                error:
+                  code: FORBIDDEN
+                  message: This key may not hand out the scope tracesight:review.
+                  requestId: 0HN7Q2
     NotFound:
       description: It does not exist, or it belongs to someone else. We do not say which.
       content:
@@ -3124,7 +3682,13 @@ components:
                   message: Not found.
                   requestId: 0HN7Q2
     Conflict:
-      description: It clashes with something that already happened. `code` says what.
+      description: >-
+        It clashes with something that already happened. `code` says what. Only
+        `IDEMPOTENCY_KEY_IN_USE` means try again: the first request with this key is still running, so
+        send the same request again after `Retry-After`.
+      headers:
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
       content:
         application/json:
           schema:
@@ -3137,8 +3701,15 @@ components:
                   code: IDEMPOTENCY_KEY_REUSED
                   message: This Idempotency-Key was already used with a different body.
                   requestId: 0HN7Q2
+            stillRunning:
+              summary: IDEMPOTENCY_KEY_IN_USE
+              value:
+                error:
+                  code: IDEMPOTENCY_KEY_IN_USE
+                  message: The first request with this Idempotency-Key is still running. Send it again shortly.
+                  requestId: 0HN7Q2
     TooLarge:
-      description: The body is too big.
+      description: The body is too big. A roster or a check may be 4 MB.
       content:
         application/json:
           schema:
@@ -3172,8 +3743,19 @@ components:
                     - path: shifts[2].endsAt
                       code: INVALID_VALUE
                       message: Must be after startsAt.
+            customerMissing:
+              summary: VALIDATION_FAILED
+              value:
+                error:
+                  code: VALIDATION_FAILED
+                  message: One field is wrong.
+                  requestId: 0HN7Q2
+                  errors:
+                    - path: customerId
+                      code: REQUIRED
+                      message: Say which customer this is for.
     TooManyRequests:
-      description: Too many calls, or too many rosters at once.
+      description: Too many calls, too many rosters at once, or a daily limit is used up. `code` says which.
       headers:
         RateLimit-Limit:
           $ref: '#/components/headers/RateLimitLimit'
@@ -3194,6 +3776,20 @@ components:
                 error:
                   code: RATE_LIMIT_EXCEEDED
                   message: Too many requests. Try again in 12 seconds.
+                  requestId: 0HN7Q2
+            tooManyRosters:
+              summary: TOO_MANY_ROSTERS
+              value:
+                error:
+                  code: TOO_MANY_ROSTERS
+                  message: Too many rosters are running. Wait for one to finish.
+                  requestId: 0HN7Q2
+            dailyLimit:
+              summary: DAILY_LIMIT_REACHED
+              value:
+                error:
+                  code: DAILY_LIMIT_REACHED
+                  message: No more rosters for this customer today.
                   requestId: 0HN7Q2
     Unavailable:
       description: We are busy or down for a moment. Try again with the same Idempotency-Key.
@@ -3218,7 +3814,10 @@ components:
       minLength: 1
       maxLength: 100
       pattern: ^[A-Za-z0-9._:-]+$
-      description: Your own id. Never use an email address or a personal number.
+      description: >-
+        Your own id. Never use an email address or a personal number. For a person, a value that looks
+        like a Swedish personal number is refused with 422, and the error does not repeat it. `.` and
+        `..` alone are refused too.
       examples:
         - emp-101
     Period:
@@ -3272,7 +3871,9 @@ components:
           description: Your id for the person.
         name:
           type: string
-          description: Optional. Shown to colleagues in the staff app when a shift is offered. Rostering does not use it.
+          description: >-
+            Optional. Shown to colleagues when a shift is offered. We keep one name for each person,
+            outside the rosters. The solver never gets it.
           maxLength: 100
         roleIds:
           type: array
@@ -3295,11 +3896,13 @@ components:
           description: Approved leave. Never send the reason.
           items:
             $ref: '#/components/schemas/Period'
+          maxItems: 60
         unavailable:
           type: array
           description: Times the person said they cannot work.
           items:
             $ref: '#/components/schemas/Period'
+          maxItems: 60
         otherShifts:
           type: array
           description: >-
@@ -3307,6 +3910,7 @@ components:
             days after it. They count for overlap, rest and days in a row.
           items:
             $ref: '#/components/schemas/Period'
+          maxItems: 60
       additionalProperties: false
     AssignedStaff:
       type: object
@@ -3343,7 +3947,7 @@ components:
         startsAt:
           type: string
           format: date-time
-          description: Must be inside the period.
+          description: Must be inside the period. A shift belongs to the period it starts in.
         endsAt:
           type: string
           format: date-time
@@ -3386,10 +3990,12 @@ components:
         nightStartsAt:
           type: string
           description: >-
-            A shift counts as a night shift when it starts between `nightStartsAt` and `nightEndsAt`. Used
-            only to share nights evenly.
+            A shift is a night shift when at least 3 hours of it lie between `nightStartsAt` and
+            `nightEndsAt`, on the site’s clock. For a shift shorter than 6 hours, half of it is enough. So
+            21:00 to 07:00 is a night shift. Used only to share nights evenly.
           pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
           default: '22:00'
+          x-status: needs change
         nightEndsAt:
           type: string
           description: See `nightStartsAt`.
@@ -3401,24 +4007,26 @@ components:
           maximum: 168
           x-status: new
           description: >-
-            Most hours in a calendar week, Monday to Sunday at the site. The solver has no such rule today.
-            Until it does, sending this field is refused with 422, never ignored.
+            Most hours in a calendar week, Monday to Sunday at the site. A shift counts in the week it
+            starts in. Not in the live solver. Until it is, sending this field is refused with 422, never
+            ignored.
         minWeeklyRestHours:
           type: number
           minimum: 1
           maximum: 168
           x-status: new
           description: >-
-            Longest unbroken rest needed in each calendar week. Not in the solver today. Refused with 422
-            until it is.
+            The unbroken rest each person needs every week. A stretch of work without such a rest may last
+            at most seven days less this rest: with 36, that is five and a half days. Not in the live
+            solver. Refused with 422 until it is.
       additionalProperties: false
     RosterInput:
       type: object
       description: >-
-        Everything needed to plan one site for one period. Used both to ask for a roster and to check one.
-        Starting limits: 100 people, 1,600 places, 31 days.
+        Everything needed to plan one site for one period. Used both to ask for a roster and to check
+        one. The customer is in the address. Starting limits: 100 people, 1,600 places, 31 days and 4
+        MB.
       required:
-        - customerId
         - siteId
         - timeZone
         - startsAt
@@ -3426,10 +4034,6 @@ components:
         - staff
         - shifts
       properties:
-        customerId:
-          allOf:
-            - $ref: '#/components/schemas/PartnerId'
-          description: Your customer.
         siteId:
           allOf:
             - $ref: '#/components/schemas/PartnerId'
@@ -3446,7 +4050,10 @@ components:
         endsAt:
           type: string
           format: date-time
-          description: End of the period.
+          description: >-
+            End of the period. At most 31 days after `startsAt`, counted in local days at the site, so a
+            clock change does not matter. October 2027 in Stockholm, from `2027-10-01T00:00:00+02:00` to
+            `2027-11-01T00:00:00+01:00`, is 31 days although it lasts 745 hours.
         staff:
           type: array
           description: Who may work.
@@ -3473,7 +4080,7 @@ components:
       additionalProperties: false
     Rule:
       type: string
-      description: Which rule. New values may be added, so show an unknown one as "another rule".
+      description: Which rule. `other` is one without a name here. New values may be added, so show an unknown one as "another rule".
       enum:
         - leave
         - unavailable
@@ -3484,6 +4091,7 @@ components:
         - days_in_a_row
         - weekly_hours
         - weekly_rest
+        - other
     Problem:
       type: object
       description: A rule the roster breaks.
@@ -3523,7 +4131,7 @@ components:
         staffId:
           allOf:
             - $ref: '#/components/schemas/PartnerId'
-          description: The person.
+          description: The person. `deleted-person` once their data has been deleted.
         how:
           type: string
           description: '`locked`: you said not to move them. `kept`: they had it and still do. `new`: placed by this run.'
@@ -3587,10 +4195,12 @@ components:
           description: The target for the period.
         weekendShifts:
           type: integer
-          description: Shifts that start on a Saturday or Sunday.
+          description: >-
+            Shifts with at least 3 hours between Saturday 00:00 and Monday 00:00 at the site, or half the
+            shift if that is less.
         nightShifts:
           type: integer
-          description: Shifts that start at night.
+          description: Night shifts, as `nightStartsAt` explains.
     Change:
       type: object
       description: One difference from the roster this was based on.
@@ -3740,7 +4350,7 @@ components:
               properties:
                 code:
                   type: string
-                  description: A stable code.
+                  description: '`ROSTER_TIMED_OUT`, `PLANNER_UNAVAILABLE` or `ROSTER_NOT_SOLVED`. More may be added.'
                 message:
                   type: string
                   description: One plain sentence.
@@ -3874,10 +4484,11 @@ components:
           minItems: 1
         moveOthers:
           type: boolean
-          default: false
+          default: true
           description: >-
-            `false`: only the freed shifts are filled and nobody else moves. `true`: others may move if that
-            fills more shifts, with as few moves as possible. Shifts that have started never move.
+            `true`: others may move if that fills more shifts, with as few moves as possible. `false`:
+            nobody else moves, which more often leaves a shift open. Shifts that have started never move.
+            `changes` in the proposal shows every move before you publish.
       additionalProperties: false
     PublishedShift:
       type: object
@@ -4015,6 +4626,12 @@ components:
             - 'null'
           format: date-time
           description: When it was decided.
+        decidedBy:
+          description: >-
+            Who decided. Only in answers to your server. Empty after that person’s data has been deleted.
+          type:
+            - string
+            - 'null'
         leave:
           type: object
           description: Set when `type` is `leave`.
@@ -4079,7 +4696,7 @@ components:
       properties:
         timeZone:
           type: string
-          description: The customer time zone the dates are read in.
+          description: The customer’s time zone. The dates are read in it, also for sites elsewhere.
         unavailable:
           type: array
           description: The days.
@@ -4113,7 +4730,9 @@ components:
                   $ref: '#/components/schemas/PartnerId'
     TimeEntry:
       type: object
-      description: Clocked time. We never use it for rostering, and we never score it.
+      description: >-
+        Clocked time, as the phone sent it. It does not prove that the person was there, and it is not
+        a staff ledger. We never use it for rostering, and we never score it.
       required:
         - entryId
         - staffId
@@ -4121,6 +4740,11 @@ components:
         - clockedInAt
         - clockedOutAt
         - sentLate
+        - status
+        - receivedInAt
+        - receivedOutAt
+        - firstTimes
+        - correctedAt
       properties:
         entryId:
           type: string
@@ -4143,12 +4767,57 @@ components:
             - string
             - 'null'
           format: date-time
-          description: Out. `null` while still at work.
+          description: Out. `null` while `status` is `open` or `needs_correction`.
+        status:
+          type: string
+          description: >-
+            `open`: at work now. `closed`: has both times. `needs_correction`: still open 16 hours after
+            clocking in, so your server must set the right times.
+          enum:
+            - open
+            - closed
+            - needs_correction
+        receivedInAt:
+          type: string
+          format: date-time
+          description: When we got the clock-in.
+        receivedOutAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: When we got the clock-out.
         sentLate:
           type: boolean
           description: >-
-            `true` when the phone sent it more than five minutes after the time it states, for example after
-            being offline.
+            `true` when either time reached us more than five minutes after the time it states, for example
+            after being offline. Let a manager look at these before payroll.
+        firstTimes:
+          description: The times from the phone, before the first correction. `null` when nothing was corrected.
+          oneOf:
+            - type: object
+              description: What the phone sent.
+              required:
+                - clockedInAt
+                - clockedOutAt
+              properties:
+                clockedInAt:
+                  type: string
+                  format: date-time
+                  description: In.
+                clockedOutAt:
+                  type:
+                    - string
+                    - 'null'
+                  format: date-time
+                  description: Out.
+            - type: 'null'
+        correctedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: When your server last corrected it.
     Customer:
       type: object
       description: One of your customers. Their data never mixes with another customer’s.
@@ -4157,7 +4826,10 @@ components:
         - name
         - timeZone
         - swapsNeedApproval
+        - keepMonths
+        - maxClockDelayHours
         - createdAt
+        - deletesAt
       properties:
         customerId:
           allOf:
@@ -4168,14 +4840,34 @@ components:
           description: A label for you.
         timeZone:
           type: string
-          description: Used for days that staff enter.
+          description: >-
+            Used for leave and for days that staff mark, at every site. A customer with sites in several
+            time zones has only this one.
         swapsNeedApproval:
           type: boolean
           description: Whether a manager must approve a swap.
+        keepMonths:
+          type: integer
+          minimum: 3
+          maximum: 84
+          description: >-
+            How many months we keep published shifts, requests, marked days and clocked time after they
+            end. Then we delete them.
+        maxClockDelayHours:
+          type: integer
+          minimum: 1
+          maximum: 72
+          description: How late a phone may send a clock time.
         createdAt:
           type: string
           format: date-time
           description: When it was added.
+        deletesAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: 'Set after a delete: when the data starts to be removed. `null` otherwise.'
     WebhookEvent:
       type: string
       description: An event you can listen to. The `check.` events are from TraceSight.
@@ -4207,7 +4899,7 @@ components:
           description: Our id.
         url:
           type: string
-          description: Your https address.
+          description: Your https address, on port 443.
           format: uri
         events:
           type: array
@@ -4216,7 +4908,9 @@ components:
             $ref: '#/components/schemas/WebhookEvent'
         enabled:
           type: boolean
-          description: Whether we send.
+          description: >-
+            `false` until a test event has got a 2xx answer, and again after 3 days in which every attempt
+            failed. A new test that succeeds turns it on.
         secretLastFour:
           type: string
           description: To tell secrets apart.

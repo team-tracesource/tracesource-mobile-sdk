@@ -775,80 +775,74 @@
             "moduleName": "TraceSourceCore"
           },
           {
-            "kind": "Function",
-            "name": "__derived_enum_equals",
-            "printedName": "__derived_enum_equals(_:_:)",
+            "kind": "Constructor",
+            "name": "init",
+            "printedName": "init(rawValue:)",
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "usr": "s:Sb"
+                "name": "Optional",
+                "printedName": "TraceSourceCore.DataMode?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DataMode",
+                    "printedName": "TraceSourceCore.DataMode",
+                    "usr": "s:15TraceSourceCore8DataModeO"
+                  }
+                ],
+                "usr": "s:Sq"
               },
               {
                 "kind": "TypeNominal",
-                "name": "DataMode",
-                "printedName": "TraceSourceCore.DataMode",
-                "usr": "s:15TraceSourceCore8DataModeO"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "DataMode",
-                "printedName": "TraceSourceCore.DataMode",
-                "usr": "s:15TraceSourceCore8DataModeO"
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
               }
             ],
-            "declKind": "Func",
-            "usr": "s:15TraceSourceCore8DataModeO21__derived_enum_equalsySbAC_ACtFZ",
-            "mangledName": "$s15TraceSourceCore8DataModeO21__derived_enum_equalsySbAC_ACtFZ",
+            "declKind": "Constructor",
+            "usr": "s:15TraceSourceCore8DataModeO8rawValueACSgSS_tcfc",
+            "mangledName": "$s15TraceSourceCore8DataModeO8rawValueACSgSS_tcfc",
             "moduleName": "TraceSourceCore",
-            "static": true,
             "implicit": true,
             "declAttributes": [
-              "Implements"
+              "Inlinable"
             ],
-            "funcSelfKind": "NonMutating"
+            "init_kind": "Designated"
           },
           {
-            "kind": "Function",
-            "name": "hash",
-            "printedName": "hash(into:)",
+            "kind": "TypeAlias",
+            "name": "RawValue",
+            "printedName": "RawValue",
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Void",
-                "printedName": "()"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "Hasher",
-                "printedName": "Swift.Hasher",
-                "paramValueOwnership": "InOut",
-                "usr": "s:s6HasherV"
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
               }
             ],
-            "declKind": "Func",
-            "usr": "s:15TraceSourceCore8DataModeO4hash4intoys6HasherVz_tF",
-            "mangledName": "$s15TraceSourceCore8DataModeO4hash4intoys6HasherVz_tF",
+            "declKind": "TypeAlias",
+            "usr": "s:15TraceSourceCore8DataModeO8RawValuea",
+            "mangledName": "$s15TraceSourceCore8DataModeO8RawValuea",
             "moduleName": "TraceSourceCore",
-            "implicit": true,
-            "funcSelfKind": "NonMutating"
+            "implicit": true
           },
           {
             "kind": "Var",
-            "name": "hashValue",
-            "printedName": "hashValue",
+            "name": "rawValue",
+            "printedName": "rawValue",
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Int",
-                "printedName": "Swift.Int",
-                "usr": "s:Si"
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
               }
             ],
             "declKind": "Var",
-            "usr": "s:15TraceSourceCore8DataModeO9hashValueSivp",
-            "mangledName": "$s15TraceSourceCore8DataModeO9hashValueSivp",
+            "usr": "s:15TraceSourceCore8DataModeO8rawValueSSvp",
+            "mangledName": "$s15TraceSourceCore8DataModeO8rawValueSSvp",
             "moduleName": "TraceSourceCore",
             "implicit": true,
             "accessors": [
@@ -859,16 +853,19 @@
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "Int",
-                    "printedName": "Swift.Int",
-                    "usr": "s:Si"
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:15TraceSourceCore8DataModeO9hashValueSivg",
-                "mangledName": "$s15TraceSourceCore8DataModeO9hashValueSivg",
+                "usr": "s:15TraceSourceCore8DataModeO8rawValueSSvg",
+                "mangledName": "$s15TraceSourceCore8DataModeO8rawValueSSvg",
                 "moduleName": "TraceSourceCore",
                 "implicit": true,
+                "declAttributes": [
+                  "Inlinable"
+                ],
                 "accessorKind": "get"
               }
             ]
@@ -878,6 +875,7 @@
         "usr": "s:15TraceSourceCore8DataModeO",
         "mangledName": "$s15TraceSourceCore8DataModeO",
         "moduleName": "TraceSourceCore",
+        "enumRawTypeName": "String",
         "isEnumExhaustive": true,
         "conformances": [
           {
@@ -893,6 +891,28 @@
             "printedName": "Hashable",
             "usr": "s:SH",
             "mangledName": "$sSH"
+          },
+          {
+            "kind": "Conformance",
+            "name": "RawRepresentable",
+            "printedName": "RawRepresentable",
+            "children": [
+              {
+                "kind": "TypeWitness",
+                "name": "RawValue",
+                "printedName": "RawValue",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ]
+              }
+            ],
+            "usr": "s:SY",
+            "mangledName": "$sSY"
           },
           {
             "kind": "Conformance",
@@ -1343,6 +1363,52 @@
           },
           {
             "kind": "Var",
+            "name": "mode",
+            "printedName": "mode",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "DataMode",
+                "printedName": "TraceSourceCore.DataMode",
+                "usr": "s:15TraceSourceCore8DataModeO"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:15TraceSourceCore12EndUserTokenV4modeAA8DataModeOvp",
+            "mangledName": "$s15TraceSourceCore12EndUserTokenV4modeAA8DataModeOvp",
+            "moduleName": "TraceSourceCore",
+            "declAttributes": [
+              "HasStorage"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "DataMode",
+                    "printedName": "TraceSourceCore.DataMode",
+                    "usr": "s:15TraceSourceCore8DataModeO"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:15TraceSourceCore12EndUserTokenV4modeAA8DataModeOvg",
+                "mangledName": "$s15TraceSourceCore12EndUserTokenV4modeAA8DataModeOvg",
+                "moduleName": "TraceSourceCore",
+                "implicit": true,
+                "declAttributes": [
+                  "Transparent"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
             "name": "customerID",
             "printedName": "customerID",
             "children": [
@@ -1436,7 +1502,7 @@
           {
             "kind": "Constructor",
             "name": "init",
-            "printedName": "init(token:expiresAt:customerID:userID:)",
+            "printedName": "init(token:expiresAt:mode:customerID:userID:)",
             "children": [
               {
                 "kind": "TypeNominal",
@@ -1458,6 +1524,12 @@
               },
               {
                 "kind": "TypeNominal",
+                "name": "DataMode",
+                "printedName": "TraceSourceCore.DataMode",
+                "usr": "s:15TraceSourceCore8DataModeO"
+              },
+              {
+                "kind": "TypeNominal",
                 "name": "String",
                 "printedName": "Swift.String",
                 "usr": "s:SS"
@@ -1470,8 +1542,8 @@
               }
             ],
             "declKind": "Constructor",
-            "usr": "s:15TraceSourceCore12EndUserTokenV5token9expiresAt10customerID04userK0ACSS_10Foundation4DateVS2Stcfc",
-            "mangledName": "$s15TraceSourceCore12EndUserTokenV5token9expiresAt10customerID04userK0ACSS_10Foundation4DateVS2Stcfc",
+            "usr": "s:15TraceSourceCore12EndUserTokenV5token9expiresAt4mode10customerID04userL0ACSS_10Foundation4DateVAA8DataModeOS2Stcfc",
+            "mangledName": "$s15TraceSourceCore12EndUserTokenV5token9expiresAt4mode10customerID04userL0ACSS_10Foundation4DateVAA8DataModeOS2Stcfc",
             "moduleName": "TraceSourceCore",
             "init_kind": "Designated"
           },
@@ -1731,6 +1803,267 @@
       },
       {
         "kind": "TypeDecl",
+        "name": "SignOut",
+        "printedName": "SignOut",
+        "children": [
+          {
+            "kind": "Var",
+            "name": "done",
+            "printedName": "done",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(TraceSourceCore.SignOut.Type) -> TraceSourceCore.SignOut",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "SignOut",
+                    "printedName": "TraceSourceCore.SignOut",
+                    "usr": "s:15TraceSourceCore7SignOutO"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "TraceSourceCore.SignOut.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "SignOut",
+                        "printedName": "TraceSourceCore.SignOut",
+                        "usr": "s:15TraceSourceCore7SignOutO"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "s:15TraceSourceCore7SignOutO4doneyA2CmF",
+            "mangledName": "$s15TraceSourceCore7SignOutO4doneyA2CmF",
+            "moduleName": "TraceSourceCore"
+          },
+          {
+            "kind": "Var",
+            "name": "waiting",
+            "printedName": "waiting",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(TraceSourceCore.SignOut.Type) -> (Swift.Int, Swift.Int, Swift.Int) -> TraceSourceCore.SignOut",
+                "children": [
+                  {
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "(Swift.Int, Swift.Int, Swift.Int) -> TraceSourceCore.SignOut",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "SignOut",
+                        "printedName": "TraceSourceCore.SignOut",
+                        "usr": "s:15TraceSourceCore7SignOutO"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Tuple",
+                        "printedName": "(taps: Swift.Int, refusedTaps: Swift.Int, photos: Swift.Int)",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "Int",
+                            "printedName": "Swift.Int",
+                            "usr": "s:Si"
+                          },
+                          {
+                            "kind": "TypeNominal",
+                            "name": "Int",
+                            "printedName": "Swift.Int",
+                            "usr": "s:Si"
+                          },
+                          {
+                            "kind": "TypeNominal",
+                            "name": "Int",
+                            "printedName": "Swift.Int",
+                            "usr": "s:Si"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "TraceSourceCore.SignOut.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "SignOut",
+                        "printedName": "TraceSourceCore.SignOut",
+                        "usr": "s:15TraceSourceCore7SignOutO"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "s:15TraceSourceCore7SignOutO7waitingyACSi_S2itcACmF",
+            "mangledName": "$s15TraceSourceCore7SignOutO7waitingyACSi_S2itcACmF",
+            "moduleName": "TraceSourceCore"
+          },
+          {
+            "kind": "Function",
+            "name": "__derived_enum_equals",
+            "printedName": "__derived_enum_equals(_:_:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "SignOut",
+                "printedName": "TraceSourceCore.SignOut",
+                "usr": "s:15TraceSourceCore7SignOutO"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "SignOut",
+                "printedName": "TraceSourceCore.SignOut",
+                "usr": "s:15TraceSourceCore7SignOutO"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:15TraceSourceCore7SignOutO21__derived_enum_equalsySbAC_ACtFZ",
+            "mangledName": "$s15TraceSourceCore7SignOutO21__derived_enum_equalsySbAC_ACtFZ",
+            "moduleName": "TraceSourceCore",
+            "static": true,
+            "implicit": true,
+            "declAttributes": [
+              "Implements"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "hash",
+            "printedName": "hash(into:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Hasher",
+                "printedName": "Swift.Hasher",
+                "paramValueOwnership": "InOut",
+                "usr": "s:s6HasherV"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:15TraceSourceCore7SignOutO4hash4intoys6HasherVz_tF",
+            "mangledName": "$s15TraceSourceCore7SignOutO4hash4intoys6HasherVz_tF",
+            "moduleName": "TraceSourceCore",
+            "implicit": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Var",
+            "name": "hashValue",
+            "printedName": "hashValue",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:15TraceSourceCore7SignOutO9hashValueSivp",
+            "mangledName": "$s15TraceSourceCore7SignOutO9hashValueSivp",
+            "moduleName": "TraceSourceCore",
+            "implicit": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:15TraceSourceCore7SignOutO9hashValueSivg",
+                "mangledName": "$s15TraceSourceCore7SignOutO9hashValueSivg",
+                "moduleName": "TraceSourceCore",
+                "implicit": true,
+                "accessorKind": "get"
+              }
+            ]
+          }
+        ],
+        "declKind": "Enum",
+        "usr": "s:15TraceSourceCore7SignOutO",
+        "mangledName": "$s15TraceSourceCore7SignOutO",
+        "moduleName": "TraceSourceCore",
+        "isEnumExhaustive": true,
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "Hashable",
+            "printedName": "Hashable",
+            "usr": "s:SH",
+            "mangledName": "$sSH"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Sendable",
+            "printedName": "Sendable",
+            "usr": "s:s8SendableP",
+            "mangledName": "$ss8SendableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Equatable",
+            "printedName": "Equatable",
+            "usr": "s:SQ",
+            "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "SendableMetatype",
+            "printedName": "SendableMetatype",
+            "usr": "s:s16SendableMetatypeP",
+            "mangledName": "$ss16SendableMetatypeP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          }
+        ]
+      },
+      {
+        "kind": "TypeDecl",
         "name": "Session",
         "printedName": "Session",
         "children": [
@@ -1785,17 +2118,25 @@
           {
             "kind": "Function",
             "name": "signOut",
-            "printedName": "signOut()",
+            "printedName": "signOut(deleteUnsent:)",
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Void",
-                "printedName": "()"
+                "name": "SignOut",
+                "printedName": "TraceSourceCore.SignOut",
+                "usr": "s:15TraceSourceCore7SignOutO"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "hasDefaultArg": true,
+                "usr": "s:Sb"
               }
             ],
             "declKind": "Func",
-            "usr": "s:15TraceSourceCore7SessionC7signOutyyYaKF",
-            "mangledName": "$s15TraceSourceCore7SessionC7signOutyyYaKF",
+            "usr": "s:15TraceSourceCore7SessionC7signOut12deleteUnsentAA04SignF0OSb_tYaKF",
+            "mangledName": "$s15TraceSourceCore7SessionC7signOut12deleteUnsentAA04SignF0OSb_tYaKF",
             "moduleName": "TraceSourceCore",
             "declAttributes": [
               "Final"
@@ -1962,6 +2303,43 @@
                 "declKind": "EnumElement",
                 "usr": "s:15TraceSourceCore0aB5ErrorV4KindO11wrongPersonyA2EmF",
                 "mangledName": "$s15TraceSourceCore0aB5ErrorV4KindO11wrongPersonyA2EmF",
+                "moduleName": "TraceSourceCore"
+              },
+              {
+                "kind": "Var",
+                "name": "wrongMode",
+                "printedName": "wrongMode",
+                "children": [
+                  {
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "(TraceSourceCore.TraceSourceError.Kind.Type) -> TraceSourceCore.TraceSourceError.Kind",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Kind",
+                        "printedName": "TraceSourceCore.TraceSourceError.Kind",
+                        "usr": "s:15TraceSourceCore0aB5ErrorV4KindO"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Metatype",
+                        "printedName": "TraceSourceCore.TraceSourceError.Kind.Type",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "Kind",
+                            "printedName": "TraceSourceCore.TraceSourceError.Kind",
+                            "usr": "s:15TraceSourceCore0aB5ErrorV4KindO"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "declKind": "EnumElement",
+                "usr": "s:15TraceSourceCore0aB5ErrorV4KindO9wrongModeyA2EmF",
+                "mangledName": "$s15TraceSourceCore0aB5ErrorV4KindO9wrongModeyA2EmF",
                 "moduleName": "TraceSourceCore"
               },
               {

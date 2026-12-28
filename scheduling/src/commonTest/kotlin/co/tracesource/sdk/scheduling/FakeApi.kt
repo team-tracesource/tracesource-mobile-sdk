@@ -43,7 +43,7 @@ class FakeApi(now: String = "2027-03-01T06:00:00Z") {
 
     fun session(): Session = TraceSource(
         TraceSourceConfig("https://api.example.com", DataMode.Test),
-        { EndUserToken("t", clock.now() + 1.hours, it.customerId, it.userId) },
+        { EndUserToken("t", clock.now() + 1.hours, DataMode.Test, it.customerId, it.userId) },
         folder, clock,
         HttpClient(MockEngine { request ->
             val call = Sent(
@@ -66,7 +66,10 @@ fun page(vararg rows: String, next: String? = null) =
 fun shiftJson(id: String, start: String, end: String, zone: String = "Europe/Stockholm") =
     """{"shiftId":"$id","roleId":"desk","siteId":"city","timeZone":"$zone","startsAt":"$start","endsAt":"$end","updatedAt":"2027-02-01T00:00:00Z"}"""
 
-fun entryJson(inAt: String, outAt: String? = null, shift: String? = null) =
-    """{"entryId":"tim_1","staffId":"emp-101","shiftId":${shift?.let { "\"$it\"" }},"clockedInAt":"$inAt","clockedOutAt":${outAt?.let { "\"$it\"" }},"sentLate":false}"""
+fun entryJson(inAt: String, outAt: String? = null, shift: String? = null, status: String = if (outAt == null) "open" else "closed") =
+    """{"entryId":"tim_1","staffId":"emp-101","shiftId":${shift?.let { "\"$it\"" }},"clockedInAt":"$inAt","clockedOutAt":${outAt?.let { "\"$it\"" }},"status":"$status","sentLate":false}"""
 
 fun refusal(status: Int, code: String) = status to """{"error":{"code":"$code","message":"no"}}"""
+
+/** A 422 for the time of a tap. */
+fun wrongTime(code: String) = 422 to """{"error":{"code":"VALIDATION_FAILED","message":"no","errors":[{"path":"at","code":"$code","message":"no"}]}}"""

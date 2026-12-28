@@ -1,5 +1,6 @@
 package co.tracesource.sdk.scheduling
 
+import co.tracesource.sdk.SignOut
 import co.tracesource.sdk.scheduling.myshifts.ClockAction
 import co.tracesource.sdk.scheduling.myshifts.MyShiftsPresenter
 import co.tracesource.sdk.scheduling.myshifts.MyShiftsProblem
@@ -112,6 +113,19 @@ class MyShiftsPresenterTest {
     }
 
     @Test
+    fun saysWhyTheTapWasRefused() = runTest {
+        answerShifts(night)
+        val presenter = presenter()
+        presenter.refreshed()
+        api.answer = { wrongTime("TIME_IN_FUTURE") }
+        presenter.tapClock()
+        val state = presenter.state.first { it.problem != null }
+        assertEquals(MyShiftsProblem.ClockRefused to ClockRefusal.InFuture, state.problem to state.clockRefusal)
+        presenter.dismissProblem()
+        assertNull(presenter.state.first { it.problem == null }.clockRefusal)
+    }
+
+    @Test
     fun aScreenLeftOpenAfterSigningOutDoesNotCrash() = runTest {
         answerShifts(night)
         val session = api.session()
@@ -133,7 +147,9 @@ class MyShiftsPresenterTest {
         assertEquals(1, presenter.refreshed().days.size)
         presenter.tapClock()
         presenter.state.first { it.clockAction is ClockAction.ClockOut }
-        session.signOut()
+        assertIs<SignOut.Waiting>(session.signOut())
+        assertEquals(1, presenter.state.value.days.size)
+        assertEquals(SignOut.Done, session.signOut(deleteUnsent = true))
         val state = presenter.state.first { it.problem != null }
         assertEquals(MyShiftsProblem.SignInNeeded, state.problem)
         assertTrue(state.days.isEmpty() && state.clock == null && state.clockAction == null)

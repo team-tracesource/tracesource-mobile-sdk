@@ -13,6 +13,12 @@
     <string name="tracesource_sign_in">Sign in again to see your shifts</string>
     <string name="tracesource_not_allowed">You cannot see this schedule</string>
     <string name="tracesource_clock_refused">Your clock time was not accepted. Ask your manager.</string>
+    <string name="tracesource_clock_already_in">You are already clocked in</string>
+    <string name="tracesource_clock_not_in">You are not clocked in</string>
+    <string name="tracesource_clock_in_future">Check the clock on this phone</string>
+    <string name="tracesource_clock_too_old">Too long ago. Ask your manager.</string>
+    <string name="tracesource_clock_out_before_in">This is before you clocked in</string>
+    <string name="tracesource_clock_overlaps">This overlaps another time. Ask your manager.</string>
     <string name="tracesource_other_problem">Something went wrong</string>
     <string name="tracesource_clock_in">Clock in</string>
     <string name="tracesource_clock_out">Clock out</string>

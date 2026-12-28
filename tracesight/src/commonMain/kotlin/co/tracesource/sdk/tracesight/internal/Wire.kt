@@ -8,6 +8,7 @@ import co.tracesource.sdk.tracesight.CheckSummary
 import co.tracesource.sdk.tracesight.CheckedRegion
 import co.tracesource.sdk.tracesight.Decision
 import co.tracesource.sdk.tracesight.DecisionMade
+import co.tracesource.sdk.tracesight.EarlierChecks
 import co.tracesource.sdk.tracesight.RegionReason
 import co.tracesource.sdk.tracesight.RegionResult
 import co.tracesource.sdk.tracesight.SightCamera
@@ -62,13 +63,14 @@ import kotlinx.serialization.json.contentOrNull
     )
 }
 @Serializable internal class WireRetake(val reason: String)
-@Serializable internal class WireDecision(val decision: String, val decidedBy: String, val decidedAt: Instant, val note: String? = null)
+@Serializable internal class WireDecision(val decision: String, val decidedBy: String? = null, val decidedAt: Instant, val note: String? = null)
+@Serializable internal class WireEarlier(val fail: Int, val review: Int)
 
 @Serializable internal class WireCheck(
     val checkId: String, val productId: String, val version: Int, val itemId: String? = null, val status: String,
     val result: String? = null, val finalResult: String? = null, val mode: String, val createdAt: Instant,
     val regions: List<WireRegion> = emptyList(), val retake: WireRetake? = null, val decision: WireDecision? = null,
-    val replaces: String? = null, val photo: WireLink? = null,
+    val replaces: String? = null, val earlierChecks: WireEarlier? = null, val photo: WireLink? = null,
 ) {
     fun summary() = CheckSummary(
         checkId, productId, version, itemId, STATUSES[status] ?: CheckStatus.Running,
@@ -77,7 +79,7 @@ import kotlinx.serialization.json.contentOrNull
     fun read() = Check(
         summary(), regions.map { it.read() }, retake?.let { RETAKES[it.reason] ?: RetakeReason.Other },
         decision?.let { made -> DECISIONS[made.decision]?.let { DecisionMade(it, made.decidedBy, made.decidedAt, made.note) } },
-        replaces, photo?.url,
+        replaces, earlierChecks?.let { EarlierChecks(it.fail, it.review) }?.takeIf { it.fail + it.review > 0 }, photo?.url,
     )
 }
 @Serializable internal class WireCheckPage(val items: List<WireCheck>, val nextCursor: String? = null) {

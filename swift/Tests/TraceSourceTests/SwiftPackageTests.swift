@@ -60,6 +60,7 @@ final class SwiftPackageTests: MockTestCase {
         let entries = try await client.timeEntries().items
         XCTAssertEqual(entries.count, 1)
         XCTAssertNotNil(entries.first?.clockedOutAt)
+        XCTAssertEqual(entries.first?.status, .closed)
     }
 
     func testOfflineTapWaits() async throws {
@@ -91,11 +92,44 @@ final class SwiftPackageTests: MockTestCase {
 
     func testATokenForSomeoneElseIsRefused() async throws {
         let sdk = try TraceSource(baseURL: "https://api.example.com", mode: .test, storage: folder) { _ in
-            EndUserToken(token: "t", expiresAt: .distantFuture, customerID: "hotel-12", userID: "someone-else")
+            EndUserToken(token: "t", expiresAt: .distantFuture, mode: .test, customerID: "hotel-12", userID: "someone-else")
         }
         let session = try sdk.session(for: Person(customerID: "hotel-12", userID: "emp-101"))
         let failure = await kind { _ = try await session.scheduling.availability() }
         XCTAssertEqual(failure, .wrongPerson)
+    }
+
+    func testATestTokenInALiveAppIsRefused() async throws {
+        let session = try session("emp-101", mode: .live)
+        let failure = await kind { _ = try await session.scheduling.availability() }
+        XCTAssertEqual(failure, .wrongMode)
+    }
+
+    func testSaysWhyATimeWasRefused() async throws {
+        let client = try session(newPerson()).scheduling
+        do {
+            try await client.clockIn(at: Date().addingTimeInterval(3600))
+            XCTFail("It should be refused")
+        } catch let error as TraceSourceError {
+            XCTAssertEqual(error.fields.map(\.code), ["TIME_IN_FUTURE"])
+        }
+        try await mock.tell("faults", #"{"operationId":"clockIn","status":503,"retryAfter":60}"#)
+        try await client.clockIn(at: Date().addingTimeInterval(-73 * 3600))
+        try await client.sendWaitingClocks()
+        let status = await client.clockStatus.first { @Sendable _ in true }
+        XCTAssertEqual(status?.unsent.map(\.refusal), [.tooOld])
+    }
+
+    func testSigningOutSaysWhatWaits() async throws {
+        let session = try session(newPerson())
+        try await mock.tell("faults", #"{"operationId":"clockIn","status":503,"retryAfter":60,"times":2}"#)
+        try await session.scheduling.clockIn()
+        let first = try await session.signOut()
+        XCTAssertEqual(first, .waiting(taps: 1, refusedTaps: 0, photos: 0))
+        _ = await kind { try await session.scheduling.sendWaitingClocks() } // the server is still busy
+        try await session.scheduling.sendWaitingClocks()
+        let second = try await session.signOut()
+        XCTAssertEqual(second, .done)
     }
 
     func testCancelling() async throws {
@@ -127,7 +161,8 @@ final class SwiftPackageTests: MockTestCase {
         let model = MyShiftsModel(session.scheduling)
         model.refresh()
         try await wait(for: model) { !$0.days.isEmpty }
-        try await session.signOut()
+        let out = try await session.signOut()
+        XCTAssertEqual(out, .done)
         model.refresh()
         try await wait(for: model) { $0.problem == .signInNeeded && $0.days.isEmpty }
         let failure = await kind { _ = try await session.scheduling.availability() }

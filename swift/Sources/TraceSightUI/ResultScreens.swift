@@ -71,6 +71,9 @@ struct ResultScreen: View {
         return VStack(alignment: .leading, spacing: 0) {
             if let photo = state.photo { RegionPhoto(jpeg: photo, regions: shown, theme: look.theme, texts: look.texts) }
             Words(text: heading, kind: .title).padding(.top, 20).padding(.bottom, 8).accessibilityAddTraits(.isHeader).saysOnAppear(heading)
+            if let earlier = check.earlierChecks {
+                Words(text: look.texts.earlierChecks(earlier), kind: .small, ink: look.theme.quietText).padding(.bottom, 8)
+            }
             ForEach(shown) { region in
                 RegionLine(name: region.name, said: look.texts.said(region), result: region.result, reading: reading(of: region))
             }

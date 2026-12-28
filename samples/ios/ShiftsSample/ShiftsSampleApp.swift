@@ -3,18 +3,16 @@ import TraceSight
 import TraceSourceScheduling
 import TraceSourceSchedulingUI
 
-/// The mock server on this Mac: `./gradlew :mock-server:run`.
-let mock = "http://127.0.0.1:8787"
-
 @main
 struct ShiftsSampleApp: App {
-    private let session: Session
+    private let server = PartnerServer()
+    private let sdk: TraceSource
+    @State private var session: Session?
 
     init() {
         do {
             // One TraceSource for the whole app.
-            let sdk = try TraceSource(baseURL: "\(mock)/api/v1", mode: .test, tokenProvider: fetchToken)
-            session = try sdk.session(for: Person(customerID: "hotel-12", userID: "emp-101"))
+            sdk = try TraceSource(baseURL: "\(mock)/api/v1", mode: .test) { [server] in try await server.token(for: $0) }
         } catch {
             fatalError("The settings above are wrong: \(error)")
         }
@@ -22,21 +20,91 @@ struct ShiftsSampleApp: App {
 
     var body: some Scene {
         WindowGroup {
-            TabView {
-                NavigationView {
-                    MyShiftsView(scheduling: session.scheduling, names: names).navigationTitle("My shifts")
-                }
-                .navigationViewStyle(.stack)
-                .tabItem { Label("Shifts", systemImage: "calendar") }
+            if let session {
+                Tabs(session: session) { self.session = nil }
+            } else {
+                SignInView { session = try sdk.session(for: try await server.signIn(name: $0)) }
+            }
+        }
+    }
+}
 
-                NavigationView {
-                    SwapsView(scheduling: session.scheduling).navigationTitle("Swaps")
-                }
-                .navigationViewStyle(.stack)
-                .tabItem { Label("Swaps", systemImage: "arrow.left.arrow.right") }
+private struct SignInView: View {
+    let signIn: (String) async throws -> Void
+    @State private var message: String?
 
-                ChecksView(sight: session.tracesight)
-                    .tabItem { Label("Checks", systemImage: "camera") }
+    var body: some View {
+        List {
+            ForEach(["Anna", "Noor"], id: \.self) { name in
+                Button("Sign in as \(name)") {
+                    Task {
+                        do { try await signIn(name.lowercased()) } catch { message = "Could not reach the server" }
+                    }
+                }
+            }
+            if let message { Text(message) }
+        }
+    }
+}
+
+private struct Tabs: View {
+    let session: Session
+    let onSignedOut: () -> Void
+
+    var body: some View {
+        TabView {
+            NavigationView {
+                MyShiftsView(scheduling: session.scheduling, names: names)
+                    .navigationTitle("My shifts")
+                    .toolbar { SignOutButton(session: session, onSignedOut: onSignedOut) }
+            }
+            .navigationViewStyle(.stack)
+            .tabItem { Label("Shifts", systemImage: "calendar") }
+
+            NavigationView {
+                SwapsView(scheduling: session.scheduling).navigationTitle("Swaps")
+            }
+            .navigationViewStyle(.stack)
+            .tabItem { Label("Swaps", systemImage: "arrow.left.arrow.right") }
+
+            ChecksView(sight: session.tracesight)
+                .tabItem { Label("Checks", systemImage: "camera") }
+        }
+    }
+}
+
+/// Never drops what was not sent without asking.
+private struct SignOutButton: View {
+    let session: Session
+    let onSignedOut: () -> Void
+    @State private var isAsking = false
+    @State private var waits = ""
+
+    var body: some View {
+        Button("Sign out") { signOut() }
+            .alert("Not sent yet", isPresented: $isAsking) {
+                Button("Send and sign out") { signOut(sendFirst: true) }
+                Button("Delete", role: .destructive) { signOut(delete: true) }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text(waits)
+            }
+    }
+
+    private func signOut(sendFirst: Bool = false, delete: Bool = false) {
+        Task {
+            if sendFirst {
+                // Without a connection it still waits, so we ask again.
+                try? await session.scheduling.sendWaitingClocks()
+                _ = try? await session.tracesight.sendWaiting()
+            }
+            // An error means still signed in: the person can press again.
+            switch try? await session.signOut(deleteUnsent: delete) {
+            case .done: onSignedOut()
+            case let .waiting(taps, refusedTaps, photos):
+                waits = "Clock times: \(taps + refusedTaps), photos: \(photos)"
+                isAsking = true
+            case nil: break
             }
         }
     }
@@ -47,16 +115,3 @@ let names = ShiftNames(
     role: { ["front-desk": "Front desk", "night-porter": "Night porter", "breakfast": "Breakfast"][$0] ?? $0 },
     site: { ["stockholm-city": "Stockholm City", "helsinki-harbour": "Helsinki Harbour"][$0] ?? $0 }
 )
-
-/// In a real app this asks your own server, which knows who is signed in and holds the key.
-@Sendable private func fetchToken(for person: Person) async throws -> EndUserToken {
-    struct Answer: Decodable {
-        let token, expiresAt, customerId, userId: String
-    }
-    let url = URL(string: "\(mock)/partner/token?customerId=\(person.customerID)&userId=\(person.userID)")!
-    let answer = try JSONDecoder().decode(Answer.self, from: try await URLSession.shared.data(from: url).0)
-    guard let expiresAt = ISO8601DateFormatter().date(from: answer.expiresAt) else { throw URLError(.cannotParseResponse) }
-    return EndUserToken(
-        token: answer.token, expiresAt: expiresAt, customerID: answer.customerId, userID: answer.userId
-    )
-}

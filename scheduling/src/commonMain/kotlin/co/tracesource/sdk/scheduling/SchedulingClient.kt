@@ -160,13 +160,13 @@ public class SchedulingClient internal constructor(private val session: Session)
 
     /**
      * Sends taps that wait, oldest first. Call it when your app opens or the connection returns.
-     * The server refuses times older than 72 hours. If taps still wait afterwards, it throws why.
+     * The server refuses times older than the customer allows, 72 hours unless they chose something else. If taps still wait afterwards, it throws why.
      */
     public suspend fun sendWaitingClocks(): Unit = clocks.sendWaiting()
 
     /** Sends waiting taps, then asks the server whether the person is at work. */
     public suspend fun refreshClockStatus(): ClockStatus = clocks.refresh {
-        page("time-entries", WireTimeEntry.serializer(), null) { it }.items.firstOrNull { it.clockedOutAt == null }
+        page("time-entries", WireTimeEntry.serializer(), null) { it }.items.firstOrNull { it.isAtWork }
     }
 
     /** Removes a refused tap once the person has seen it. A tap that still waits is kept. */

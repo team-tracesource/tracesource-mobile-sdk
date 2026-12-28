@@ -1,5 +1,6 @@
 package co.tracesource.sdk.internal
 
+import co.tracesource.sdk.DataMode
 import co.tracesource.sdk.EndUserToken
 import co.tracesource.sdk.Person
 import co.tracesource.sdk.TokenProvider
@@ -21,6 +22,7 @@ import kotlin.time.Duration.Companion.seconds
 /** Holds the token in memory only. Many callers that need a new one share one request for it. */
 internal class TokenSource(
     private val person: Person,
+    private val mode: DataMode,
     private val provider: TokenProvider,
     private val scope: CoroutineScope,
     private val clock: Clock,
@@ -65,6 +67,7 @@ internal class TokenSource(
         if (token.customerId != person.customerId || token.userId != person.userId) {
             throw TraceSourceException.WrongPerson()
         }
+        if (token.mode != mode) throw TraceSourceException.WrongMode()
         currentCoroutineContext().ensureActive()
         // A new token that looks old means the phone's clock is wrong. Then wait for a 401 instead.
         held.value = Held(token, trustExpiry = token.expiresAt - clock.now() > EARLY)

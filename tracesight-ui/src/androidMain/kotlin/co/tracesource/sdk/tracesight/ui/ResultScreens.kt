@@ -125,6 +125,12 @@ private fun Regions(state: CheckState.Finished, title: String) {
     val states = theme.states
     state.photo?.let { RegionPhoto(it, shown, theme = theme) }
     Title(title, Modifier.padding(top = 20.dp, bottom = 8.dp).semantics { heading(); liveRegion = LiveRegionMode.Polite }, TextAlign.Start)
+    state.check.earlierChecks?.let {
+        Text(
+            stringResource(R.string.tracesource_sight_earlier_checks, it.fail, it.review),
+            Modifier.padding(bottom = 8.dp), theme.quietText, style = type.bodyMedium,
+        )
+    }
     shown.forEach { RegionLine(it.name, it.said(), states.strong(it.result), states.tint(it.result), it.reading()) }
     val rest = state.check.regions.size - shown.size
     if (rest > 0) RegionLine(stringResource(R.string.tracesource_sight_more, rest), stringResource(R.string.tracesource_sight_region_right), states.good, states.goodTint)

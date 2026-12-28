@@ -132,11 +132,17 @@ public struct SwapOffer: Hashable, Identifiable, Sendable {
 }
 
 public struct TimeEntry: Hashable, Identifiable, Sendable {
+    /// `open`: at work now. `needsCorrection`: never clocked out, so a manager must set the right times.
+    public enum Status: Sendable {
+        case open, closed, needsCorrection, unknown
+    }
+
     public let id: String
     public let shiftID: String?
     public let clockedInAt: Date
-    /// `nil` while still at work.
+    /// `nil` while ``status`` is `open` or `needsCorrection`.
     public let clockedOutAt: Date?
+    public let status: Status
     /// Sent more than five minutes after it happened, for example after being offline.
     public let sentLate: Bool
 }
@@ -144,6 +150,20 @@ public struct TimeEntry: Hashable, Identifiable, Sendable {
 /// What happened to a tap: sent to the server, or waiting on the phone for a connection.
 public enum ClockDelivery: Sendable {
     case sent, waiting
+}
+
+/// Why the server refused a clock time.
+public enum ClockRefusal: Sendable {
+    case alreadyClockedIn, notClockedIn
+    /// More than five minutes ahead: the phone's clock is wrong.
+    case inFuture
+    /// Older than the customer allows, 72 hours unless they chose something else.
+    case tooOld
+    case outBeforeIn
+    /// Inside another entry.
+    case overlaps
+    /// Something else, or newer than this SDK.
+    case other
 }
 
 /// A tap that has not reached the server.
@@ -160,6 +180,8 @@ public struct UnsentClock: Hashable, Identifiable, Sendable {
     /// Set when the server refused it. It is not sent again: tell the person, then call
     /// ``SchedulingClient/dismissRefusedClock(id:)``.
     public let refusedCode: String?
+    /// ``refusedCode`` as something to switch on.
+    public let refusal: ClockRefusal?
 }
 
 /// Whether the person is at work, counting taps that still wait on the phone.
@@ -261,7 +283,27 @@ extension TimeEntry {
         shiftID = entry.shiftId
         clockedInAt = Date(entry.clockedInAt)
         clockedOutAt = entry.clockedOutAt.map { Date($0) }
+        status = switch entry.status {
+        case .open: .open
+        case .closed: .closed
+        case .needscorrection: .needsCorrection
+        default: .unknown
+        }
         sentLate = entry.sentLate
+    }
+}
+
+extension ClockRefusal {
+    init(_ refusal: TraceSourceKit.ClockRefusal) {
+        self = switch refusal {
+        case .alreadyclockedin: .alreadyClockedIn
+        case .notclockedin: .notClockedIn
+        case .infuture: .inFuture
+        case .tooold: .tooOld
+        case .outbeforein: .outBeforeIn
+        case .overlaps: .overlaps
+        default: .other
+        }
     }
 }
 
@@ -275,7 +317,8 @@ extension ClockStatus {
                 direction: tap.direction == .in ? .in : .out,
                 at: Date(tap.at),
                 shiftID: tap.shiftId,
-                refusedCode: tap.refusedCode
+                refusedCode: tap.refusedCode,
+                refusal: tap.refusal.map(ClockRefusal.init)
             )
         }
     }

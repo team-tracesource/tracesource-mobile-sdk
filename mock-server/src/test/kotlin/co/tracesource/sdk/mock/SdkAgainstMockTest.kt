@@ -9,12 +9,15 @@ import co.tracesource.sdk.TraceSource
 import co.tracesource.sdk.TraceSourceConfig
 import co.tracesource.sdk.TraceSourceException
 import co.tracesource.sdk.scheduling.ClockDelivery
+import co.tracesource.sdk.scheduling.ClockRefusal
 import co.tracesource.sdk.scheduling.RequestStatus
 import co.tracesource.sdk.scheduling.SchedulingClient
+import co.tracesource.sdk.scheduling.TimeEntryStatus
 import co.tracesource.sdk.scheduling.UnavailableHours
 import co.tracesource.sdk.scheduling.scheduling
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.plus
@@ -39,7 +42,7 @@ class SdkAgainstMockTest {
     private val sdk = TraceSource(TraceSourceConfig(mock.apiAddress, DataMode.Test), StorageFolder(folder.path)) { person ->
         tokensAsked++
         val token = mock.issueToken(person.customerId, person.userId)
-        EndUserToken(token.token, Instant.parse(token.expiresAt), token.customerId, token.userId)
+        EndUserToken(token.token, Instant.parse(token.expiresAt), DataMode.Test, token.customerId, token.userId)
     }
     private val now = Clock.System.now()
 
@@ -47,6 +50,7 @@ class SdkAgainstMockTest {
 
     @AfterTest
     fun stop() {
+        assertTrue(mock.calls.none { "customerId" in it.sent || "userId" in it.sent }) // the token says who and where
         mock.close()
         folder.deleteRecursively()
     }
@@ -101,7 +105,7 @@ class SdkAgainstMockTest {
         val client = staff("emp-101")
         val day = client.shifts(now, now + 28.days).shifts.last().day
         val key = IdempotencyKey.random()
-        mock.faults += Fault("askForLeave", loseAnswer = true)
+        mock.faults += Fault("requestLeave", loseAnswer = true)
         val leave = client.requestLeave(day, day, key)
         assertEquals(leave, client.requestLeave(day, day, key))
         assertEquals(RequestStatus.Waiting, leave.status)
@@ -149,6 +153,49 @@ class SdkAgainstMockTest {
         val entry = client.timeEntries().items.single()
         assertEquals(now - 5.hours to now - 1.hours, entry.clockedInAt to entry.clockedOutAt)
         assertNull(client.refreshClockStatus().unsent.firstOrNull())
+    }
+
+    @Test
+    fun `a time the server refuses is named, now and after being offline`() = runBlocking<Unit> {
+        val client = staff("emp-101")
+        fun code(failure: TraceSourceException.Invalid) = failure.fields.single().code
+        assertEquals("TIME_IN_FUTURE", code(assertFailsWith { client.clockIn(at = now + 1.hours) }))
+        assertEquals("TIME_TOO_OLD", code(assertFailsWith { client.clockIn(at = now - 73.hours) }))
+        assertEquals("NOT_CLOCKED_IN", assertFailsWith<TraceSourceException.Conflict> { client.clockOut() }.code)
+        client.clockIn(at = now - 4.hours)
+        assertEquals("ALREADY_CLOCKED_IN", assertFailsWith<TraceSourceException.Conflict> { client.clockIn() }.code)
+        assertEquals("OUT_BEFORE_IN", code(assertFailsWith { client.clockOut(at = now - 5.hours) }))
+        client.clockOut(at = now - 1.hours)
+        assertEquals("TIME_OVERLAPS", assertFailsWith<TraceSourceException.Conflict> { client.clockIn(at = now - 2.hours) }.code)
+
+        mock.isOffline = true
+        assertEquals(ClockDelivery.Waiting, client.clockIn(at = now - 73.hours))
+        mock.isOffline = false
+        client.sendWaitingClocks()
+        assertEquals(ClockRefusal.TooOld, client.clockStatus.first().unsent.single().refusal)
+    }
+
+    @Test
+    fun `a forgotten clock-out needs a correction and does not block the next day`() = runBlocking<Unit> {
+        val client = staff("emp-101")
+        client.clockIn(at = now - 30.hours)
+        assertFalse(client.refreshClockStatus().isAtWork)
+        assertEquals(TimeEntryStatus.NeedsCorrection, client.timeEntries().items.single().status)
+        client.clockIn(at = now - 2.hours)
+        assertTrue(client.refreshClockStatus().isAtWork)
+        client.clockOut()
+        client.clockOut(at = now - 22.hours) // found later on another phone
+        assertEquals(listOf(TimeEntryStatus.Closed, TimeEntryStatus.Closed), client.timeEntries().items.map { it.status })
+    }
+
+    @Test
+    fun `a live app refuses the mock's test token`() = runBlocking<Unit> {
+        val live = TraceSource(TraceSourceConfig(mock.apiAddress, DataMode.Live), StorageFolder(folder.path)) { person ->
+            val token = mock.issueToken(person.customerId, person.userId)
+            EndUserToken(token.token, Instant.parse(token.expiresAt), DataMode.valueOf(token.mode.replaceFirstChar(Char::uppercase)), token.customerId, token.userId)
+        }
+        assertFailsWith<TraceSourceException.WrongMode> { live.session(Person(Staff.HOTEL, "emp-101")).scheduling.availability() }
+        assertTrue(mock.calls.isEmpty())
     }
 
     @Test

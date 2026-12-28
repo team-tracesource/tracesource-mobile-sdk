@@ -71,10 +71,13 @@ public final class co/tracesource/sdk/tracesight/testing/FakeRefusal : java/lang
 }
 
 public final class co/tracesource/sdk/tracesight/testing/FakeTraceSight {
+	public static final field Companion Lco/tracesource/sdk/tracesight/testing/FakeTraceSight$Companion;
+	public static final field TEST_PRODUCT Ljava/lang/String;
 	public fun <init> (Lkotlin/jvm/functions/Function0;Lkotlin/time/Clock;)V
 	public synthetic fun <init> (Lkotlin/jvm/functions/Function0;Lkotlin/time/Clock;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun addProduct (Ljava/lang/String;Ljava/lang/String;Z)V
 	public static synthetic fun addProduct$default (Lco/tracesource/sdk/tracesight/testing/FakeTraceSight;Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)V
+	public final fun again (Lco/tracesource/sdk/tracesight/testing/FakeAnswer;)Lco/tracesource/sdk/tracesight/testing/FakeAnswer;
 	public final fun get (Ljava/lang/String;)[B
 	public final fun getChecksMade ()I
 	public final fun getLooksBeforeResult ()I
@@ -86,5 +89,8 @@ public final class co/tracesource/sdk/tracesight/testing/FakeTraceSight {
 	public final fun setLooksBeforeResult (I)V
 	public final fun setNextLinkIsTooOld (Z)V
 	public final fun setSendsGoodPhoto (Z)V
+}
+
+public final class co/tracesource/sdk/tracesight/testing/FakeTraceSight$Companion {
 }
 

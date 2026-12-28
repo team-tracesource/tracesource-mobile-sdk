@@ -24,6 +24,19 @@ public final class co/tracesource/sdk/scheduling/ClockDirection : java/lang/Enum
 	public static fun values ()[Lco/tracesource/sdk/scheduling/ClockDirection;
 }
 
+public final class co/tracesource/sdk/scheduling/ClockRefusal : java/lang/Enum {
+	public static final field AlreadyClockedIn Lco/tracesource/sdk/scheduling/ClockRefusal;
+	public static final field InFuture Lco/tracesource/sdk/scheduling/ClockRefusal;
+	public static final field NotClockedIn Lco/tracesource/sdk/scheduling/ClockRefusal;
+	public static final field Other Lco/tracesource/sdk/scheduling/ClockRefusal;
+	public static final field OutBeforeIn Lco/tracesource/sdk/scheduling/ClockRefusal;
+	public static final field Overlaps Lco/tracesource/sdk/scheduling/ClockRefusal;
+	public static final field TooOld Lco/tracesource/sdk/scheduling/ClockRefusal;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lco/tracesource/sdk/scheduling/ClockRefusal;
+	public static fun values ()[Lco/tracesource/sdk/scheduling/ClockRefusal;
+}
+
 public final class co/tracesource/sdk/scheduling/ClockStatus {
 	public final fun component1 ()Lkotlin/time/Instant;
 	public final fun component2 ()Ljava/lang/String;
@@ -191,15 +204,27 @@ public final class co/tracesource/sdk/scheduling/TimeEntry {
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Lkotlin/time/Instant;
 	public final fun component4 ()Lkotlin/time/Instant;
-	public final fun component5 ()Z
+	public final fun component5 ()Lco/tracesource/sdk/scheduling/TimeEntryStatus;
+	public final fun component6 ()Z
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getClockedInAt ()Lkotlin/time/Instant;
 	public final fun getClockedOutAt ()Lkotlin/time/Instant;
 	public final fun getId ()Ljava/lang/String;
 	public final fun getSentLate ()Z
 	public final fun getShiftId ()Ljava/lang/String;
+	public final fun getStatus ()Lco/tracesource/sdk/scheduling/TimeEntryStatus;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/scheduling/TimeEntryStatus : java/lang/Enum {
+	public static final field Closed Lco/tracesource/sdk/scheduling/TimeEntryStatus;
+	public static final field NeedsCorrection Lco/tracesource/sdk/scheduling/TimeEntryStatus;
+	public static final field Open Lco/tracesource/sdk/scheduling/TimeEntryStatus;
+	public static final field Unknown Lco/tracesource/sdk/scheduling/TimeEntryStatus;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lco/tracesource/sdk/scheduling/TimeEntryStatus;
+	public static fun values ()[Lco/tracesource/sdk/scheduling/TimeEntryStatus;
 }
 
 public final class co/tracesource/sdk/scheduling/UnavailableDay {
@@ -237,6 +262,7 @@ public final class co/tracesource/sdk/scheduling/UnsentClock {
 	public final fun getAt ()Lkotlin/time/Instant;
 	public final fun getDirection ()Lco/tracesource/sdk/scheduling/ClockDirection;
 	public final fun getId ()Ljava/lang/String;
+	public final fun getRefusal ()Lco/tracesource/sdk/scheduling/ClockRefusal;
 	public final fun getRefusedCode ()Ljava/lang/String;
 	public final fun getShiftId ()Ljava/lang/String;
 	public fun hashCode ()I
@@ -285,6 +311,7 @@ public final class co/tracesource/sdk/scheduling/myshifts/MyShiftsProblem : java
 public final class co/tracesource/sdk/scheduling/myshifts/MyShiftsState {
 	public final fun getClock ()Lco/tracesource/sdk/scheduling/ClockStatus;
 	public final fun getClockAction ()Lco/tracesource/sdk/scheduling/myshifts/ClockAction;
+	public final fun getClockRefusal ()Lco/tracesource/sdk/scheduling/ClockRefusal;
 	public final fun getDays ()Ljava/util/List;
 	public final fun getProblem ()Lco/tracesource/sdk/scheduling/myshifts/MyShiftsProblem;
 	public final fun getSavedAt ()Lkotlin/time/Instant;

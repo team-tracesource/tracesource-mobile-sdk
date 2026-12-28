@@ -41,7 +41,17 @@ private class Asked(
     var takenBy: Who? = null,
 )
 
-private class Entry(val id: String, val who: Who, val shiftId: String?, val inAt: Instant, var outAt: Instant?, var late: Boolean)
+private class Entry(val id: String, val who: Who, val shiftId: String?, val inAt: Instant, val receivedInAt: Instant) {
+    var outAt: Instant? = null
+    var receivedOutAt: Instant? = null
+
+    fun status(now: Instant) = if (outAt != null) "closed" else if (now >= inAt + LONGEST_WORK) "needs_correction" else "open"
+
+    companion object {
+        /** After this it is a clock-out that someone forgot. */
+        val LONGEST_WORK: Duration = Duration.ofHours(16)
+    }
+}
 
 /** Made-up staff at one made-up hotel, kept in memory. Anyone else has an empty schedule. */
 class Staff(private val clock: Clock = Clock.systemUTC()) {
@@ -52,8 +62,8 @@ class Staff(private val clock: Clock = Clock.systemUTC()) {
     private var lastId = 0
 
     init {
-        val anna = Who(HOTEL, "emp-101")
-        val noor = Who(HOTEL, "emp-102")
+        val anna = Who(HOTEL, PEOPLE.getValue("anna"))
+        val noor = Who(HOTEL, PEOPLE.getValue("noor"))
         val soon = clock.instant().atZone(CITY).truncatedTo(ChronoUnit.HOURS)
         add(anna, "front-desk", "stockholm-city", soon, 8)
         val offered = listOf(noor to 3L, noor to 9L).map { (who, day) -> add(who, "front-desk", "stockholm-city", at(day, 15, CITY), 8) }
@@ -79,22 +89,22 @@ class Staff(private val clock: Clock = Clock.systemUTC()) {
                     .sortedBy { it.start }.map(::json))
             }
             "getMyAvailability" -> awayJson(who)
-            "setMyUnavailableDay" -> {
+            "markUnavailable" -> {
                 val date = LocalDate.parse(path.getValue("date"))
                 val today = LocalDate.now(clock.withZone(CITY))
                 if (date < today || date > today.plusDays(365)) refuse("date", "OUT_OF_RANGE")
                 away.getOrPut(who) { sortedMapOf() }[date] = text("startTime")?.let { it to text("endTime")!! }
                 awayJson(who)
             }
-            "clearMyUnavailableDay" -> null.also { away[who]?.remove(LocalDate.parse(path.getValue("date"))) }
+            "clearUnavailable" -> null.also { away[who]?.remove(LocalDate.parse(path.getValue("date"))) }
             "listMyRequests" -> page(query, asked.filter { it.by == who }.sortedByDescending { it.createdAt }.map(::json))
-            "withdrawMyRequest" -> {
+            "withdrawRequest" -> {
                 val mine = asked.firstOrNull { it.id == path["requestId"] && it.by == who } ?: missing()
                 if (mine.status !in setOf("open", "waiting", "withdrawn")) throw Refusal(409, "ALREADY_DECIDED", "It is already decided.")
                 mine.status = "withdrawn"
                 null
             }
-            "askForLeave" -> {
+            "requestLeave" -> {
                 if (day("firstDay") > day("lastDay")) refuse("lastDay", "END_BEFORE_START")
                 json(Asked(nextId("req"), "leave", "waiting", who, clock.instant(), days = day("firstDay")..day("lastDay")).also { asked += it })
             }
@@ -105,7 +115,7 @@ class Staff(private val clock: Clock = Clock.systemUTC()) {
                     put("offeredByName", if (it.by.userId == "emp-102") "Noor" else null)
                 }
             })
-            "offerMyShift" -> {
+            "offerShift" -> {
                 val shift = shifts.firstOrNull { it.id == text("shiftId") && it.owner == who } ?: missing()
                 if (asked.any { it.shift == shift && it.status in setOf("open", "waiting") }) throw Refusal(409, "ALREADY_OFFERED", "This shift is already offered.")
                 json(Asked(nextId("req"), "swap", "open", who, clock.instant(), shift = shift).also { asked += it })
@@ -122,15 +132,20 @@ class Staff(private val clock: Clock = Clock.systemUTC()) {
                 val at = tapTime(body)
                 val shiftId = text("shiftId")
                 if (shiftId != null && shifts.none { it.id == shiftId && it.owner == who }) missing()
-                if (entries.any { it.who == who && it.outAt == null }) throw Refusal(409, "ALREADY_CLOCKED_IN", "A time is still open.")
-                json(Entry(nextId("tim"), who, shiftId, at, null, isLate(at)).also { entries += it })
+                val mine = entries.filter { it.who == who }
+                if (mine.any { it.isOpen() }) throw Refusal(409, "ALREADY_CLOCKED_IN", "A time is still open.")
+                if (mine.any { at >= it.inAt && at < (it.outAt ?: it.inAt) }) throw Refusal(409, "TIME_OVERLAPS", "This is inside an earlier time.")
+                json(Entry(nextId("tim"), who, shiftId, at, clock.instant()).also { entries += it })
             }
             "clockOut" -> {
                 val at = tapTime(body)
-                val open = entries.firstOrNull { it.who == who && it.outAt == null } ?: throw Refusal(409, "NOT_CLOCKED_IN", "No time is open.")
-                if (at < open.inAt) refuse("at", "BEFORE_CLOCK_IN")
+                val mine = entries.filter { it.who == who && it.outAt == null }
+                val open = mine.firstOrNull { it.isOpen() }
+                    ?: mine.lastOrNull { at >= it.inAt && at <= it.inAt + Entry.LONGEST_WORK }
+                    ?: throw Refusal(409, "NOT_CLOCKED_IN", "No time is open.")
+                if (at < open.inAt) refuse("at", "OUT_BEFORE_IN")
                 open.outAt = at
-                open.late = open.late || isLate(at)
+                open.receivedOutAt = clock.instant()
                 json(open)
             }
             else -> throw Refusal(500, "MOCK_GAP", "The mock has no behaviour for $operation.")
@@ -142,13 +157,13 @@ class Staff(private val clock: Clock = Clock.systemUTC()) {
 
     private fun tapTime(body: JsonObject): Instant {
         val at = ZonedDateTime.parse(body.getValue("at").jsonPrimitive.content).toInstant()
-        // The design refuses every future time. A minute is allowed here for clocks that differ.
-        if (at > clock.instant().plusSeconds(60)) refuse("at", "IN_THE_FUTURE")
-        if (at < clock.instant().minus(Duration.ofHours(72))) refuse("at", "TOO_OLD")
-        return at
+        val now = clock.instant()
+        if (at > now + CLOCKS_DIFFER) refuse("at", "TIME_IN_FUTURE")
+        if (at < now - LONGEST_DELAY) refuse("at", "TIME_TOO_OLD")
+        return minOf(at, now)
     }
 
-    private fun isLate(at: Instant) = Duration.between(at, clock.instant()) > Duration.ofMinutes(5)
+    private fun Entry.isOpen() = status(clock.instant()) == "open"
 
     private fun moment(query: Map<String, String>, name: String): Instant =
         runCatching { ZonedDateTime.parse(query.getValue(name)).toInstant() }.getOrElse { refuse(name, "INVALID") }
@@ -175,7 +190,7 @@ class Staff(private val clock: Clock = Clock.systemUTC()) {
     }
 
     private fun clashing(who: Who, days: ClosedRange<LocalDate>) =
-        JsonArray(shifts.filter { it.owner == who && it.start.toLocalDate() in days }.map { JsonPrimitive(it.id) })
+        JsonArray(shifts.filter { it.owner == who && it.start.toLocalDate() <= days.endInclusive && it.end.minusNanos(1).toLocalDate() >= days.start }.map { JsonPrimitive(it.id) })
 
     private fun json(shift: Shift) = buildJsonObject {
         put("shiftId", shift.id)
@@ -215,7 +230,12 @@ class Staff(private val clock: Clock = Clock.systemUTC()) {
         put("shiftId", entry.shiftId)
         put("clockedInAt", entry.inAt.toString())
         put("clockedOutAt", entry.outAt?.toString())
-        put("sentLate", entry.late)
+        put("status", entry.status(clock.instant()))
+        put("receivedInAt", entry.receivedInAt.toString())
+        put("receivedOutAt", entry.receivedOutAt?.toString())
+        put("sentLate", entry.receivedInAt > entry.inAt + CLOCKS_DIFFER || entry.outAt?.let { entry.receivedOutAt!! > it + CLOCKS_DIFFER } == true)
+        put("firstTimes", JsonNull)
+        put("correctedAt", JsonNull)
     }
 
     private fun add(owner: Who, role: String, site: String, start: ZonedDateTime, hours: Long) =
@@ -231,6 +251,13 @@ class Staff(private val clock: Clock = Clock.systemUTC()) {
 
     companion object {
         const val HOTEL = "hotel-12"
+
+        /** Who can sign in, by name. */
+        val PEOPLE = mapOf("anna" to "emp-101", "noor" to "emp-102")
+        private val CLOCKS_DIFFER = Duration.ofMinutes(5)
+
+        /** What a customer has unless your server sets `maxClockDelayHours`. */
+        private val LONGEST_DELAY = Duration.ofHours(72)
         private val CITY: ZoneId = ZoneId.of("Europe/Stockholm")
     }
 }

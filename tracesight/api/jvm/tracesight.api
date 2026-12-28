@@ -1,5 +1,6 @@
 public final class co/tracesource/sdk/tracesight/Check {
 	public final fun getDecision ()Lco/tracesource/sdk/tracesight/DecisionMade;
+	public final fun getEarlierChecks ()Lco/tracesource/sdk/tracesight/EarlierChecks;
 	public final fun getFinalResult ()Lco/tracesource/sdk/tracesight/Decision;
 	public final fun getId ()Ljava/lang/String;
 	public final fun getNeedsPerson ()Z
@@ -98,6 +99,16 @@ public final class co/tracesource/sdk/tracesight/DecisionMade {
 	public final fun getDecidedBy ()Ljava/lang/String;
 	public final fun getDecision ()Lco/tracesource/sdk/tracesight/Decision;
 	public final fun getNote ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/tracesight/EarlierChecks {
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFail ()I
+	public final fun getReview ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class co/tracesource/sdk/tracesight/PhotoStatus {

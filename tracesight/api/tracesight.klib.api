@@ -428,6 +428,8 @@ final class co.tracesource.sdk.tracesight.picture/RawPhoto { // co.tracesource.s
 final class co.tracesource.sdk.tracesight/Check { // co.tracesource.sdk.tracesight/Check|null[0]
     final val decision // co.tracesource.sdk.tracesight/Check.decision|{}decision[0]
         final fun <get-decision>(): co.tracesource.sdk.tracesight/DecisionMade? // co.tracesource.sdk.tracesight/Check.decision.<get-decision>|<get-decision>(){}[0]
+    final val earlierChecks // co.tracesource.sdk.tracesight/Check.earlierChecks|{}earlierChecks[0]
+        final fun <get-earlierChecks>(): co.tracesource.sdk.tracesight/EarlierChecks? // co.tracesource.sdk.tracesight/Check.earlierChecks.<get-earlierChecks>|<get-earlierChecks>(){}[0]
     final val finalResult // co.tracesource.sdk.tracesight/Check.finalResult|{}finalResult[0]
         final fun <get-finalResult>(): co.tracesource.sdk.tracesight/Decision? // co.tracesource.sdk.tracesight/Check.finalResult.<get-finalResult>|<get-finalResult>(){}[0]
     final val id // co.tracesource.sdk.tracesight/Check.id|{}id[0]
@@ -490,11 +492,24 @@ final class co.tracesource.sdk.tracesight/DecisionMade { // co.tracesource.sdk.t
     final val decidedAt // co.tracesource.sdk.tracesight/DecisionMade.decidedAt|{}decidedAt[0]
         final fun <get-decidedAt>(): kotlin.time/Instant // co.tracesource.sdk.tracesight/DecisionMade.decidedAt.<get-decidedAt>|<get-decidedAt>(){}[0]
     final val decidedBy // co.tracesource.sdk.tracesight/DecisionMade.decidedBy|{}decidedBy[0]
-        final fun <get-decidedBy>(): kotlin/String // co.tracesource.sdk.tracesight/DecisionMade.decidedBy.<get-decidedBy>|<get-decidedBy>(){}[0]
+        final fun <get-decidedBy>(): kotlin/String? // co.tracesource.sdk.tracesight/DecisionMade.decidedBy.<get-decidedBy>|<get-decidedBy>(){}[0]
     final val decision // co.tracesource.sdk.tracesight/DecisionMade.decision|{}decision[0]
         final fun <get-decision>(): co.tracesource.sdk.tracesight/Decision // co.tracesource.sdk.tracesight/DecisionMade.decision.<get-decision>|<get-decision>(){}[0]
     final val note // co.tracesource.sdk.tracesight/DecisionMade.note|{}note[0]
         final fun <get-note>(): kotlin/String? // co.tracesource.sdk.tracesight/DecisionMade.note.<get-note>|<get-note>(){}[0]
+}
+
+final class co.tracesource.sdk.tracesight/EarlierChecks { // co.tracesource.sdk.tracesight/EarlierChecks|null[0]
+    final val fail // co.tracesource.sdk.tracesight/EarlierChecks.fail|{}fail[0]
+        final fun <get-fail>(): kotlin/Int // co.tracesource.sdk.tracesight/EarlierChecks.fail.<get-fail>|<get-fail>(){}[0]
+    final val review // co.tracesource.sdk.tracesight/EarlierChecks.review|{}review[0]
+        final fun <get-review>(): kotlin/Int // co.tracesource.sdk.tracesight/EarlierChecks.review.<get-review>|<get-review>(){}[0]
+
+    final fun component1(): kotlin/Int // co.tracesource.sdk.tracesight/EarlierChecks.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // co.tracesource.sdk.tracesight/EarlierChecks.component2|component2(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.tracesight/EarlierChecks.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.tracesight/EarlierChecks.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.tracesight/EarlierChecks.toString|toString(){}[0]
 }
 
 final class co.tracesource.sdk.tracesight/PhotoStatus { // co.tracesource.sdk.tracesight/PhotoStatus|null[0]

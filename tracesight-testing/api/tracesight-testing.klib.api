@@ -118,7 +118,13 @@ final class co.tracesource.sdk.tracesight.testing/FakeTraceSight { // co.traceso
         final fun <set-sendsGoodPhoto>(kotlin/Boolean) // co.tracesource.sdk.tracesight.testing/FakeTraceSight.sendsGoodPhoto.<set-sendsGoodPhoto>|<set-sendsGoodPhoto>(kotlin.Boolean){}[0]
 
     final fun addProduct(kotlin/String, kotlin/String, kotlin/Boolean = ...) // co.tracesource.sdk.tracesight.testing/FakeTraceSight.addProduct|addProduct(kotlin.String;kotlin.String;kotlin.Boolean){}[0]
+    final fun again(co.tracesource.sdk.tracesight.testing/FakeAnswer): co.tracesource.sdk.tracesight.testing/FakeAnswer // co.tracesource.sdk.tracesight.testing/FakeTraceSight.again|again(co.tracesource.sdk.tracesight.testing.FakeAnswer){}[0]
     final fun get(kotlin/String): kotlin/ByteArray? // co.tracesource.sdk.tracesight.testing/FakeTraceSight.get|get(kotlin.String){}[0]
     final fun put(kotlin/String, kotlin/String?, kotlin/ByteArray): kotlin/Int // co.tracesource.sdk.tracesight.testing/FakeTraceSight.put|put(kotlin.String;kotlin.String?;kotlin.ByteArray){}[0]
     final fun run(kotlin/String, kotlin/String, kotlin/String, kotlin.collections/Map<kotlin/String, kotlin/String>, kotlinx.serialization.json/JsonObject): co.tracesource.sdk.tracesight.testing/FakeAnswer // co.tracesource.sdk.tracesight.testing/FakeTraceSight.run|run(kotlin.String;kotlin.String;kotlin.String;kotlin.collections.Map<kotlin.String,kotlin.String>;kotlinx.serialization.json.JsonObject){}[0]
+
+    final object Companion { // co.tracesource.sdk.tracesight.testing/FakeTraceSight.Companion|null[0]
+        final const val TEST_PRODUCT // co.tracesource.sdk.tracesight.testing/FakeTraceSight.Companion.TEST_PRODUCT|{}TEST_PRODUCT[0]
+            final fun <get-TEST_PRODUCT>(): kotlin/String // co.tracesource.sdk.tracesight.testing/FakeTraceSight.Companion.TEST_PRODUCT.<get-TEST_PRODUCT>|<get-TEST_PRODUCT>(){}[0]
+    }
 }

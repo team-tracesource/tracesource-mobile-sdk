@@ -1,5 +1,6 @@
 package co.tracesource.sdk.scheduling
 
+import co.tracesource.sdk.SignOut
 import co.tracesource.sdk.TraceSourceException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -9,6 +10,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
@@ -136,5 +138,74 @@ class ClockQueueTest {
         // And it is remembered for when there is no connection.
         api.answer = { null }
         assertTrue(api.open().clockStatus.first().isAtWork)
+    }
+
+    @Test
+    fun aForgottenClockOutIsNotAtWorkAndNeedsAManager() = runTest {
+        api.answer = { page(entryJson("2027-02-27T06:00:00Z", status = "needs_correction"), entryJson("2027-02-26T06:00:00Z", status = "from_later")) }
+        val client = api.open()
+        assertFalse(client.refreshClockStatus().isAtWork)
+        assertEquals(listOf(TimeEntryStatus.NeedsCorrection, TimeEntryStatus.Unknown), client.timeEntries().items.map { it.status })
+    }
+
+    @Test
+    fun saysWhyATimeWasRefusedNowAndLater() = runTest {
+        val client = api.open()
+        api.answer = { wrongTime("TIME_IN_FUTURE") }
+        val now = assertFailsWith<TraceSourceException.Invalid> { client.clockIn() }
+        assertEquals("at" to "TIME_IN_FUTURE", now.fields.single().let { it.path to it.code })
+
+        listOf(
+            wrongTime("TIME_TOO_OLD") to ClockRefusal.TooOld, wrongTime("OUT_BEFORE_IN") to ClockRefusal.OutBeforeIn,
+            refusal(409, "TIME_OVERLAPS") to ClockRefusal.Overlaps, refusal(409, "NOT_CLOCKED_IN") to ClockRefusal.NotClockedIn,
+            refusal(409, "SOMETHING_NEW") to ClockRefusal.Other,
+        ).forEach { (answer, reason) ->
+            api.answer = { null }
+            client.clockIn()
+            api.answer = { answer }
+            client.sendWaitingClocks()
+            val left = api.open().clockStatus.first().unsent.single()
+            assertEquals(reason, left.refusal)
+            client.dismissRefusedClock(left.id)
+        }
+    }
+
+    @Test
+    fun signingOutNeverLosesATapByAccident() = runTest {
+        val session = api.session()
+        val client = session.scheduling
+        client.clockIn("a")
+        // Also when scheduling was never opened since the app started.
+        assertEquals(1, assertIs<SignOut.Waiting>(api.session().signOut()).taps)
+        assertEquals(1, client.clockStatus.first().unsent.size)
+
+        api.answer = { wrongTime("TIME_TOO_OLD") }
+        client.sendWaitingClocks()
+        val refused = assertIs<SignOut.Waiting>(session.signOut())
+        assertEquals(0 to 1, refused.taps to refused.refusedTaps)
+        client.dismissRefusedClock(client.clockStatus.first().unsent.single().id)
+        assertEquals(SignOut.Done, session.signOut())
+        assertFailsWith<TraceSourceException.SignedOut> { client.clockIn() }
+    }
+
+    @Test
+    fun sendsThenSignsOut() = runTest {
+        val session = api.session()
+        session.scheduling.clockIn("a")
+        assertIs<SignOut.Waiting>(session.signOut())
+        answerAll()
+        session.scheduling.sendWaitingClocks()
+        assertEquals(SignOut.Done, session.signOut())
+    }
+
+    @Test
+    fun aDroppedTapIsNeverSent() = runTest {
+        val session = api.session()
+        session.scheduling.clockIn("a")
+        assertEquals(SignOut.Done, session.signOut(deleteUnsent = true))
+        answerAll()
+        api.sent.clear()
+        api.open().sendWaitingClocks()
+        assertTrue(api.sent.isEmpty())
     }
 }

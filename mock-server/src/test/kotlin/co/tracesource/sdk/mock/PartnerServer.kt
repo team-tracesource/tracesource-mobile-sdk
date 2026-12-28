@@ -13,8 +13,6 @@ import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpRequest.BodyPublishers
 import java.net.http.HttpResponse.BodyHandlers
-import java.util.UUID
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -22,7 +20,7 @@ import java.util.concurrent.atomic.AtomicInteger
  * is from its own sign-in, never from what the phone says.
  */
 class PartnerServer(private val api: String, private val serverKey: String) : AutoCloseable {
-    private val signedIn = ConcurrentHashMap<String, Pair<String, String>>()
+    private val people = Partner()
     private val client = HttpClient.newHttpClient()
     private val http = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0)
     val tokensGiven = AtomicInteger()
@@ -31,8 +29,12 @@ class PartnerServer(private val api: String, private val serverKey: String) : Au
     init {
         http.createContext("/token") { exchange ->
             exchange.use {
-                val person = signedIn[it.requestHeaders.getFirst("Session")]
-                val (status, body) = if (person == null) 401 to "" else issueToken(person.first, person.second)
+                val (status, body) = try {
+                    val who = people.whoIs(it.requestHeaders.getFirst(Partner.SESSION), it.requestURI.rawQuery.orEmpty() + it.requestBody.readBytes().decodeToString())
+                    issueToken(who.customerId, who.userId)
+                } catch (refusal: Refusal) {
+                    refusal.status to ""
+                }
                 if (status == 201) tokensGiven.incrementAndGet()
                 val bytes = body.encodeToByteArray()
                 it.sendResponseHeaders(status, bytes.size.toLong().takeIf { size -> size > 0 } ?: -1)
@@ -42,9 +44,7 @@ class PartnerServer(private val api: String, private val serverKey: String) : Au
         http.start()
     }
 
-    /** The partner's own sign-in. Gives the app a session of the partner's, not a token of ours. */
-    fun signIn(customerId: String, userId: String): String =
-        UUID.randomUUID().toString().also { signedIn[it] = customerId to userId }
+    fun signIn(customerId: String, userId: String): String = people.signIn(Who(customerId, userId))
 
     fun addCustomer(customerId: String): Int = call("PUT", "customers/$customerId", buildJsonObject {
         put("name", "Harbour Hotel")

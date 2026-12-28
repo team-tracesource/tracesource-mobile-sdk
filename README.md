@@ -21,7 +21,9 @@ It needs Android 7 (API 24) or iOS 15. The logic is written once, in Kotlin. Swi
 
 **Never put a `ts_sk_…` server key in an app.** Your app asks your own server, your server asks TraceSource for a 15-minute token for the person who is signed in, and your app hands that token to the SDK. Your server must decide who the person is from its own sign-in, never from what the phone says.
 
-The SDK keeps the token in memory, asks for a new one when needed, and refuses a token made for someone else.
+The call from your app to your server carries only your own sign-in. **Send no person or customer id with it**: your server knows both. The SDK never sends a customer id to the API either, because the token names it.
+
+The SDK keeps the token in memory, asks for a new one when needed, and refuses a token made for someone else, or a live token in a test app.
 
 ## Add it to your app
 
@@ -38,7 +40,7 @@ implementation("co.tracesource.sdk:scheduling-ui:0.1.0") // or scheduling, witho
 implementation("co.tracesource.sdk:tracesight-ui:0.1.0") // or tracesight, without screens and camera
 ```
 
-Tried with Android Gradle plugin 9.1, Kotlin 2.4 and `compileSdk` 36.
+Tried with Android Gradle plugin 9.1, Kotlin 2.4 and `compileSdk` 36. **The oldest Kotlin is 2.1.20**; `scripts/check-oldest-kotlin.sh` builds an app with it. On Kotlin 2.2 or older, times need `optIn.add("kotlin.time.ExperimentalTime")` in your `compilerOptions`. A Kotlin Multiplatform app that builds for iPhone needs Kotlin 2.4.
 
 **iPhone.** Run `scripts/build-apple.sh`. In Xcode, choose *Add Package Dependencies*, then *Add Local*, and pick this folder. Add `TraceSourceSchedulingUI`, `TraceSightUI`, or both to your app. Tried with Xcode 26.
 
@@ -49,7 +51,7 @@ Tried with Android Gradle plugin 9.1, Kotlin 2.4 and `compileSdk` 36.
 val sdk = TraceSource(
     context,
     TraceSourceConfig("https://api.example.com/api/v1", DataMode.Test),
-) { person -> myServer.traceSourceToken(person) } // returns EndUserToken
+) { myServer.traceSourceToken() } // your own sign-in goes with it, no ids; returns EndUserToken
 
 val session = sdk.session(Person(customerId = "hotel-12", userId = "emp-101"))
 
@@ -69,8 +71,8 @@ import TraceSourceSchedulingUI
 import TraceSourceScheduling
 
 // Make one for the whole app and keep it.
-let sdk = try TraceSource(baseURL: "https://api.example.com/api/v1", mode: .test) { person in
-    try await myServer.traceSourceToken(for: person) // returns EndUserToken
+let sdk = try TraceSource(baseURL: "https://api.example.com/api/v1", mode: .test) { _ in
+    try await myServer.traceSourceToken() // your own sign-in goes with it, no ids; returns EndUserToken
 }
 let session = try sdk.session(for: Person(customerID: "hotel-12", userID: "emp-101"))
 
@@ -86,14 +88,16 @@ let list = try await session.scheduling.shifts(from: from, to: to)
 TraceSight is made for a **fixed camera or a stand**, and that is the default. The engine looks for each landmark within about 24 pixels, so the camera must see the item from nearly the same place as in the good photo.
 
 ```kotlin
-TraceSightScreen(session.tracesight, productId = "box-a", title = "Box A", nextItemId = ::readSerialNumber)
+TraceSightScreen(session.tracesight, productId = "test-product", title = "Test product", nextItemId = ::readSerialNumber)
 ```
 
 ```swift
 import TraceSightUI
 
-TraceSightView(sight: session.tracesight, productID: "box-a", title: "Box A", nextItemID: readSerialNumber)
+TraceSightView(sight: session.tracesight, productID: "test-product", title: "Test product", nextItemID: readSerialNumber)
 ```
+
+`test-product` is there for every customer with a test key. The item ids `test-pass`, `test-fail`, `test-review` and `test-retake` give that answer, and any other gives a review.
 
 On iPhone, add `NSCameraUsageDescription` to your app. On both phones the ready screen asks for the permission.
 
@@ -101,7 +105,7 @@ On iPhone, add `NSCameraUsageDescription` to your app. On both phones the ready 
 - **The outline** comes from a short-lived link to the good photo, which the camera call returns. An old link is asked for again. Without a good photo, only the corners are drawn.
 - **Offline.** The photo stays in the app's private folder, without its location, until the server has it. There is room for 50. Nothing is sent in the background: call `sendWaiting` when your app opens. The ready screens do not do this.
 - **After 7 days, an unsent photo is deleted.** A closed app cannot delete, so then it happens when your app opens and reads `session.tracesight`. `photoStatus` says how many went, and the ready screen tells the person. It also deletes old photos of anyone else who used this phone; they are told if they come back.
-- **Signing out** deletes that person's waiting photos too, **without sending them**. Check `photoStatus` first.
+- **Earlier checks.** `earlierChecks` says how often the same item did not pass before. The ready screen shows it before a person decides.
 - **A person's decision** needs a token with `tracesight:review`. Taking photos needs `tracesight:capture`.
 - **From the hand is experimental.** `Holding.HandHeld` (`.handHeld`) says "hold still" and locks focus only while the picture is right. A photo can look right and still need a retake.
 - **Your own camera or screens.** Give `CheckFlow` (`CheckModel` in Swift) your own `CameraSource`.
@@ -140,8 +144,10 @@ None of these answers in production today. "Built, not released" means it works 
 
 - **Offline.** `shifts` gives the saved copy when there is no connection, and says so with `isOfflineCopy`. Copies are kept apart per person, customer, and test or live. They are not encrypted by us; the phone's own app storage protects them.
 - **Clocking offline.** The time is saved when the person taps, and sent later, once and in order. Nothing is sent in the background: call `sendWaitingClocks` when your app opens. The ready screen does this itself.
-- **Signing out.** `signOut` deletes that person's copy, **including clock times and photos that were not sent**. Send them first, and check `clockStatus` and `photoStatus`. A ready screen that is still open then empties itself.
-- **Shared phones.** Call `signOut` before the next person signs in, then give the screens the new session.
+- **A clock time the server refuses** says why: `refusal` on the tap, `clockRefusal` for your own My shifts screen, or `fields` in the error of `clockIn`. The server refuses a time that is too old, 72 hours unless your customer chose something else.
+- **A forgotten clock-out.** After 16 hours the entry has the status `NeedsCorrection`. The person is no longer at work, and your server sets the right times.
+- **Signing out.** `signOut` deletes that person's copy, and a ready screen that is still open empties itself. **If clock times or photos were not sent, it does nothing** and answers `Waiting` with how many. Send them (`sendWaitingClocks`, `sendWaiting`) and call it again, or drop them with `signOut(deleteUnsent = true)`.
+- **Shared phones.** Call `signOut` before the next person signs in, then give the screens the new session. The next person never sees or sends what the last one left.
 - **Sending twice is safe.** Retries keep the same key. If you retry a leave request or swap yourself, pass the same `IdempotencyKey`.
 - **Time zones.** A shift is shown in its site's time, and the screen says so when the phone is somewhere else.
 - **Names.** The API sends your own ids for roles and sites. Give `ShiftNames` to show names.
@@ -158,6 +164,8 @@ scripts/build-apple.sh                 # then open samples/ios/ShiftsSample.xcod
 
 The mock server reads [`scheduling.yaml`](openapi/scheduling.yaml) and [`tracesight.yaml`](openapi/tracesight.yaml), and refuses any request, or any answer of its own, that does not fit them. They are copies of the design. Replace them when the design changes, and run the tests.
 
+The mock also plays your own server: the samples sign in there as Anna or Noor.
+
 In the Checks tab the answers come in turn: pass, fail, a person must look, and a retake. An emulator or simulator sees a drawn box. To lose the connection, run `curl -X POST http://127.0.0.1:8787/mock/offline`, and `/mock/online` to get it back.
 
 ## Work on it
@@ -167,6 +175,7 @@ In the Checks tab the answers come in turn: pass, fail, a person must look, and 
 scripts/build-apple.sh            # the one Kotlin binary for Swift
 scripts/test-swift.sh             # the Swift package, on this Mac, against the mock server
 scripts/check-swift-api.sh        # the Swift API check
+scripts/check-oldest-kotlin.sh    # an app on the oldest Kotlin we support
 ```
 
 To try the SDK against the real API on this computer, build the Api repository and run `scripts/join-api/run.sh <Api folder>` with an empty, throwaway MongoDB and Redis. Keys, customers, tokens, limits and repeated calls are then the real ones. The staff calls are stand-ins until the Api has them.

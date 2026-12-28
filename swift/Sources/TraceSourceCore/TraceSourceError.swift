@@ -13,6 +13,8 @@ public struct TraceSourceError: Error, LocalizedError, Sendable, CustomStringCon
         case tokenUnavailable
         /// Your server gave a token for a different person or customer. It was not used.
         case wrongPerson
+        /// Your server gave a test token to a live app, or the other way round. It was not used.
+        case wrongMode
         case signedOut
         /// The phone could not save or remove its offline copy.
         case storageFailed
@@ -85,6 +87,7 @@ private extension TraceSourceError.Kind {
         case .connectionfailed: .connectionFailed
         case .tokenunavailable: .tokenUnavailable
         case .wrongperson: .wrongPerson
+        case .wrongmode: .wrongMode
         case .signedout: .signedOut
         case .storagefailed: .storageFailed
         case .unexpectedanswer: .unexpectedAnswer

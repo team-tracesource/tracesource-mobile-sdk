@@ -16,19 +16,29 @@ class MockTestCase: XCTestCase {
 
     override func tearDown() { try? FileManager.default.removeItem(at: folder) }
 
-    private struct Token: Decodable {
-        let token, expiresAt, customerId, userId: String
+    private struct Answer<Content: Decodable>: Decodable { let data: Content }
+    private struct SignedIn: Decodable { let session: String }
+    private struct Token: Decodable { let token, expiresAt, mode, customerId, userId: String }
+
+    /// The partner's own server.
+    private static func partner<Content: Decodable>(_ mock: URL, _ path: String, login: String? = nil, body: String = "") async throws -> Content {
+        var request = URLRequest(url: mock.appendingPathComponent("partner/\(path)"))
+        request.httpMethod = "POST"
+        request.httpBody = Data(body.utf8)
+        request.setValue(login, forHTTPHeaderField: "Session")
+        return try JSONDecoder().decode(Answer<Content>.self, from: try await URLSession.shared.data(for: request).0).data
     }
 
-    func session(_ user: String, at address: URL? = nil) throws -> Session {
+    func session(_ user: String, at address: URL? = nil, mode: DataMode = .test) throws -> Session {
         let mock = mock.address
         let sdk = try TraceSource(
-            baseURL: (address ?? mock).appendingPathComponent("api/v1").absoluteString, mode: .test, storage: folder
-        ) { person in
-            let url = URL(string: "\(mock)/partner/token?customerId=\(person.customerID)&userId=\(person.userID)")!
-            let token = try JSONDecoder().decode(Token.self, from: try await URLSession.shared.data(from: url).0)
+            baseURL: (address ?? mock).appendingPathComponent("api/v1").absoluteString, mode: mode, storage: folder
+        ) { _ in
+            let login: SignedIn = try await Self.partner(mock, "sign-in", body: #"{"name":"\#(user)"}"#)
+            let token: Token = try await Self.partner(mock, "token", login: login.session)
             return EndUserToken(
                 token: token.token, expiresAt: try XCTUnwrap(ISO8601DateFormatter().date(from: token.expiresAt)),
+                mode: try XCTUnwrap(DataMode(rawValue: token.mode)),
                 customerID: token.customerId, userID: token.userId
             )
         }

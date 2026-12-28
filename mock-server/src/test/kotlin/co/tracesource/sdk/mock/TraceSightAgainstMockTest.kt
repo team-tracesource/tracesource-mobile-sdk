@@ -4,6 +4,7 @@ import co.tracesource.sdk.DataMode
 import co.tracesource.sdk.EndUserToken
 import co.tracesource.sdk.Person
 import co.tracesource.sdk.Session
+import co.tracesource.sdk.SignOut
 import co.tracesource.sdk.StorageFolder
 import co.tracesource.sdk.TraceSource
 import co.tracesource.sdk.TraceSourceConfig
@@ -51,7 +52,7 @@ class TraceSightAgainstMockTest {
 
     private fun newSdk() = TraceSource(TraceSourceConfig(mock.apiAddress, DataMode.Test), StorageFolder(folder.path)) { person ->
         val token = mock.issueToken(person.customerId, person.userId, scopes)
-        EndUserToken(token.token, Instant.parse(token.expiresAt), token.customerId, token.userId)
+        EndUserToken(token.token, Instant.parse(token.expiresAt), DataMode.Test, token.customerId, token.userId)
     }
 
     private fun person(id: String = "emp-101", sdk: TraceSource = this.sdk): Session = sdk.session(Person(Staff.HOTEL, id))
@@ -60,6 +61,7 @@ class TraceSightAgainstMockTest {
 
     @AfterTest
     fun stop() {
+        assertTrue(mock.calls.none { "customerId" in it.sent || "userId" in it.sent }) // the token says who and where
         mock.close()
         folder.deleteRecursively()
     }
@@ -190,7 +192,7 @@ class TraceSightAgainstMockTest {
     }
 
     @Test
-    fun `signing out deletes a waiting photo and a waiting clock time`() = runBlocking<Unit> {
+    fun `signing out says what waits, and deletes it only when told to`() = runBlocking<Unit> {
         val camera = sight.camera(Sight.PRODUCT)
         this@TraceSightAgainstMockTest.camera.open()
         val photo = assertIs<Prepared.Ready>(sight.prepare(assertNotNull(this@TraceSightAgainstMockTest.camera.take()), camera)).photo
@@ -198,7 +200,22 @@ class TraceSightAgainstMockTest {
         assertIs<CheckDelivery.Waiting>(sight.check(Sight.PRODUCT, photo, "test-pass"))
         assertEquals(ClockDelivery.Waiting, session.scheduling.clockIn())
         assertEquals(1, photosOnDisk())
-        session.signOut()
+        val waiting = assertIs<SignOut.Waiting>(session.signOut())
+        assertEquals(listOf(1, 0, 1), listOf(waiting.taps, waiting.refusedTaps, waiting.photos))
+        assertEquals(1, photosOnDisk())
+
+        // Someone else on this phone neither sees nor sends it.
+        mock.isOffline = false
+        val next = person("emp-102")
+        assertEquals(0, next.tracesight.photoStatus.first().waiting)
+        assertTrue(next.tracesight.sendWaiting().checks.isEmpty())
+        next.scheduling.sendWaitingClocks()
+        assertEquals(SignOut.Done, next.signOut())
+        assertTrue(calls("createTraceSightCheck").isEmpty() && calls("clockIn").none { it.status == 201 })
+        assertEquals(1, photosOnDisk())
+        mock.isOffline = true
+
+        assertEquals(SignOut.Done, session.signOut(deleteUnsent = true))
         assertEquals(emptyList(), folder.walk().filter { it.isFile }.toList())
         mock.isOffline = false
         val back = person(sdk = newSdk())
@@ -206,6 +223,19 @@ class TraceSightAgainstMockTest {
         back.scheduling.sendWaitingClocks()
         assertFailsWith<TraceSourceException.SignedOut> { sight.sendWaiting() }
         assertTrue(calls("createTraceSightCheck").isEmpty() && calls("clockIn").isEmpty())
+    }
+
+    @Test
+    fun `sends what waits, then signs out`() = runBlocking<Unit> {
+        mock.faults += Fault("createTraceSightUpload", status = 503, retryAfter = 60)
+        mock.faults += Fault("clockIn", status = 503, retryAfter = 60)
+        assertIs<CheckDelivery.Waiting>(check("test-pass"))
+        assertEquals(ClockDelivery.Waiting, session.scheduling.clockIn())
+        assertIs<SignOut.Waiting>(session.signOut())
+        session.scheduling.sendWaitingClocks()
+        assertEquals(1, sight.sendWaiting().checks.size)
+        assertEquals(SignOut.Done, session.signOut())
+        assertEquals(1, person().scheduling.timeEntries().items.size)
     }
 
     @Test

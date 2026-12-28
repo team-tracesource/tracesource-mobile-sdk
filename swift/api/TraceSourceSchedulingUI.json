@@ -1457,19 +1457,32 @@
           },
           {
             "kind": "Var",
-            "name": "clockRefused",
-            "printedName": "clockRefused",
+            "name": "refusal",
+            "printedName": "refusal",
             "children": [
               {
-                "kind": "TypeNominal",
-                "name": "String",
-                "printedName": "Swift.String",
-                "usr": "s:SS"
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(TraceSourceScheduling.ClockRefusal) -> Swift.String",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "ClockRefusal",
+                    "printedName": "TraceSourceScheduling.ClockRefusal",
+                    "usr": "s:21TraceSourceScheduling12ClockRefusalO"
+                  }
+                ]
               }
             ],
             "declKind": "Var",
-            "usr": "s:23TraceSourceSchedulingUI13MyShiftsTextsV12clockRefusedSSvp",
-            "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsTextsV12clockRefusedSSvp",
+            "usr": "s:23TraceSourceSchedulingUI13MyShiftsTextsV7refusalySS0abC012ClockRefusalOYbcvp",
+            "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsTextsV7refusalySS0abC012ClockRefusalOYbcvp",
             "moduleName": "TraceSourceSchedulingUI",
             "declAttributes": [
               "HasInitialValue",
@@ -1483,15 +1496,28 @@
                 "printedName": "Get()",
                 "children": [
                   {
-                    "kind": "TypeNominal",
-                    "name": "String",
-                    "printedName": "Swift.String",
-                    "usr": "s:SS"
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "(TraceSourceScheduling.ClockRefusal) -> Swift.String",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "ClockRefusal",
+                        "printedName": "TraceSourceScheduling.ClockRefusal",
+                        "usr": "s:21TraceSourceScheduling12ClockRefusalO"
+                      }
+                    ]
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:23TraceSourceSchedulingUI13MyShiftsTextsV12clockRefusedSSvg",
-                "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsTextsV12clockRefusedSSvg",
+                "usr": "s:23TraceSourceSchedulingUI13MyShiftsTextsV7refusalySS0abC012ClockRefusalOYbcvg",
+                "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsTextsV7refusalySS0abC012ClockRefusalOYbcvg",
                 "moduleName": "TraceSourceSchedulingUI",
                 "implicit": true,
                 "declAttributes": [
@@ -1510,15 +1536,28 @@
                     "printedName": "()"
                   },
                   {
-                    "kind": "TypeNominal",
-                    "name": "String",
-                    "printedName": "Swift.String",
-                    "usr": "s:SS"
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "(TraceSourceScheduling.ClockRefusal) -> Swift.String",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "String",
+                        "printedName": "Swift.String",
+                        "usr": "s:SS"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "ClockRefusal",
+                        "printedName": "TraceSourceScheduling.ClockRefusal",
+                        "usr": "s:21TraceSourceScheduling12ClockRefusalO"
+                      }
+                    ]
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:23TraceSourceSchedulingUI13MyShiftsTextsV12clockRefusedSSvs",
-                "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsTextsV12clockRefusedSSvs",
+                "usr": "s:23TraceSourceSchedulingUI13MyShiftsTextsV7refusalySS0abC012ClockRefusalOYbcvs",
+                "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsTextsV7refusalySS0abC012ClockRefusalOYbcvs",
                 "moduleName": "TraceSourceSchedulingUI",
                 "implicit": true,
                 "declAttributes": [

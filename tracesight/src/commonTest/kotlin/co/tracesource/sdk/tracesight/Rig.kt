@@ -60,6 +60,9 @@ class Rig(private val work: CoroutineDispatcher) {
 
     /** The next checks are made, but the phone is told these instead. */
     val nextCheckRefusals = mutableListOf<HttpStatusCode>()
+
+    /** Seconds, on the answer that a check still runs. */
+    var retryAfter: Int? = null
     val filesWithToken = mutableListOf<String>()
 
     private val folder = Path(SystemTemporaryDirectory, "tracesight-${IdempotencyKey.random()}")
@@ -81,7 +84,7 @@ class Rig(private val work: CoroutineDispatcher) {
 
     private fun newSdk() = TraceSource(
         TraceSourceConfig(API, DataMode.Test),
-        { EndUserToken("${it.customerId}|${it.userId}", clock.now() + 15.minutes, it.customerId, it.userId) },
+        { EndUserToken("${it.customerId}|${it.userId}", clock.now() + 15.minutes, DataMode.Test, it.customerId, it.userId) },
         StorageFolder(folder.toString()), clock,
         HttpClient(MockEngine { answer(it) }) { expectSuccess = false; install(HttpTimeout) },
     )
@@ -115,7 +118,8 @@ class Rig(private val work: CoroutineDispatcher) {
         val body = bytes.decodeToString().ifEmpty { "{}" }.let { Json.parseToJsonElement(it).jsonObject }
         val key = request.headers["Idempotency-Key"]
         val answer = try {
-            answered[key] ?: server.run(operation, customerId, userId, path, body).also { if (key != null) answered[key] = it }
+            answered[key]?.let(server::again)
+                ?: server.run(operation, customerId, userId, path, body).also { if (key != null) answered[key] = it }
         } catch (no: FakeRefusal) {
             val field = no.field?.let { (name, code) -> """,{"path":"$name","code":"$code","message":""}""".drop(1) }.orEmpty()
             return respond("""{"error":{"code":"${no.code}","requestId":"req_fake","errors":[$field]}}""", HttpStatusCode.fromValue(no.status))
@@ -129,7 +133,8 @@ class Rig(private val work: CoroutineDispatcher) {
             val wait = if (status == HttpStatusCode.Conflict) headersOf(HttpHeaders.RetryAfter, "1") else headersOf()
             return respond("""{"error":{"code":"IDEMPOTENCY_KEY_IN_USE"}}""", status, wait)
         }
-        respond(JsonObject(mapOf("data" to answer.data)).toString(), HttpStatusCode.fromValue(answer.status))
+        val wait = retryAfter?.takeIf { answer.status == 202 }?.let { headersOf(HttpHeaders.RetryAfter, "$it") } ?: headersOf()
+        respond(JsonObject(mapOf("data" to answer.data)).toString(), HttpStatusCode.fromValue(answer.status), wait)
     }
 
     private fun names(folder: Path): List<String> = if (!SystemFileSystem.exists(folder)) emptyList() else {

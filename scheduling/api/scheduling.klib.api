@@ -42,6 +42,22 @@ final enum class co.tracesource.sdk.scheduling/ClockDirection : kotlin/Enum<co.t
     final fun values(): kotlin/Array<co.tracesource.sdk.scheduling/ClockDirection> // co.tracesource.sdk.scheduling/ClockDirection.values|values#static(){}[0]
 }
 
+final enum class co.tracesource.sdk.scheduling/ClockRefusal : kotlin/Enum<co.tracesource.sdk.scheduling/ClockRefusal> { // co.tracesource.sdk.scheduling/ClockRefusal|null[0]
+    enum entry AlreadyClockedIn // co.tracesource.sdk.scheduling/ClockRefusal.AlreadyClockedIn|null[0]
+    enum entry InFuture // co.tracesource.sdk.scheduling/ClockRefusal.InFuture|null[0]
+    enum entry NotClockedIn // co.tracesource.sdk.scheduling/ClockRefusal.NotClockedIn|null[0]
+    enum entry Other // co.tracesource.sdk.scheduling/ClockRefusal.Other|null[0]
+    enum entry OutBeforeIn // co.tracesource.sdk.scheduling/ClockRefusal.OutBeforeIn|null[0]
+    enum entry Overlaps // co.tracesource.sdk.scheduling/ClockRefusal.Overlaps|null[0]
+    enum entry TooOld // co.tracesource.sdk.scheduling/ClockRefusal.TooOld|null[0]
+
+    final val entries // co.tracesource.sdk.scheduling/ClockRefusal.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<co.tracesource.sdk.scheduling/ClockRefusal> // co.tracesource.sdk.scheduling/ClockRefusal.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): co.tracesource.sdk.scheduling/ClockRefusal // co.tracesource.sdk.scheduling/ClockRefusal.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<co.tracesource.sdk.scheduling/ClockRefusal> // co.tracesource.sdk.scheduling/ClockRefusal.values|values#static(){}[0]
+}
+
 final enum class co.tracesource.sdk.scheduling/RequestStatus : kotlin/Enum<co.tracesource.sdk.scheduling/RequestStatus> { // co.tracesource.sdk.scheduling/RequestStatus|null[0]
     enum entry Approved // co.tracesource.sdk.scheduling/RequestStatus.Approved|null[0]
     enum entry Declined // co.tracesource.sdk.scheduling/RequestStatus.Declined|null[0]
@@ -68,6 +84,19 @@ final enum class co.tracesource.sdk.scheduling/RequestType : kotlin/Enum<co.trac
 
     final fun valueOf(kotlin/String): co.tracesource.sdk.scheduling/RequestType // co.tracesource.sdk.scheduling/RequestType.valueOf|valueOf#static(kotlin.String){}[0]
     final fun values(): kotlin/Array<co.tracesource.sdk.scheduling/RequestType> // co.tracesource.sdk.scheduling/RequestType.values|values#static(){}[0]
+}
+
+final enum class co.tracesource.sdk.scheduling/TimeEntryStatus : kotlin/Enum<co.tracesource.sdk.scheduling/TimeEntryStatus> { // co.tracesource.sdk.scheduling/TimeEntryStatus|null[0]
+    enum entry Closed // co.tracesource.sdk.scheduling/TimeEntryStatus.Closed|null[0]
+    enum entry NeedsCorrection // co.tracesource.sdk.scheduling/TimeEntryStatus.NeedsCorrection|null[0]
+    enum entry Open // co.tracesource.sdk.scheduling/TimeEntryStatus.Open|null[0]
+    enum entry Unknown // co.tracesource.sdk.scheduling/TimeEntryStatus.Unknown|null[0]
+
+    final val entries // co.tracesource.sdk.scheduling/TimeEntryStatus.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<co.tracesource.sdk.scheduling/TimeEntryStatus> // co.tracesource.sdk.scheduling/TimeEntryStatus.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): co.tracesource.sdk.scheduling/TimeEntryStatus // co.tracesource.sdk.scheduling/TimeEntryStatus.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<co.tracesource.sdk.scheduling/TimeEntryStatus> // co.tracesource.sdk.scheduling/TimeEntryStatus.values|values#static(){}[0]
 }
 
 sealed interface co.tracesource.sdk.scheduling.myshifts/ClockAction { // co.tracesource.sdk.scheduling.myshifts/ClockAction|null[0]
@@ -108,6 +137,8 @@ final class co.tracesource.sdk.scheduling.myshifts/MyShiftsState { // co.traceso
         final fun <get-clock>(): co.tracesource.sdk.scheduling/ClockStatus? // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.clock.<get-clock>|<get-clock>(){}[0]
     final val clockAction // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.clockAction|{}clockAction[0]
         final fun <get-clockAction>(): co.tracesource.sdk.scheduling.myshifts/ClockAction? // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.clockAction.<get-clockAction>|<get-clockAction>(){}[0]
+    final val clockRefusal // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.clockRefusal|{}clockRefusal[0]
+        final fun <get-clockRefusal>(): co.tracesource.sdk.scheduling/ClockRefusal? // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.clockRefusal.<get-clockRefusal>|<get-clockRefusal>(){}[0]
     final val days // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.days|{}days[0]
         final fun <get-days>(): kotlin.collections/List<co.tracesource.sdk.scheduling.myshifts/ShiftDay> // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.days.<get-days>|<get-days>(){}[0]
     final val isClocking // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.isClocking|{}isClocking[0]
@@ -324,12 +355,15 @@ final class co.tracesource.sdk.scheduling/TimeEntry { // co.tracesource.sdk.sche
         final fun <get-sentLate>(): kotlin/Boolean // co.tracesource.sdk.scheduling/TimeEntry.sentLate.<get-sentLate>|<get-sentLate>(){}[0]
     final val shiftId // co.tracesource.sdk.scheduling/TimeEntry.shiftId|{}shiftId[0]
         final fun <get-shiftId>(): kotlin/String? // co.tracesource.sdk.scheduling/TimeEntry.shiftId.<get-shiftId>|<get-shiftId>(){}[0]
+    final val status // co.tracesource.sdk.scheduling/TimeEntry.status|{}status[0]
+        final fun <get-status>(): co.tracesource.sdk.scheduling/TimeEntryStatus // co.tracesource.sdk.scheduling/TimeEntry.status.<get-status>|<get-status>(){}[0]
 
     final fun component1(): kotlin/String // co.tracesource.sdk.scheduling/TimeEntry.component1|component1(){}[0]
     final fun component2(): kotlin/String? // co.tracesource.sdk.scheduling/TimeEntry.component2|component2(){}[0]
     final fun component3(): kotlin.time/Instant // co.tracesource.sdk.scheduling/TimeEntry.component3|component3(){}[0]
     final fun component4(): kotlin.time/Instant? // co.tracesource.sdk.scheduling/TimeEntry.component4|component4(){}[0]
-    final fun component5(): kotlin/Boolean // co.tracesource.sdk.scheduling/TimeEntry.component5|component5(){}[0]
+    final fun component5(): co.tracesource.sdk.scheduling/TimeEntryStatus // co.tracesource.sdk.scheduling/TimeEntry.component5|component5(){}[0]
+    final fun component6(): kotlin/Boolean // co.tracesource.sdk.scheduling/TimeEntry.component6|component6(){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.scheduling/TimeEntry.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // co.tracesource.sdk.scheduling/TimeEntry.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // co.tracesource.sdk.scheduling/TimeEntry.toString|toString(){}[0]
@@ -376,6 +410,8 @@ final class co.tracesource.sdk.scheduling/UnsentClock { // co.tracesource.sdk.sc
         final fun <get-id>(): kotlin/String // co.tracesource.sdk.scheduling/UnsentClock.id.<get-id>|<get-id>(){}[0]
     final val isRefused // co.tracesource.sdk.scheduling/UnsentClock.isRefused|{}isRefused[0]
         final fun <get-isRefused>(): kotlin/Boolean // co.tracesource.sdk.scheduling/UnsentClock.isRefused.<get-isRefused>|<get-isRefused>(){}[0]
+    final val refusal // co.tracesource.sdk.scheduling/UnsentClock.refusal|{}refusal[0]
+        final fun <get-refusal>(): co.tracesource.sdk.scheduling/ClockRefusal? // co.tracesource.sdk.scheduling/UnsentClock.refusal.<get-refusal>|<get-refusal>(){}[0]
     final val refusedCode // co.tracesource.sdk.scheduling/UnsentClock.refusedCode|{}refusedCode[0]
         final fun <get-refusedCode>(): kotlin/String? // co.tracesource.sdk.scheduling/UnsentClock.refusedCode.<get-refusedCode>|<get-refusedCode>(){}[0]
     final val shiftId // co.tracesource.sdk.scheduling/UnsentClock.shiftId|{}shiftId[0]

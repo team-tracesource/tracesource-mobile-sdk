@@ -32,6 +32,8 @@
     <string name="tracesource_sight_not_right">Not right</string>
     <string name="tracesource_sight_person_must_look">A person must look</string>
     <string name="tracesource_sight_is_it_right">Is it right?</string>
+    <!-- Of the same item. %1$d not right, %2$d not sure -->
+    <string name="tracesource_sight_earlier_checks">Earlier checks: %1$d not right, %2$d not sure</string>
     <string name="tracesource_sight_it_is_right">It is right</string>
     <string name="tracesource_sight_it_is_not_right">It is not right</string>
     <string name="tracesource_sight_saving">Saving</string>

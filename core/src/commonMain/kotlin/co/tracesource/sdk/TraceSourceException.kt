@@ -19,6 +19,9 @@ public sealed class TraceSourceException(message: String, cause: Throwable? = nu
     /** Your server gave a token for a different person or customer. It was not used. */
     public class WrongPerson : TraceSourceException("The token belongs to another person or customer.")
 
+    /** Your server gave a test token to a live app, or the other way round. It was not used. */
+    public class WrongMode : TraceSourceException("The token is for the other mode, test or live.")
+
     /** This session has been signed out. */
     public class SignedOut : TraceSourceException("This session is signed out.")
 

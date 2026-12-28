@@ -78,7 +78,7 @@ struct Look {
         case .offline: texts.offline
         case .signInNeeded: texts.signIn
         case .notAllowed: texts.notAllowed
-        case .clockRefused: texts.clockRefused
+        case .clockRefused: texts.refusal(.other)
         case .other: texts.otherProblem
         }
     }
@@ -124,7 +124,7 @@ struct MyShiftsContent: View {
         if let saved = state.savedAt, state.problem == nil {
             Notice(text: texts.notUpdated(look.format.phoneTime(saved)), action: texts.tryAgain, onAction: refresh, theme: theme)
         } else if state.problem == .clockRefused {
-            Notice(text: texts.clockRefused, action: texts.ok, onAction: dismissProblem, theme: theme)
+            Notice(text: texts.refusal(state.clockRefusal ?? .other), action: texts.ok, onAction: dismissProblem, theme: theme)
         } else if let problem = state.problem, !state.days.isEmpty {
             Notice(text: look.text(problem), action: texts.tryAgain, onAction: refresh, theme: theme)
         }

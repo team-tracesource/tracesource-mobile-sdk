@@ -97,9 +97,16 @@ public struct CheckSummary: Identifiable, Sendable {
 public struct Check: Identifiable, Sendable {
     public struct DecisionMade: Sendable {
         public let decision: Decision
-        public let decidedBy: String
+        /// The person, or `nil` when your server did not say.
+        public let decidedBy: String?
         public let decidedAt: Date
         public let note: String?
+    }
+
+    /// Checks of the same item before this one. A pass after these may only mean that someone tried until it passed.
+    public struct EarlierChecks: Hashable, Sendable {
+        public let fail: Int
+        public let review: Int
     }
 
     public let summary: CheckSummary
@@ -108,6 +115,8 @@ public struct Check: Identifiable, Sendable {
     public let decision: DecisionMade?
     /// The check this one replaces.
     public let replaces: String?
+    /// `nil` without an item id, or when there were none that failed or needed a person.
+    public let earlierChecks: EarlierChecks?
     /// Everything that is not right, wrong ones first.
     public let notRight: [CheckedRegion]
     /// TraceSight is not sure, and nobody has decided.
@@ -283,6 +292,7 @@ extension Check {
             DecisionMade(decision: Decision($0.decision), decidedBy: $0.decidedBy, decidedAt: Date($0.decidedAt), note: $0.note)
         }
         replaces = check.replaces
+        earlierChecks = check.earlierChecks.map { EarlierChecks(fail: Int($0.fail), review: Int($0.review)) }
         notRight = check.notRight.map(CheckedRegion.init)
         needsPerson = check.needsPerson
         kit = Unchecked(check)

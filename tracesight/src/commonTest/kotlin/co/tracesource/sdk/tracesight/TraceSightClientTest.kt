@@ -1,10 +1,12 @@
 package co.tracesource.sdk.tracesight
 
 import co.tracesource.sdk.IdempotencyKey
+import co.tracesource.sdk.SignOut
 import co.tracesource.sdk.TraceSourceException
 import co.tracesource.sdk.tracesight.picture.RawPhoto
 import co.tracesource.sdk.tracesight.picture.RetakeReason
 import co.tracesource.sdk.tracesight.testing.DrawnItem
+import co.tracesource.sdk.tracesight.testing.FakeRefusal
 import io.ktor.http.HttpStatusCode
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -16,8 +18,13 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 
 class TraceSightClientTest : PictureTest() {
     // One clock for everything, so waiting takes no real time.
@@ -178,12 +185,54 @@ class TraceSightClientTest : PictureTest() {
         rig.isOnline = false
         sight.check(PRODUCT, ReadyPhoto(GOOD_JPEG)).assertWaitsFor<TraceSourceException.ConnectionFailed>()
         assertEquals(1, rig.photosOnDisk)
-        rig.session().signOut()
+        assertEquals(1, assertIs<SignOut.Waiting>(rig.session().signOut()).photos)
+        assertEquals(1, rig.photosOnDisk)
+        assertEquals(SignOut.Done, rig.session().signOut(deleteUnsent = true))
         assertEquals(emptyList(), rig.files)
         assertEquals(0, sight.status().waiting)
         assertFailsWith<TraceSourceException.SignedOut> { sight.check(PRODUCT, ReadyPhoto(GOOD_JPEG)) }
         assertFailsWith<TraceSourceException.SignedOut> { sight.sendWaiting() }
         assertEquals(emptyList(), rig.files)
+    }
+
+    @Test
+    fun sendsWaitingPhotosThenSignsOut() = runTest(time) {
+        rig.isOnline = false
+        sight.check(PRODUCT, ReadyPhoto(GOOD_JPEG)).assertWaitsFor<TraceSourceException.ConnectionFailed>()
+        assertIs<SignOut.Waiting>(rig.session().signOut())
+        rig.isOnline = true
+        assertEquals(1, sight.sendWaiting().checks.size)
+        assertEquals(SignOut.Done, rig.session().signOut())
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class) // the test clock
+    @Test
+    fun looksAgainWhenTheServerSays() = runTest(time) {
+        rig.server.looksBeforeResult = 2
+        rig.retryAfter = 7
+        val before = testScheduler.currentTime
+        check("test-pass").check()
+        assertEquals(14_000, testScheduler.currentTime - before)
+        rig.retryAfter = 600 // longer than anyone stands there
+        assertIs<CheckDelivery.StillChecking>(check("test-pass"))
+    }
+
+    @Test
+    fun anUploadMakesOneCheck() = runTest(time) {
+        val first = check("test-fail").check()
+        assertNull(first.earlierChecks)
+        val second = check("test-fail").check()
+        assertEquals(EarlierChecks(fail = 1, review = 0), second.earlierChecks)
+        val upload = rig.server.run("createTraceSightUpload", "customer-1", "person-1", emptyMap(), JsonObject(emptyMap()))
+        val id = upload.data.getValue("uploadId").jsonPrimitive.content
+        rig.server.put(id, "image/jpeg", GOOD_JPEG)
+        assertEquals(id, rig.server.again(upload).data.getValue("uploadId").jsonPrimitive.content)
+        val photo = buildJsonObject { put("photo", id) }
+        fun use(person: String) = rig.server.run("createTraceSightCheck", "customer-1", person, mapOf("productId" to PRODUCT), photo)
+        assertEquals("photo" to "UPLOAD_NOT_FOUND", assertFailsWith<FakeRefusal> { use("person-2") }.field)
+        use("person-1")
+        assertEquals("photo" to "UPLOAD_NOT_FOUND", assertFailsWith<FakeRefusal> { use("person-1") }.field)
+        assertFailsWith<FakeRefusal> { rig.server.again(upload) }
     }
 
     @Test

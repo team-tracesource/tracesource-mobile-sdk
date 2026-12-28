@@ -3994,6 +3994,309 @@
         "printedName": "TimeEntry",
         "children": [
           {
+            "kind": "TypeDecl",
+            "name": "Status",
+            "printedName": "Status",
+            "children": [
+              {
+                "kind": "Var",
+                "name": "open",
+                "printedName": "open",
+                "children": [
+                  {
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "(TraceSourceScheduling.TimeEntry.Status.Type) -> TraceSourceScheduling.TimeEntry.Status",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Status",
+                        "printedName": "TraceSourceScheduling.TimeEntry.Status",
+                        "usr": "s:21TraceSourceScheduling9TimeEntryV6StatusO"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Metatype",
+                        "printedName": "TraceSourceScheduling.TimeEntry.Status.Type",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "Status",
+                            "printedName": "TraceSourceScheduling.TimeEntry.Status",
+                            "usr": "s:21TraceSourceScheduling9TimeEntryV6StatusO"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "declKind": "EnumElement",
+                "usr": "s:21TraceSourceScheduling9TimeEntryV6StatusO4openyA2EmF",
+                "mangledName": "$s21TraceSourceScheduling9TimeEntryV6StatusO4openyA2EmF",
+                "moduleName": "TraceSourceScheduling"
+              },
+              {
+                "kind": "Var",
+                "name": "closed",
+                "printedName": "closed",
+                "children": [
+                  {
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "(TraceSourceScheduling.TimeEntry.Status.Type) -> TraceSourceScheduling.TimeEntry.Status",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Status",
+                        "printedName": "TraceSourceScheduling.TimeEntry.Status",
+                        "usr": "s:21TraceSourceScheduling9TimeEntryV6StatusO"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Metatype",
+                        "printedName": "TraceSourceScheduling.TimeEntry.Status.Type",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "Status",
+                            "printedName": "TraceSourceScheduling.TimeEntry.Status",
+                            "usr": "s:21TraceSourceScheduling9TimeEntryV6StatusO"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "declKind": "EnumElement",
+                "usr": "s:21TraceSourceScheduling9TimeEntryV6StatusO6closedyA2EmF",
+                "mangledName": "$s21TraceSourceScheduling9TimeEntryV6StatusO6closedyA2EmF",
+                "moduleName": "TraceSourceScheduling"
+              },
+              {
+                "kind": "Var",
+                "name": "needsCorrection",
+                "printedName": "needsCorrection",
+                "children": [
+                  {
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "(TraceSourceScheduling.TimeEntry.Status.Type) -> TraceSourceScheduling.TimeEntry.Status",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Status",
+                        "printedName": "TraceSourceScheduling.TimeEntry.Status",
+                        "usr": "s:21TraceSourceScheduling9TimeEntryV6StatusO"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Metatype",
+                        "printedName": "TraceSourceScheduling.TimeEntry.Status.Type",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "Status",
+                            "printedName": "TraceSourceScheduling.TimeEntry.Status",
+                            "usr": "s:21TraceSourceScheduling9TimeEntryV6StatusO"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "declKind": "EnumElement",
+                "usr": "s:21TraceSourceScheduling9TimeEntryV6StatusO15needsCorrectionyA2EmF",
+                "mangledName": "$s21TraceSourceScheduling9TimeEntryV6StatusO15needsCorrectionyA2EmF",
+                "moduleName": "TraceSourceScheduling"
+              },
+              {
+                "kind": "Var",
+                "name": "unknown",
+                "printedName": "unknown",
+                "children": [
+                  {
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "(TraceSourceScheduling.TimeEntry.Status.Type) -> TraceSourceScheduling.TimeEntry.Status",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Status",
+                        "printedName": "TraceSourceScheduling.TimeEntry.Status",
+                        "usr": "s:21TraceSourceScheduling9TimeEntryV6StatusO"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Metatype",
+                        "printedName": "TraceSourceScheduling.TimeEntry.Status.Type",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "Status",
+                            "printedName": "TraceSourceScheduling.TimeEntry.Status",
+                            "usr": "s:21TraceSourceScheduling9TimeEntryV6StatusO"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "declKind": "EnumElement",
+                "usr": "s:21TraceSourceScheduling9TimeEntryV6StatusO7unknownyA2EmF",
+                "mangledName": "$s21TraceSourceScheduling9TimeEntryV6StatusO7unknownyA2EmF",
+                "moduleName": "TraceSourceScheduling"
+              },
+              {
+                "kind": "Function",
+                "name": "__derived_enum_equals",
+                "printedName": "__derived_enum_equals(_:_:)",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Status",
+                    "printedName": "TraceSourceScheduling.TimeEntry.Status",
+                    "usr": "s:21TraceSourceScheduling9TimeEntryV6StatusO"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Status",
+                    "printedName": "TraceSourceScheduling.TimeEntry.Status",
+                    "usr": "s:21TraceSourceScheduling9TimeEntryV6StatusO"
+                  }
+                ],
+                "declKind": "Func",
+                "usr": "s:21TraceSourceScheduling9TimeEntryV6StatusO21__derived_enum_equalsySbAE_AEtFZ",
+                "mangledName": "$s21TraceSourceScheduling9TimeEntryV6StatusO21__derived_enum_equalsySbAE_AEtFZ",
+                "moduleName": "TraceSourceScheduling",
+                "static": true,
+                "implicit": true,
+                "declAttributes": [
+                  "Implements"
+                ],
+                "funcSelfKind": "NonMutating"
+              },
+              {
+                "kind": "Function",
+                "name": "hash",
+                "printedName": "hash(into:)",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Hasher",
+                    "printedName": "Swift.Hasher",
+                    "paramValueOwnership": "InOut",
+                    "usr": "s:s6HasherV"
+                  }
+                ],
+                "declKind": "Func",
+                "usr": "s:21TraceSourceScheduling9TimeEntryV6StatusO4hash4intoys6HasherVz_tF",
+                "mangledName": "$s21TraceSourceScheduling9TimeEntryV6StatusO4hash4intoys6HasherVz_tF",
+                "moduleName": "TraceSourceScheduling",
+                "implicit": true,
+                "funcSelfKind": "NonMutating"
+              },
+              {
+                "kind": "Var",
+                "name": "hashValue",
+                "printedName": "hashValue",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ],
+                "declKind": "Var",
+                "usr": "s:21TraceSourceScheduling9TimeEntryV6StatusO9hashValueSivp",
+                "mangledName": "$s21TraceSourceScheduling9TimeEntryV6StatusO9hashValueSivp",
+                "moduleName": "TraceSourceScheduling",
+                "implicit": true,
+                "accessors": [
+                  {
+                    "kind": "Accessor",
+                    "name": "Get",
+                    "printedName": "Get()",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Int",
+                        "printedName": "Swift.Int",
+                        "usr": "s:Si"
+                      }
+                    ],
+                    "declKind": "Accessor",
+                    "usr": "s:21TraceSourceScheduling9TimeEntryV6StatusO9hashValueSivg",
+                    "mangledName": "$s21TraceSourceScheduling9TimeEntryV6StatusO9hashValueSivg",
+                    "moduleName": "TraceSourceScheduling",
+                    "implicit": true,
+                    "accessorKind": "get"
+                  }
+                ]
+              }
+            ],
+            "declKind": "Enum",
+            "usr": "s:21TraceSourceScheduling9TimeEntryV6StatusO",
+            "mangledName": "$s21TraceSourceScheduling9TimeEntryV6StatusO",
+            "moduleName": "TraceSourceScheduling",
+            "isEnumExhaustive": true,
+            "conformances": [
+              {
+                "kind": "Conformance",
+                "name": "Equatable",
+                "printedName": "Equatable",
+                "usr": "s:SQ",
+                "mangledName": "$sSQ"
+              },
+              {
+                "kind": "Conformance",
+                "name": "Hashable",
+                "printedName": "Hashable",
+                "usr": "s:SH",
+                "mangledName": "$sSH"
+              },
+              {
+                "kind": "Conformance",
+                "name": "Sendable",
+                "printedName": "Sendable",
+                "usr": "s:s8SendableP",
+                "mangledName": "$ss8SendableP"
+              },
+              {
+                "kind": "Conformance",
+                "name": "SendableMetatype",
+                "printedName": "SendableMetatype",
+                "usr": "s:s16SendableMetatypeP",
+                "mangledName": "$ss16SendableMetatypeP"
+              },
+              {
+                "kind": "Conformance",
+                "name": "Copyable",
+                "printedName": "Copyable",
+                "usr": "s:s8CopyableP",
+                "mangledName": "$ss8CopyableP"
+              },
+              {
+                "kind": "Conformance",
+                "name": "Escapable",
+                "printedName": "Escapable",
+                "usr": "s:s9EscapableP",
+                "mangledName": "$ss9EscapableP"
+              }
+            ]
+          },
+          {
             "kind": "Var",
             "name": "id",
             "printedName": "id",
@@ -4200,6 +4503,52 @@
                 "declKind": "Accessor",
                 "usr": "s:21TraceSourceScheduling9TimeEntryV12clockedOutAt10Foundation4DateVSgvg",
                 "mangledName": "$s21TraceSourceScheduling9TimeEntryV12clockedOutAt10Foundation4DateVSgvg",
+                "moduleName": "TraceSourceScheduling",
+                "implicit": true,
+                "declAttributes": [
+                  "Transparent"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "status",
+            "printedName": "status",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Status",
+                "printedName": "TraceSourceScheduling.TimeEntry.Status",
+                "usr": "s:21TraceSourceScheduling9TimeEntryV6StatusO"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:21TraceSourceScheduling9TimeEntryV6statusAC6StatusOvp",
+            "mangledName": "$s21TraceSourceScheduling9TimeEntryV6statusAC6StatusOvp",
+            "moduleName": "TraceSourceScheduling",
+            "declAttributes": [
+              "HasStorage"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Status",
+                    "printedName": "TraceSourceScheduling.TimeEntry.Status",
+                    "usr": "s:21TraceSourceScheduling9TimeEntryV6StatusO"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21TraceSourceScheduling9TimeEntryV6statusAC6StatusOvg",
+                "mangledName": "$s21TraceSourceScheduling9TimeEntryV6statusAC6StatusOvg",
                 "moduleName": "TraceSourceScheduling",
                 "implicit": true,
                 "declAttributes": [
@@ -4626,6 +4975,420 @@
         "declKind": "Enum",
         "usr": "s:21TraceSourceScheduling13ClockDeliveryO",
         "mangledName": "$s21TraceSourceScheduling13ClockDeliveryO",
+        "moduleName": "TraceSourceScheduling",
+        "isEnumExhaustive": true,
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "Equatable",
+            "printedName": "Equatable",
+            "usr": "s:SQ",
+            "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Hashable",
+            "printedName": "Hashable",
+            "usr": "s:SH",
+            "mangledName": "$sSH"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Sendable",
+            "printedName": "Sendable",
+            "usr": "s:s8SendableP",
+            "mangledName": "$ss8SendableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "SendableMetatype",
+            "printedName": "SendableMetatype",
+            "usr": "s:s16SendableMetatypeP",
+            "mangledName": "$ss16SendableMetatypeP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          }
+        ]
+      },
+      {
+        "kind": "TypeDecl",
+        "name": "ClockRefusal",
+        "printedName": "ClockRefusal",
+        "children": [
+          {
+            "kind": "Var",
+            "name": "alreadyClockedIn",
+            "printedName": "alreadyClockedIn",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(TraceSourceScheduling.ClockRefusal.Type) -> TraceSourceScheduling.ClockRefusal",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "ClockRefusal",
+                    "printedName": "TraceSourceScheduling.ClockRefusal",
+                    "usr": "s:21TraceSourceScheduling12ClockRefusalO"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "TraceSourceScheduling.ClockRefusal.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "ClockRefusal",
+                        "printedName": "TraceSourceScheduling.ClockRefusal",
+                        "usr": "s:21TraceSourceScheduling12ClockRefusalO"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "s:21TraceSourceScheduling12ClockRefusalO16alreadyClockedInyA2CmF",
+            "mangledName": "$s21TraceSourceScheduling12ClockRefusalO16alreadyClockedInyA2CmF",
+            "moduleName": "TraceSourceScheduling"
+          },
+          {
+            "kind": "Var",
+            "name": "notClockedIn",
+            "printedName": "notClockedIn",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(TraceSourceScheduling.ClockRefusal.Type) -> TraceSourceScheduling.ClockRefusal",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "ClockRefusal",
+                    "printedName": "TraceSourceScheduling.ClockRefusal",
+                    "usr": "s:21TraceSourceScheduling12ClockRefusalO"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "TraceSourceScheduling.ClockRefusal.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "ClockRefusal",
+                        "printedName": "TraceSourceScheduling.ClockRefusal",
+                        "usr": "s:21TraceSourceScheduling12ClockRefusalO"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "s:21TraceSourceScheduling12ClockRefusalO12notClockedInyA2CmF",
+            "mangledName": "$s21TraceSourceScheduling12ClockRefusalO12notClockedInyA2CmF",
+            "moduleName": "TraceSourceScheduling"
+          },
+          {
+            "kind": "Var",
+            "name": "inFuture",
+            "printedName": "inFuture",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(TraceSourceScheduling.ClockRefusal.Type) -> TraceSourceScheduling.ClockRefusal",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "ClockRefusal",
+                    "printedName": "TraceSourceScheduling.ClockRefusal",
+                    "usr": "s:21TraceSourceScheduling12ClockRefusalO"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "TraceSourceScheduling.ClockRefusal.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "ClockRefusal",
+                        "printedName": "TraceSourceScheduling.ClockRefusal",
+                        "usr": "s:21TraceSourceScheduling12ClockRefusalO"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "s:21TraceSourceScheduling12ClockRefusalO8inFutureyA2CmF",
+            "mangledName": "$s21TraceSourceScheduling12ClockRefusalO8inFutureyA2CmF",
+            "moduleName": "TraceSourceScheduling"
+          },
+          {
+            "kind": "Var",
+            "name": "tooOld",
+            "printedName": "tooOld",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(TraceSourceScheduling.ClockRefusal.Type) -> TraceSourceScheduling.ClockRefusal",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "ClockRefusal",
+                    "printedName": "TraceSourceScheduling.ClockRefusal",
+                    "usr": "s:21TraceSourceScheduling12ClockRefusalO"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "TraceSourceScheduling.ClockRefusal.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "ClockRefusal",
+                        "printedName": "TraceSourceScheduling.ClockRefusal",
+                        "usr": "s:21TraceSourceScheduling12ClockRefusalO"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "s:21TraceSourceScheduling12ClockRefusalO6tooOldyA2CmF",
+            "mangledName": "$s21TraceSourceScheduling12ClockRefusalO6tooOldyA2CmF",
+            "moduleName": "TraceSourceScheduling"
+          },
+          {
+            "kind": "Var",
+            "name": "outBeforeIn",
+            "printedName": "outBeforeIn",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(TraceSourceScheduling.ClockRefusal.Type) -> TraceSourceScheduling.ClockRefusal",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "ClockRefusal",
+                    "printedName": "TraceSourceScheduling.ClockRefusal",
+                    "usr": "s:21TraceSourceScheduling12ClockRefusalO"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "TraceSourceScheduling.ClockRefusal.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "ClockRefusal",
+                        "printedName": "TraceSourceScheduling.ClockRefusal",
+                        "usr": "s:21TraceSourceScheduling12ClockRefusalO"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "s:21TraceSourceScheduling12ClockRefusalO11outBeforeInyA2CmF",
+            "mangledName": "$s21TraceSourceScheduling12ClockRefusalO11outBeforeInyA2CmF",
+            "moduleName": "TraceSourceScheduling"
+          },
+          {
+            "kind": "Var",
+            "name": "overlaps",
+            "printedName": "overlaps",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(TraceSourceScheduling.ClockRefusal.Type) -> TraceSourceScheduling.ClockRefusal",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "ClockRefusal",
+                    "printedName": "TraceSourceScheduling.ClockRefusal",
+                    "usr": "s:21TraceSourceScheduling12ClockRefusalO"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "TraceSourceScheduling.ClockRefusal.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "ClockRefusal",
+                        "printedName": "TraceSourceScheduling.ClockRefusal",
+                        "usr": "s:21TraceSourceScheduling12ClockRefusalO"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "s:21TraceSourceScheduling12ClockRefusalO8overlapsyA2CmF",
+            "mangledName": "$s21TraceSourceScheduling12ClockRefusalO8overlapsyA2CmF",
+            "moduleName": "TraceSourceScheduling"
+          },
+          {
+            "kind": "Var",
+            "name": "other",
+            "printedName": "other",
+            "children": [
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(TraceSourceScheduling.ClockRefusal.Type) -> TraceSourceScheduling.ClockRefusal",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "ClockRefusal",
+                    "printedName": "TraceSourceScheduling.ClockRefusal",
+                    "usr": "s:21TraceSourceScheduling12ClockRefusalO"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Metatype",
+                    "printedName": "TraceSourceScheduling.ClockRefusal.Type",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "ClockRefusal",
+                        "printedName": "TraceSourceScheduling.ClockRefusal",
+                        "usr": "s:21TraceSourceScheduling12ClockRefusalO"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "declKind": "EnumElement",
+            "usr": "s:21TraceSourceScheduling12ClockRefusalO5otheryA2CmF",
+            "mangledName": "$s21TraceSourceScheduling12ClockRefusalO5otheryA2CmF",
+            "moduleName": "TraceSourceScheduling"
+          },
+          {
+            "kind": "Function",
+            "name": "__derived_enum_equals",
+            "printedName": "__derived_enum_equals(_:_:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "ClockRefusal",
+                "printedName": "TraceSourceScheduling.ClockRefusal",
+                "usr": "s:21TraceSourceScheduling12ClockRefusalO"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "ClockRefusal",
+                "printedName": "TraceSourceScheduling.ClockRefusal",
+                "usr": "s:21TraceSourceScheduling12ClockRefusalO"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:21TraceSourceScheduling12ClockRefusalO21__derived_enum_equalsySbAC_ACtFZ",
+            "mangledName": "$s21TraceSourceScheduling12ClockRefusalO21__derived_enum_equalsySbAC_ACtFZ",
+            "moduleName": "TraceSourceScheduling",
+            "static": true,
+            "implicit": true,
+            "declAttributes": [
+              "Implements"
+            ],
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "hash",
+            "printedName": "hash(into:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Hasher",
+                "printedName": "Swift.Hasher",
+                "paramValueOwnership": "InOut",
+                "usr": "s:s6HasherV"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:21TraceSourceScheduling12ClockRefusalO4hash4intoys6HasherVz_tF",
+            "mangledName": "$s21TraceSourceScheduling12ClockRefusalO4hash4intoys6HasherVz_tF",
+            "moduleName": "TraceSourceScheduling",
+            "implicit": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Var",
+            "name": "hashValue",
+            "printedName": "hashValue",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Int",
+                "printedName": "Swift.Int",
+                "usr": "s:Si"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:21TraceSourceScheduling12ClockRefusalO9hashValueSivp",
+            "mangledName": "$s21TraceSourceScheduling12ClockRefusalO9hashValueSivp",
+            "moduleName": "TraceSourceScheduling",
+            "implicit": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Int",
+                    "printedName": "Swift.Int",
+                    "usr": "s:Si"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21TraceSourceScheduling12ClockRefusalO9hashValueSivg",
+                "mangledName": "$s21TraceSourceScheduling12ClockRefusalO9hashValueSivg",
+                "moduleName": "TraceSourceScheduling",
+                "implicit": true,
+                "accessorKind": "get"
+              }
+            ]
+          }
+        ],
+        "declKind": "Enum",
+        "usr": "s:21TraceSourceScheduling12ClockRefusalO",
+        "mangledName": "$s21TraceSourceScheduling12ClockRefusalO",
         "moduleName": "TraceSourceScheduling",
         "isEnumExhaustive": true,
         "conformances": [
@@ -5160,6 +5923,68 @@
                 "declKind": "Accessor",
                 "usr": "s:21TraceSourceScheduling11UnsentClockV11refusedCodeSSSgvg",
                 "mangledName": "$s21TraceSourceScheduling11UnsentClockV11refusedCodeSSSgvg",
+                "moduleName": "TraceSourceScheduling",
+                "implicit": true,
+                "declAttributes": [
+                  "Transparent"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "refusal",
+            "printedName": "refusal",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "TraceSourceScheduling.ClockRefusal?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "ClockRefusal",
+                    "printedName": "TraceSourceScheduling.ClockRefusal",
+                    "usr": "s:21TraceSourceScheduling12ClockRefusalO"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:21TraceSourceScheduling11UnsentClockV7refusalAA0E7RefusalOSgvp",
+            "mangledName": "$s21TraceSourceScheduling11UnsentClockV7refusalAA0E7RefusalOSgvp",
+            "moduleName": "TraceSourceScheduling",
+            "declAttributes": [
+              "HasStorage"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "TraceSourceScheduling.ClockRefusal?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "ClockRefusal",
+                        "printedName": "TraceSourceScheduling.ClockRefusal",
+                        "usr": "s:21TraceSourceScheduling12ClockRefusalO"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21TraceSourceScheduling11UnsentClockV7refusalAA0E7RefusalOSgvg",
+                "mangledName": "$s21TraceSourceScheduling11UnsentClockV7refusalAA0E7RefusalOSgvg",
                 "moduleName": "TraceSourceScheduling",
                 "implicit": true,
                 "declAttributes": [
@@ -6740,6 +7565,69 @@
           },
           {
             "kind": "Var",
+            "name": "clockRefusal",
+            "printedName": "clockRefusal",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "TraceSourceScheduling.ClockRefusal?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "ClockRefusal",
+                    "printedName": "TraceSourceScheduling.ClockRefusal",
+                    "usr": "s:21TraceSourceScheduling12ClockRefusalO"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:21TraceSourceScheduling13MyShiftsStateV12clockRefusalAA05ClockH0OSgvp",
+            "mangledName": "$s21TraceSourceScheduling13MyShiftsStateV12clockRefusalAA05ClockH0OSgvp",
+            "moduleName": "TraceSourceScheduling",
+            "declAttributes": [
+              "HasInitialValue",
+              "SetterAccess",
+              "HasStorage"
+            ],
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "TraceSourceScheduling.ClockRefusal?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "ClockRefusal",
+                        "printedName": "TraceSourceScheduling.ClockRefusal",
+                        "usr": "s:21TraceSourceScheduling12ClockRefusalO"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21TraceSourceScheduling13MyShiftsStateV12clockRefusalAA05ClockH0OSgvg",
+                "mangledName": "$s21TraceSourceScheduling13MyShiftsStateV12clockRefusalAA05ClockH0OSgvg",
+                "moduleName": "TraceSourceScheduling",
+                "implicit": true,
+                "declAttributes": [
+                  "Transparent"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
             "name": "clock",
             "printedName": "clock",
             "children": [
@@ -7264,6 +8152,55 @@
         "name": "SchedulingClient",
         "printedName": "SchedulingClient",
         "children": [
+          {
+            "kind": "Var",
+            "name": "sessionID",
+            "printedName": "sessionID",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:21TraceSourceScheduling0C6ClientC9sessionIDSSvp",
+            "mangledName": "$s21TraceSourceScheduling0C6ClientC9sessionIDSSvp",
+            "moduleName": "TraceSourceScheduling",
+            "isInternal": true,
+            "declAttributes": [
+              "Final",
+              "HasStorage"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:21TraceSourceScheduling0C6ClientC9sessionIDSSvg",
+                "mangledName": "$s21TraceSourceScheduling0C6ClientC9sessionIDSSvg",
+                "moduleName": "TraceSourceScheduling",
+                "implicit": true,
+                "isInternal": true,
+                "declAttributes": [
+                  "Final"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
           {
             "kind": "Function",
             "name": "shifts",

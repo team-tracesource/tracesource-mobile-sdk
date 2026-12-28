@@ -25,6 +25,23 @@ abstract fun interface co.tracesource.sdk/TokenProvider { // co.tracesource.sdk/
     abstract suspend fun fetchToken(co.tracesource.sdk/Person): co.tracesource.sdk/EndUserToken // co.tracesource.sdk/TokenProvider.fetchToken|fetchToken(co.tracesource.sdk.Person){}[0]
 }
 
+sealed interface co.tracesource.sdk/SignOut { // co.tracesource.sdk/SignOut|null[0]
+    final class Waiting : co.tracesource.sdk/SignOut { // co.tracesource.sdk/SignOut.Waiting|null[0]
+        final val photos // co.tracesource.sdk/SignOut.Waiting.photos|{}photos[0]
+            final fun <get-photos>(): kotlin/Int // co.tracesource.sdk/SignOut.Waiting.photos.<get-photos>|<get-photos>(){}[0]
+        final val refusedTaps // co.tracesource.sdk/SignOut.Waiting.refusedTaps|{}refusedTaps[0]
+            final fun <get-refusedTaps>(): kotlin/Int // co.tracesource.sdk/SignOut.Waiting.refusedTaps.<get-refusedTaps>|<get-refusedTaps>(){}[0]
+        final val taps // co.tracesource.sdk/SignOut.Waiting.taps|{}taps[0]
+            final fun <get-taps>(): kotlin/Int // co.tracesource.sdk/SignOut.Waiting.taps.<get-taps>|<get-taps>(){}[0]
+    }
+
+    final object Done : co.tracesource.sdk/SignOut { // co.tracesource.sdk/SignOut.Done|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk/SignOut.Done.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // co.tracesource.sdk/SignOut.Done.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // co.tracesource.sdk/SignOut.Done.toString|toString(){}[0]
+    }
+}
+
 final class <#A: out kotlin/Any> co.tracesource.sdk/Page { // co.tracesource.sdk/Page|null[0]
     final val items // co.tracesource.sdk/Page.items|{}items[0]
         final fun <get-items>(): kotlin.collections/List<#A> // co.tracesource.sdk/Page.items.<get-items>|<get-items>(){}[0]
@@ -33,12 +50,14 @@ final class <#A: out kotlin/Any> co.tracesource.sdk/Page { // co.tracesource.sdk
 }
 
 final class co.tracesource.sdk/EndUserToken { // co.tracesource.sdk/EndUserToken|null[0]
-    constructor <init>(kotlin/String, kotlin.time/Instant, kotlin/String, kotlin/String) // co.tracesource.sdk/EndUserToken.<init>|<init>(kotlin.String;kotlin.time.Instant;kotlin.String;kotlin.String){}[0]
+    constructor <init>(kotlin/String, kotlin.time/Instant, co.tracesource.sdk/DataMode, kotlin/String, kotlin/String) // co.tracesource.sdk/EndUserToken.<init>|<init>(kotlin.String;kotlin.time.Instant;co.tracesource.sdk.DataMode;kotlin.String;kotlin.String){}[0]
 
     final val customerId // co.tracesource.sdk/EndUserToken.customerId|{}customerId[0]
         final fun <get-customerId>(): kotlin/String // co.tracesource.sdk/EndUserToken.customerId.<get-customerId>|<get-customerId>(){}[0]
     final val expiresAt // co.tracesource.sdk/EndUserToken.expiresAt|{}expiresAt[0]
         final fun <get-expiresAt>(): kotlin.time/Instant // co.tracesource.sdk/EndUserToken.expiresAt.<get-expiresAt>|<get-expiresAt>(){}[0]
+    final val mode // co.tracesource.sdk/EndUserToken.mode|{}mode[0]
+        final fun <get-mode>(): co.tracesource.sdk/DataMode // co.tracesource.sdk/EndUserToken.mode.<get-mode>|<get-mode>(){}[0]
     final val token // co.tracesource.sdk/EndUserToken.token|{}token[0]
         final fun <get-token>(): kotlin/String // co.tracesource.sdk/EndUserToken.token.<get-token>|<get-token>(){}[0]
     final val userId // co.tracesource.sdk/EndUserToken.userId|{}userId[0]
@@ -92,7 +111,7 @@ final class co.tracesource.sdk/Session { // co.tracesource.sdk/Session|null[0]
     final val person // co.tracesource.sdk/Session.person|{}person[0]
         final fun <get-person>(): co.tracesource.sdk/Person // co.tracesource.sdk/Session.person.<get-person>|<get-person>(){}[0]
 
-    final suspend fun signOut() // co.tracesource.sdk/Session.signOut|signOut(){}[0]
+    final suspend fun signOut(kotlin/Boolean = ...): co.tracesource.sdk/SignOut // co.tracesource.sdk/Session.signOut|signOut(kotlin.Boolean){}[0]
 }
 
 final class co.tracesource.sdk/StorageFolder { // co.tracesource.sdk/StorageFolder|null[0]
@@ -168,6 +187,10 @@ sealed class co.tracesource.sdk/TraceSourceException : kotlin/Exception { // co.
             final fun <get-requestId>(): kotlin/String? // co.tracesource.sdk/TraceSourceException.UnexpectedAnswer.requestId.<get-requestId>|<get-requestId>(){}[0]
         final val status // co.tracesource.sdk/TraceSourceException.UnexpectedAnswer.status|{}status[0]
             final fun <get-status>(): kotlin/Int // co.tracesource.sdk/TraceSourceException.UnexpectedAnswer.status.<get-status>|<get-status>(){}[0]
+    }
+
+    final class WrongMode : co.tracesource.sdk/TraceSourceException { // co.tracesource.sdk/TraceSourceException.WrongMode|null[0]
+        constructor <init>() // co.tracesource.sdk/TraceSourceException.WrongMode.<init>|<init>(){}[0]
     }
 
     final class WrongPerson : co.tracesource.sdk/TraceSourceException { // co.tracesource.sdk/TraceSourceException.WrongPerson|null[0]

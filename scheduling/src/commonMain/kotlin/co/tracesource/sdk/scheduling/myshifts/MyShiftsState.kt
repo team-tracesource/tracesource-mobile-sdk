@@ -1,5 +1,6 @@
 package co.tracesource.sdk.scheduling.myshifts
 
+import co.tracesource.sdk.scheduling.ClockRefusal
 import co.tracesource.sdk.scheduling.ClockStatus
 import co.tracesource.sdk.scheduling.Shift
 import kotlinx.datetime.LocalDate
@@ -16,6 +17,8 @@ public class MyShiftsState internal constructor(
     /** Set while the list is the copy on the phone, because the server did not answer: its age. */
     public val savedAt: Instant?,
     public val problem: MyShiftsProblem?,
+    /** Why, when [problem] is `ClockRefused`. */
+    public val clockRefusal: ClockRefusal?,
     public val clock: ClockStatus?,
     /** What the clock button does now. `null` means no button. */
     public val clockAction: ClockAction?,

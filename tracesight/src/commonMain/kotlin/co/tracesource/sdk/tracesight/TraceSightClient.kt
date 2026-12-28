@@ -137,7 +137,8 @@ public class TraceSightClient internal constructor(private val session: Session,
     }
 
     private fun TraceSourceException.stopsAll() = this is TraceSourceException.ConnectionFailed || this is TraceSourceException.Busy ||
-        this is TraceSourceException.TokenUnavailable || this is TraceSourceException.NotSignedIn || this is TraceSourceException.WrongPerson
+        this is TraceSourceException.TokenUnavailable || this is TraceSourceException.NotSignedIn || this is TraceSourceException.WrongPerson ||
+        this is TraceSourceException.WrongMode
 
     /**
      * Deletes photos taken [DAYS_KEPT] days ago or more. The SDK does this itself when the session opens and every hour.
@@ -191,7 +192,7 @@ public class TraceSightClient internal constructor(private val session: Session,
 
         private const val OUTLINE_WIDTH = 480
         private const val MOST_BYTES = 10 * 1024 * 1024
-        private const val MOST_NOTE = 500
+        private const val MOST_NOTE = 200
 
         /** The first is what Beaver uses. The others are only for a photo over 10 MB. */
         private val QUALITIES = listOf(92, 80, 60)

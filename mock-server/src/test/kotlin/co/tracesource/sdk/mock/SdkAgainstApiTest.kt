@@ -6,6 +6,7 @@ import co.tracesource.sdk.IdempotencyKey
 import co.tracesource.sdk.InternalTraceSourceApi
 import co.tracesource.sdk.Person
 import co.tracesource.sdk.Session
+import co.tracesource.sdk.SignOut
 import co.tracesource.sdk.StorageFolder
 import co.tracesource.sdk.TraceSource
 import co.tracesource.sdk.TraceSourceConfig
@@ -86,7 +87,7 @@ class SdkAgainstApiTest {
         check(call.responseCode == 201) { "Our server answered ${call.responseCode}." }
         val token = Json.parseToJsonElement(call.inputStream.readBytes().decodeToString()).jsonObject.getValue("data").jsonObject
         fun text(name: String) = token.getValue(name).jsonPrimitive.content
-        return EndUserToken(text("token"), Instant.parse(text("expiresAt")), text("customerId"), text("userId"))
+        return EndUserToken(text("token"), Instant.parse(text("expiresAt")), DataMode.valueOf(text("mode").replaceFirstChar(Char::uppercase)), text("customerId"), text("userId"))
     }
 
     private suspend fun Session.shiftIds(): List<String> {
@@ -158,7 +159,7 @@ class SdkAgainstApiTest {
         val session = phone()
         session.shiftIds()
         assertTrue(folder.walk().any { it.isFile })
-        session.signOut()
+        assertEquals(SignOut.Done, session.signOut())
         assertFailsWith<TraceSourceException.SignedOut> { session.shiftIds() }
         assertEquals(emptyList(), folder.walk().drop(1).map { it.name }.toList())
         phone().shiftIds()

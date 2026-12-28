@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.tracesource.sdk.scheduling.SchedulingClient
+import co.tracesource.sdk.scheduling.ClockRefusal
 import co.tracesource.sdk.scheduling.Shift
 import co.tracesource.sdk.scheduling.myshifts.ClockAction
 import co.tracesource.sdk.scheduling.myshifts.MyShiftsOptions
@@ -121,7 +122,7 @@ public fun MyShiftsContent(
                 Notice(saved, stringResource(R.string.tracesource_try_again), onRefresh, theme)
             }
             problem == MyShiftsProblem.ClockRefused -> item(key = "notice") {
-                Notice(problem.text(), stringResource(R.string.tracesource_ok), onDismissProblem, theme)
+                Notice(state.clockRefusal.text(), stringResource(R.string.tracesource_ok), onDismissProblem, theme)
             }
             problem != null && !nothing -> item(key = "notice") {
                 Notice(problem.text(), stringResource(R.string.tracesource_try_again), onRefresh, theme)
@@ -276,6 +277,19 @@ private fun MyShiftsProblem.text(): String = stringResource(
         MyShiftsProblem.NotAllowed -> R.string.tracesource_not_allowed
         MyShiftsProblem.ClockRefused -> R.string.tracesource_clock_refused
         MyShiftsProblem.Other -> R.string.tracesource_other_problem
+    },
+)
+
+@Composable
+private fun ClockRefusal?.text(): String = stringResource(
+    when (this) {
+        ClockRefusal.AlreadyClockedIn -> R.string.tracesource_clock_already_in
+        ClockRefusal.NotClockedIn -> R.string.tracesource_clock_not_in
+        ClockRefusal.InFuture -> R.string.tracesource_clock_in_future
+        ClockRefusal.TooOld -> R.string.tracesource_clock_too_old
+        ClockRefusal.OutBeforeIn -> R.string.tracesource_clock_out_before_in
+        ClockRefusal.Overlaps -> R.string.tracesource_clock_overlaps
+        ClockRefusal.Other, null -> R.string.tracesource_clock_refused
     },
 )
 

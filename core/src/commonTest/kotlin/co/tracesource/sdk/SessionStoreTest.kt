@@ -1,13 +1,18 @@
 package co.tracesource.sdk
 
+import co.tracesource.sdk.internal.Unsent
+import co.tracesource.sdk.internal.UnsentFile
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.files.SystemTemporaryDirectory
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.serializer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
@@ -57,6 +62,24 @@ class SessionStoreTest {
         assertEquals(emptyList(), foldersNamedLike("hotel-"))
         assertTrue(SystemFileSystem.exists(path))
     }
+
+    @Test
+    fun signingOutStopsWhenSomethingWaits() = runTest {
+        val anna = open(ANNA)
+        // Written by the products, which need not be open.
+        UnsentFile.entries.forEach { file -> anna.store.update(file.title, Saved.serializer()) { Saved(Unsent(waiting = 2, refused = 1)) } }
+        val waiting = assertIs<SignOut.Waiting>(open(ANNA).signOut())
+        assertEquals(listOf(2, 1, 2), listOf(waiting.taps, waiting.refusedTaps, waiting.photos))
+        assertIs<SignOut.Waiting>(anna.signOut())
+        assertNotNull(anna.store.read("photos", Saved.serializer()))
+
+        assertEquals(SignOut.Done, anna.signOut(deleteUnsent = true))
+        assertEquals(SignOut.Done, anna.signOut())
+        assertEquals(emptyList(), foldersNamedLike("emp-"))
+    }
+
+    @Serializable
+    private class Saved(val unsent: Unsent)
 
     private fun foldersNamedLike(start: String): List<String> {
         fun all(at: Path): List<Path> = SystemFileSystem.list(at)

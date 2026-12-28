@@ -99,7 +99,7 @@ class ApiClientTest {
         var asked = 0
         val sdk = sdk(clock, tokens = {
             asked++
-            EndUserToken("t", clock.now() - 3.hours, it.customerId, it.userId)
+            EndUserToken("t", clock.now() - 3.hours, DataMode.Test, it.customerId, it.userId)
         }) { json(ok) }
         repeat(5) { sdk.get() }
         assertEquals(1, asked)
@@ -110,6 +110,14 @@ class ApiClientTest {
         var calls = 0
         val sdk = sdk(tokens = { tokenFor(NOOR, "t", TestClock()) }) { calls++; json(ok) }
         assertFailsWith<TraceSourceException.WrongPerson> { sdk.get() }
+        assertEquals(0, calls)
+    }
+
+    @Test
+    fun refusesALiveTokenInATestApp() = runTest {
+        var calls = 0
+        val sdk = sdk(tokens = { tokenFor(it, "t", TestClock(), DataMode.Live) }) { calls++; json(ok) }
+        assertFailsWith<TraceSourceException.WrongMode> { sdk.get() }
         assertEquals(0, calls)
     }
 

@@ -4,6 +4,7 @@ import co.tracesource.sdk.DataMode
 import co.tracesource.sdk.EndUserToken
 import co.tracesource.sdk.Person
 import co.tracesource.sdk.Session
+import co.tracesource.sdk.SignOut
 import co.tracesource.sdk.StorageFolder
 import co.tracesource.sdk.TokenProvider
 import co.tracesource.sdk.TraceSource
@@ -16,8 +17,8 @@ import kotlin.time.Instant
 public class BridgeTokenReply internal constructor() {
     internal val token = CompletableDeferred<EndUserToken>()
 
-    public fun token(token: String, expiresAt: Double, customerId: String, userId: String) {
-        this.token.complete(EndUserToken(token, instant(expiresAt), customerId, userId))
+    public fun token(token: String, expiresAt: Double, isLive: Boolean, customerId: String, userId: String) {
+        this.token.complete(EndUserToken(token, instant(expiresAt), modeOf(isLive), customerId, userId))
     }
 
     public fun failed() {
@@ -38,7 +39,7 @@ public class TraceSourceBridge private constructor(private val sdk: TraceSource)
             folder: String?,
             fetchToken: (customerId: String, userId: String, reply: BridgeTokenReply) -> Unit,
         ): BridgeResult<TraceSourceBridge> = guarded {
-            val config = TraceSourceConfig(baseUrl, if (isLive) DataMode.Live else DataMode.Test)
+            val config = TraceSourceConfig(baseUrl, modeOf(isLive))
             val tokens = TokenProvider { person ->
                 BridgeTokenReply().also { fetchToken(person.customerId, person.userId, it) }.token.await()
             }
@@ -51,11 +52,11 @@ public class SessionBridge internal constructor(internal val session: Session) {
     /** Different for each sign-in: see [Session.id]. */
     public val id: String get() = session.id
 
-    public fun signOut(done: (BridgeResult<Any>) -> Unit): BridgeTask = answer(done) {
-        session.signOut()
-        null
-    }
+    public fun signOut(deleteUnsent: Boolean, done: (BridgeResult<SignOut>) -> Unit): BridgeTask =
+        answer(done) { session.signOut(deleteUnsent) }
 }
+
+private fun modeOf(isLive: Boolean) = if (isLive) DataMode.Live else DataMode.Test
 
 /** Seconds since 1970, as Swift's `Date` counts them. */
 internal fun instant(seconds: Double): Instant = Instant.fromEpochMilliseconds((seconds * 1000).toLong())

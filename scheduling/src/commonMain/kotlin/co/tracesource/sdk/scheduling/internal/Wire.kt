@@ -10,6 +10,7 @@ import co.tracesource.sdk.scheduling.StaffRequest
 import co.tracesource.sdk.scheduling.Swap
 import co.tracesource.sdk.scheduling.SwapOffer
 import co.tracesource.sdk.scheduling.TimeEntry
+import co.tracesource.sdk.scheduling.TimeEntryStatus
 import co.tracesource.sdk.scheduling.UnavailableDay
 import co.tracesource.sdk.scheduling.UnavailableHours
 import kotlinx.datetime.FixedOffsetTimeZone
@@ -139,12 +140,24 @@ internal data class WireSwapOffer(val requestId: String, val shift: WireShift, v
 }
 
 @Serializable
+internal enum class WireTimeEntryStatus(val status: TimeEntryStatus) {
+    @SerialName("open") Open(TimeEntryStatus.Open),
+    @SerialName("closed") Closed(TimeEntryStatus.Closed),
+    @SerialName("needs_correction") NeedsCorrection(TimeEntryStatus.NeedsCorrection),
+    Unknown(TimeEntryStatus.Unknown),
+}
+
+@Serializable
 internal data class WireTimeEntry(
     val entryId: String,
     val shiftId: String? = null,
     val clockedInAt: Instant,
     val clockedOutAt: Instant? = null,
+    val status: WireTimeEntryStatus = WireTimeEntryStatus.Unknown,
     val sentLate: Boolean = false,
 ) {
-    fun toEntry(): TimeEntry = TimeEntry(entryId, shiftId, clockedInAt, clockedOutAt, sentLate)
+    /** Not while it needs a correction: then the person went home and forgot to clock out. */
+    val isAtWork get() = status == WireTimeEntryStatus.Open
+
+    fun toEntry(): TimeEntry = TimeEntry(entryId, shiftId, clockedInAt, clockedOutAt, status.status, sentLate)
 }

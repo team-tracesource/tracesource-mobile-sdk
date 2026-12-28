@@ -33,7 +33,7 @@ public class BridgeError internal constructor(
     public val fields: List<FieldProblem> = emptyList(),
 ) {
     public enum class Kind {
-        Cancelled, ConnectionFailed, TokenUnavailable, WrongPerson, SignedOut, StorageFailed, UnexpectedAnswer,
+        Cancelled, ConnectionFailed, TokenUnavailable, WrongPerson, WrongMode, SignedOut, StorageFailed, UnexpectedAnswer,
         NotSignedIn, NotAllowed, NotFound, Conflict, Invalid, Busy, BadSetup, Internal,
     }
 }
@@ -79,6 +79,7 @@ internal fun Throwable.toBridge(): BridgeError = when (this) {
     is TraceSourceException.ConnectionFailed -> BridgeError(BridgeError.Kind.ConnectionFailed)
     is TraceSourceException.TokenUnavailable -> BridgeError(BridgeError.Kind.TokenUnavailable)
     is TraceSourceException.WrongPerson -> BridgeError(BridgeError.Kind.WrongPerson)
+    is TraceSourceException.WrongMode -> BridgeError(BridgeError.Kind.WrongMode)
     is TraceSourceException.SignedOut -> BridgeError(BridgeError.Kind.SignedOut)
     is TraceSourceException.StorageFailed -> BridgeError(BridgeError.Kind.StorageFailed)
     is TraceSourceException.UnexpectedAnswer ->

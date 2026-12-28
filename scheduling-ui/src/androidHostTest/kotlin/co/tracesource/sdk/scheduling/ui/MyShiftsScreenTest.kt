@@ -19,12 +19,14 @@ import androidx.compose.ui.unit.dp
 import co.tracesource.sdk.DataMode
 import co.tracesource.sdk.EndUserToken
 import co.tracesource.sdk.Person
+import co.tracesource.sdk.StorageFolder
 import co.tracesource.sdk.TraceSource
 import co.tracesource.sdk.TraceSourceConfig
 import co.tracesource.sdk.mock.Fault
 import co.tracesource.sdk.mock.MockServer
 import co.tracesource.sdk.scheduling.scheduling
 import co.tracesource.sdk.ui.TraceSourceTheme
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -35,6 +37,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.io.FileOutputStream
+import java.nio.file.Files
 import java.util.TimeZone
 import kotlin.time.Instant
 
@@ -61,7 +64,7 @@ class MyShiftsScreenTest {
     private fun show(userId: String = "emp-101", theme: Boolean = false) {
         val sdk = TraceSource(compose.activity, TraceSourceConfig(mock.apiAddress, DataMode.Test)) { person ->
             val token = mock.issueToken(person.customerId, person.userId)
-            EndUserToken(token.token, Instant.parse(token.expiresAt), token.customerId, token.userId)
+            EndUserToken(token.token, Instant.parse(token.expiresAt), DataMode.Test, token.customerId, token.userId)
         }
         val scheduling = sdk.session(Person("hotel-12", userId)).scheduling
         val names = ShiftNames(
@@ -144,6 +147,23 @@ class MyShiftsScreenTest {
         waitFor("Could not update. Saved")
         compose.onNodeWithText("Today").assertIsDisplayed()
         picture("offline")
+    }
+
+    @Test
+    fun saysWhyAClockTimeWasRefused() {
+        show()
+        waitFor("Clock in")
+        // Clocked in on another phone.
+        val elsewhere = Files.createTempDirectory("sdk").toString()
+        runBlocking {
+            TraceSource(TraceSourceConfig(mock.apiAddress, DataMode.Test), StorageFolder(elsewhere)) { person ->
+                val token = mock.issueToken(person.customerId, person.userId)
+                EndUserToken(token.token, Instant.parse(token.expiresAt), DataMode.Test, token.customerId, token.userId)
+            }.session(Person("hotel-12", "emp-101")).scheduling.clockIn()
+        }
+        compose.onNodeWithText("Clock in").performClick()
+        waitFor("already clocked in")
+        picture("clock-refused")
     }
 
     @Test

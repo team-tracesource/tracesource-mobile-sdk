@@ -2,7 +2,7 @@ import Foundation
 package import TraceSourceKit
 
 /// Test and live data never mix, so each has its own offline copy too.
-public enum DataMode: Sendable {
+public enum DataMode: String, Sendable {
     case test, live
 }
 
@@ -20,17 +20,20 @@ public struct Person: Hashable, Sendable, CustomStringConvertible {
     public var description: String { "Person(hidden)" }
 }
 
-/// What `POST /developer/end-user-tokens` answered to your server. Pass all four values on, so the
-/// SDK can refuse a token that belongs to someone else.
+/// What `POST /developer/end-user-tokens` answered to your server. Pass all five values on, so the
+/// SDK can refuse a token that belongs to someone else, or a live one in a test app.
 public struct EndUserToken: Sendable, CustomStringConvertible {
     public let token: String
     public let expiresAt: Date
+    /// `test` or `live` in the answer.
+    public let mode: DataMode
     public let customerID: String
     public let userID: String
 
-    public init(token: String, expiresAt: Date, customerID: String, userID: String) {
+    public init(token: String, expiresAt: Date, mode: DataMode, customerID: String, userID: String) {
         self.token = token
         self.expiresAt = expiresAt
+        self.mode = mode
         self.customerID = customerID
         self.userID = userID
     }
@@ -41,7 +44,8 @@ public struct EndUserToken: Sendable, CustomStringConvertible {
 
 /// The start of the SDK. Make one per app and keep it.
 public final class TraceSource: @unchecked Sendable {
-    /// Asks **your** server for a new token. Never called twice at once. Throw if you cannot get one.
+    /// Asks **your** server for a new token. Send only your own sign-in: your server knows who that is.
+    /// The ``Person`` is here to tell sessions apart on the phone, not to be sent. Never called twice at once. Throw if you cannot get one.
     public typealias TokenProvider = @Sendable (Person) async throws -> EndUserToken
 
     private let bridge: TraceSourceBridge
@@ -65,6 +69,7 @@ public final class TraceSource: @unchecked Sendable {
                     reply.value.token(
                         token: token.token,
                         expiresAt: token.expiresAt.timeIntervalSince1970,
+                        isLive: token.mode == .live,
                         customerId: token.customerID,
                         userId: token.userID
                     )
@@ -83,6 +88,15 @@ public final class TraceSource: @unchecked Sendable {
     }
 }
 
+/// What ``Session/signOut(deleteUnsent:)`` did.
+public enum SignOut: Hashable, Sendable {
+    /// Signed out. Nothing of this person is left on the phone.
+    case done
+    /// Not signed out: this is not on the server yet, and signing out would lose it. `refusedTaps` are
+    /// clock times the server refused and that the person has not seen.
+    case waiting(taps: Int, refusedTaps: Int, photos: Int)
+}
+
 /// Everything for one person at one customer.
 public final class Session: @unchecked Sendable {
     public let person: Person
@@ -93,9 +107,14 @@ public final class Session: @unchecked Sendable {
         self.bridge = bridge
     }
 
-    /// Forgets the token and deletes this person's offline copy, including clock-ins and photos
-    /// that were not sent yet. Calls still running end with an error of kind `signedOut`.
-    public func signOut() async throws {
-        try await finish { self.bridge.signOut(done: $0) }
+    /// Forgets the token and deletes this person's copy on the phone. Calls still running end with an
+    /// error of kind `signedOut`.
+    ///
+    /// If clock times or photos were not sent yet, it changes nothing and answers ``SignOut/waiting(taps:refusedTaps:photos:)``:
+    /// the person is **still signed in**. Send them and sign out again, or pass `deleteUnsent: true` to drop them.
+    public func signOut(deleteUnsent: Bool = false) async throws -> SignOut {
+        let answer = try await answer { self.bridge.signOut(deleteUnsent: deleteUnsent, done: $0) }
+        guard let waiting = answer as? SignOutWaiting else { return .done }
+        return .waiting(taps: Int(waiting.taps), refusedTaps: Int(waiting.refusedTaps), photos: Int(waiting.photos))
     }
 }

@@ -33,6 +33,8 @@ public struct TraceSightTexts: Sendable {
     public var notRight = "Not right"
     public var personMustLook = "A person must look"
     public var isItRight = "Is it right?"
+    /// Of the same item.
+    public var earlierChecks: @Sendable (Check.EarlierChecks) -> String = { "Earlier checks: \($0.fail) not right, \($0.review) not sure" }
     public var itIsRight = "It is right"
     public var itIsNotRight = "It is not right"
     public var saving = "Saving"

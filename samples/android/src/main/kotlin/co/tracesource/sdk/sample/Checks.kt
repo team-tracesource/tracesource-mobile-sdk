@@ -17,8 +17,8 @@ import co.tracesource.sdk.tracesight.ui.TraceSightContent
 import co.tracesource.sdk.tracesight.ui.TraceSightOptions
 import co.tracesource.sdk.tracesight.ui.TraceSightScreen
 
-private const val PRODUCT = "box-a"
-private const val TITLE = "Box A"
+private const val PRODUCT = "test-product"
+private const val TITLE = "Test product"
 private val isEmulator = Build.HARDWARE in setOf("ranchu", "goldfish")
 
 /** The ready TraceSight screen. The mock server looks at no photo: it answers by the item's id. */

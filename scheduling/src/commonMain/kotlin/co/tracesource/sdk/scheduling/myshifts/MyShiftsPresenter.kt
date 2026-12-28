@@ -1,10 +1,12 @@
 package co.tracesource.sdk.scheduling.myshifts
 
 import co.tracesource.sdk.TraceSourceException
+import co.tracesource.sdk.scheduling.ClockRefusal
 import co.tracesource.sdk.scheduling.ClockStatus
 import co.tracesource.sdk.scheduling.SchedulingClient
 import co.tracesource.sdk.scheduling.Shift
 import co.tracesource.sdk.scheduling.ShiftList
+import co.tracesource.sdk.scheduling.internal.exactCode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -38,6 +40,7 @@ public class MyShiftsPresenter(
         val isLoadingMore: Boolean = false,
         val isClocking: Boolean = false,
         val problem: MyShiftsProblem? = null,
+        val clockRefusal: ClockRefusal? = null,
         val isSignedOut: Boolean = false,
     )
 
@@ -68,7 +71,7 @@ public class MyShiftsPresenter(
         if (refreshing?.isActive == true || data.value.isSignedOut) return
         refreshing = scope.launch {
             val from = firstMoment()
-            data.update { it.copy(problem = null) }
+            data.update { it.copy(problem = null, clockRefusal = null) }
             attempt {
                 if (data.value.until == null) client.savedShifts(from, from + STRETCH)?.let { show(it) }
                 // Taps first, so the list never waits behind them for long and nothing is lost.
@@ -104,7 +107,7 @@ public class MyShiftsPresenter(
         val action = state.value.clockAction ?: return
         if (data.value.isClocking) return
         val at = client.clock.now()
-        data.update { it.copy(isClocking = true, problem = null) }
+        data.update { it.copy(isClocking = true, problem = null, clockRefusal = null) }
         scope.launch {
             attempt(refused = MyShiftsProblem.ClockRefused) {
                 when (action) {
@@ -118,7 +121,7 @@ public class MyShiftsPresenter(
 
     /** The person has seen the problem. */
     public fun dismissProblem() {
-        data.update { it.copy(problem = null) }
+        data.update { it.copy(problem = null, clockRefusal = null) }
         scope.launch {
             attempt { state.value.clock?.unsent?.filter { it.isRefused }?.forEach { client.dismissRefusedClock(it.id) } }
         }
@@ -155,7 +158,7 @@ public class MyShiftsPresenter(
                 is TraceSourceException.Busy -> MyShiftsProblem.Other
                 is TraceSourceException.NotAllowed -> MyShiftsProblem.NotAllowed
                 is TraceSourceException.TokenUnavailable, is TraceSourceException.NotSignedIn,
-                is TraceSourceException.SignedOut, is TraceSourceException.WrongPerson,
+                is TraceSourceException.SignedOut, is TraceSourceException.WrongPerson, is TraceSourceException.WrongMode,
                 -> MyShiftsProblem.SignInNeeded
                 is TraceSourceException.NotFound ->
                     if (refused == MyShiftsProblem.Other) MyShiftsProblem.NotAllowed else refused
@@ -164,7 +167,14 @@ public class MyShiftsPresenter(
             }
             // What they may no longer see leaves the screen as well as the phone.
             val keep = problem != MyShiftsProblem.NotAllowed && failure !is TraceSourceException.SignedOut
-            data.update { it.copy(problem = problem, shifts = if (keep) it.shifts else emptyList()) }
+            val refusal = (failure as? TraceSourceException.Refused)?.takeIf { problem == MyShiftsProblem.ClockRefused }
+            data.update {
+                it.copy(
+                    problem = problem,
+                    clockRefusal = refusal?.let { ClockRefusal.of(it.exactCode) },
+                    shifts = if (keep) it.shifts else emptyList(),
+                )
+            }
         }
     }
 
@@ -177,13 +187,15 @@ public class MyShiftsPresenter(
     private fun stateOf(data: Data, saved: ClockStatus?, now: Instant): MyShiftsState {
         val clock = saved.takeUnless { data.isSignedOut }
         val ahead = data.shifts.filter { it.endsAt > now }
-        val refused = clock?.unsent.orEmpty().any { it.isRefused }
+        val refusal = clock?.unsent.orEmpty().firstNotNullOfOrNull { it.refusal }
+        val problem = data.problem ?: MyShiftsProblem.ClockRefused.takeIf { refusal != null && options.showClock }
         return MyShiftsState(
             days = ahead.groupBy { it.day }.map { (day, shifts) -> ShiftDay(day, shifts) },
             isLoading = data.isLoading,
             isLoadingMore = data.isLoadingMore,
             savedAt = data.savedAt,
-            problem = data.problem ?: MyShiftsProblem.ClockRefused.takeIf { refused && options.showClock },
+            problem = problem,
+            clockRefusal = if (problem == MyShiftsProblem.ClockRefused) data.clockRefusal ?: refusal else null,
             clock = clock,
             clockAction = if (options.showClock && clock != null) actionFor(ahead, clock, now) else null,
             isClocking = data.isClocking,

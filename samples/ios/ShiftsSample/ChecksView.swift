@@ -31,7 +31,7 @@ struct ChecksView: View {
     }
     #else
     private var screen: some View {
-        TraceSightView(sight: sight, productID: "box-a", title: "Box A", canDecide: true, nextItemID: items.next)
+        TraceSightView(sight: sight, productID: "test-product", title: "Test product", canDecide: true, nextItemID: items.next)
     }
     #endif
 }
@@ -54,13 +54,13 @@ private struct DrawnCheck: View {
     private let items: SampleItems
 
     init(sight: TraceSightClient, camera: StillCamera, items: SampleItems) {
-        _model = StateObject(wrappedValue: CheckModel(sight, productID: "box-a", camera: camera))
+        _model = StateObject(wrappedValue: CheckModel(sight, productID: "test-product", camera: camera))
         photo = UIImage(data: camera.photo)
         self.items = items
     }
 
     var body: some View {
-        TraceSightContent(model: model, options: TraceSightOptions(title: "Box A", canDecide: true) {
+        TraceSightContent(model: model, options: TraceSightOptions(title: "Test product", canDecide: true) {
             model.next(itemID: items.next())
         }) {
             if let photo { Image(uiImage: photo).resizable() }

@@ -8,7 +8,8 @@
 - `tracesight-testing` is for tests, the mock and the sample. It is never published.
 - Swift never sees Kotlin types. A new call needs a bridge in `apple/` that returns a `BridgeResult`, so no Kotlin exception can reach Swift.
 - Phones are shared. A model empties itself at `awaitSignOut`, and a SwiftUI screen takes its `.id` from `sessionID`.
+- Work that waits on the phone is counted in an `UnsentFile`, or signing out loses it without a word.
 - New products join the `TraceSourceKit` binary. Never build a second one.
 - Never put ids, tokens, names or answer bodies in logs, exception messages or causes.
 - Keep the "What is built on the server" table in the README true.
-- Before committing, run the four commands under "Work on it" in the README.
+- Before committing, run the five commands under "Work on it" in the README.

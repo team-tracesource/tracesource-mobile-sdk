@@ -5,12 +5,16 @@ import co.tracesource.sdk.TraceSourceException
 import co.tracesource.sdk.internal.ApiClient
 import co.tracesource.sdk.internal.ApiMethod
 import co.tracesource.sdk.internal.ApiRequest
+import co.tracesource.sdk.internal.Reply
 import co.tracesource.sdk.internal.SessionStore
+import co.tracesource.sdk.internal.Unsent
+import co.tracesource.sdk.internal.UnsentFile
 import co.tracesource.sdk.tracesight.CheckDelivery
 import co.tracesource.sdk.tracesight.CheckStatus
 import co.tracesource.sdk.tracesight.PhotoStatus
 import co.tracesource.sdk.tracesight.TraceSightClient
 import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
@@ -23,6 +27,8 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -46,9 +52,14 @@ internal data class SavedPhoto(
 
 @Serializable
 internal data class SavedPhotos(val photos: List<SavedPhoto> = emptyList(), val expired: Int = 0) {
+    /** For signing out, which must not lose a photo. */
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault
+    val unsent: Unsent = Unsent(waiting = photos.count { it.isUnsent })
+
     fun with(photo: SavedPhoto) = copy(photos = photos.map { if (it.id == photo.id) photo else it })
     fun without(id: String) = copy(photos = photos.filterNot { it.id == id })
-    fun toStatus() = PhotoStatus(photos.count { it.isUnsent }, expired)
+    fun toStatus() = PhotoStatus(unsent.waiting, expired)
 }
 
 private fun newKey() = IdempotencyKey.random().value
@@ -156,8 +167,8 @@ internal class PhotoQueue(private val store: SessionStore, private val api: ApiC
         change { it.without(id) }
     }
 
-    private suspend fun start(photo: SavedPhoto): WireCheck {
-        photo.checkId?.let { return check(photo.productId, it) }
+    private suspend fun start(photo: SavedPhoto): Reply<WireCheck> {
+        photo.checkId?.let { return look(photo.productId, it) }
         val sent = if (photo.uploadId != null) photo else uploaded(photo)
         return try {
             send(sent)
@@ -182,8 +193,8 @@ internal class PhotoQueue(private val store: SessionStore, private val api: ApiC
     private suspend fun renewed(photo: SavedPhoto) =
         photo.copy(uploadId = null, uploadKey = newKey(), checkKey = newKey()).also { save(it) }
 
-    private suspend fun send(sent: SavedPhoto): WireCheck {
-        val check = api.call(
+    private suspend fun send(sent: SavedPhoto): Reply<WireCheck> {
+        val check = api.reply(
             ApiRequest(
                 ApiMethod.POST, checksPath(sent.productId), key = IdempotencyKey(sent.checkKey),
                 body = buildJsonObject {
@@ -195,7 +206,7 @@ internal class PhotoQueue(private val store: SessionStore, private val api: ApiC
             WireCheck.serializer(),
         )
         // The server has the photo now, so ours goes. The note stays until the result is read.
-        save(sent.copy(checkId = check.checkId))
+        save(sent.copy(checkId = check.data.checkId))
         store.deleteFiles { it.startsWith(fileOf(sent.id)) }
         return check
     }
@@ -216,33 +227,43 @@ internal class PhotoQueue(private val store: SessionStore, private val api: ApiC
         }
     }
 
-    private suspend fun waitFor(first: WireCheck): CheckDelivery {
-        var check = first
-        repeat(LOOKS) {
-            val now = check.read()
+    /** Looks again as often as the server asks. */
+    private suspend fun waitFor(first: Reply<WireCheck>): CheckDelivery {
+        var last = first
+        var wait = first.retryAfter ?: LOOK_AGAIN
+        var waited = Duration.ZERO
+        while (true) {
+            val now = last.data.read()
             when (now.summary.status) {
                 CheckStatus.Completed -> return if (now.result == null) CheckDelivery.Failed else CheckDelivery.Done(now)
                 CheckStatus.Failed -> return CheckDelivery.Failed
-                CheckStatus.Running -> delay(LOOK_AGAIN)
+                CheckStatus.Running -> {
+                    val pause = maxOf(wait, SHORTEST_WAIT)
+                    waited += pause
+                    if (waited > LONGEST_WAIT) return CheckDelivery.StillChecking
+                    delay(pause)
+                }
             }
             try {
-                check = check(check.productId, check.checkId)
+                last = look(last.data.productId, last.data.checkId)
+                wait = last.retryAfter ?: wait
             } catch (busy: TraceSourceException.Busy) {
-                delay(busy.retryAfter ?: LOOK_AGAIN)
+                wait = busy.retryAfter ?: wait
             }
         }
-        return CheckDelivery.StillChecking
     }
 
-    suspend fun check(productId: String, checkId: String): WireCheck =
-        api.call(ApiRequest(ApiMethod.GET, checksPath(productId) + checkId), WireCheck.serializer())
+    suspend fun check(productId: String, checkId: String): WireCheck = look(productId, checkId).data
+
+    private suspend fun look(productId: String, checkId: String): Reply<WireCheck> =
+        api.reply(ApiRequest(ApiMethod.GET, checksPath(productId) + checkId), WireCheck.serializer())
 
     /** Sending the same photo again would get the same answer. */
     private fun TraceSourceException.isFinal() = this is TraceSourceException.Conflict ||
         this is TraceSourceException.Invalid || this is TraceSourceException.NotFound
 
     private fun TraceSourceException.isUploadGone() =
-        this is TraceSourceException.Invalid && fields.any { it.code == "UPLOAD_NOT_FOUND" }
+        this is TraceSourceException.Invalid && (code == UPLOAD_GONE || fields.any { it.code == UPLOAD_GONE })
 
     private fun TraceSourceException.isAddressRefused() = this is TraceSourceException.UnexpectedAnswer && status in 400..499
 
@@ -255,11 +276,13 @@ internal class PhotoQueue(private val store: SessionStore, private val api: ApiC
     private fun publish(saved: SavedPhotos) { latest.value = saved.toStatus() }
 
     private companion object {
-        const val NAME = "photos"
+        val NAME = UnsentFile.Photos.title
         const val PHOTO = "photo-"
         const val MOST_WAITING = 50
-        const val LOOKS = 30
+        const val UPLOAD_GONE = "UPLOAD_NOT_FOUND" // too old, or already used for a check
         val LOOK_AGAIN = 2.seconds
+        val SHORTEST_WAIT = 1.seconds
+        val LONGEST_WAIT = 60.seconds
         val CLEAN_EVERY = 1.hours
 
         val FILE = Regex("$PHOTO(\\d{1,15})-.+\\.jpg.*") // also one that a crash left half written

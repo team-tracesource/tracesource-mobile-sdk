@@ -13,7 +13,7 @@ public struct Page<Item: Sendable>: Sendable {
 }
 
 /// Marks one action, so sending it twice does it once. If a call fails and the person taps again,
-/// pass the same key. The server remembers keys for 24 hours.
+/// pass the same key. The server remembers a phone's keys for 8 days.
 public struct IdempotencyKey: Hashable, Sendable {
     public let value: String
 

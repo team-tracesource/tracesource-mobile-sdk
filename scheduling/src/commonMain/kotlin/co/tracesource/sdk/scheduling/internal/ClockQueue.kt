@@ -1,11 +1,14 @@
 package co.tracesource.sdk.scheduling.internal
 
+import co.tracesource.sdk.FieldProblem
 import co.tracesource.sdk.IdempotencyKey
 import co.tracesource.sdk.TraceSourceException
 import co.tracesource.sdk.internal.ApiClient
 import co.tracesource.sdk.internal.ApiMethod
 import co.tracesource.sdk.internal.ApiRequest
 import co.tracesource.sdk.internal.SessionStore
+import co.tracesource.sdk.internal.Unsent
+import co.tracesource.sdk.internal.UnsentFile
 import co.tracesource.sdk.scheduling.ClockDelivery
 import co.tracesource.sdk.scheduling.ClockDirection
 import co.tracesource.sdk.scheduling.ClockStatus
@@ -17,6 +20,8 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -31,9 +36,28 @@ internal data class SavedClock(
     val refusal: Refusal? = null,
 ) {
     @Serializable
-    data class Refusal(val status: Int, val code: String? = null, val requestId: String? = null)
+    data class Refusal(
+        val status: Int,
+        val code: String? = null,
+        val requestId: String? = null,
+        val fields: List<Field> = emptyList(),
+    ) {
+        constructor(refused: TraceSourceException.Refused) : this(
+            refused.status, refused.code, refused.requestId,
+            (refused as? TraceSourceException.Invalid)?.fields.orEmpty().map { Field(it.path, it.code) },
+        )
 
-    fun toUnsent() = UnsentClock(key, direction, at, shiftId, refusal?.let { it.code ?: it.status.toString() })
+        fun toException(): TraceSourceException.Refused = when (status) {
+            404 -> TraceSourceException.NotFound(code, requestId, null)
+            409 -> TraceSourceException.Conflict(code, requestId, null)
+            else -> TraceSourceException.Invalid(status, code, requestId, null, fields.map { FieldProblem(it.path, it.code, "") })
+        }
+    }
+
+    @Serializable
+    data class Field(val path: String, val code: String)
+
+    fun toUnsent() = UnsentClock(key, direction, at, shiftId, refusal?.toException()?.exactCode)
 }
 
 /** The open time entry the server last told us about, plus every tap it has not seen. */
@@ -42,6 +66,11 @@ internal data class SavedClocks(
     val open: WireTimeEntry? = null,
     val taps: List<SavedClock> = emptyList(),
 ) {
+    /** For signing out, which must not lose a tap. */
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault
+    val unsent: Unsent = Unsent(waiting = taps.count { it.refusal == null }, refused = taps.count { it.refusal != null })
+
     fun toStatus(): ClockStatus {
         var since = open?.clockedInAt
         var shiftId = open?.shiftId
@@ -114,13 +143,13 @@ internal class ClockQueue(private val store: SessionStore, private val api: ApiC
                 val entry = api.call(tap.toRequest(), WireTimeEntry.serializer())
                 change { all ->
                     all.copy(
-                        open = entry.takeIf { it.clockedOutAt == null },
+                        open = entry.takeIf { it.isAtWork },
                         taps = all.taps.filterNot { it.key == tap.key },
                     )
                 }
             } catch (refused: TraceSourceException.Refused) {
                 if (!refused.isFinal()) throw refused
-                val refusal = SavedClock.Refusal(refused.status, refused.code, refused.requestId)
+                val refusal = SavedClock.Refusal(refused)
                 change { all ->
                     all.copy(taps = all.taps.map { if (it.key == tap.key) it.copy(refusal = refusal) else it })
                 }
@@ -131,12 +160,6 @@ internal class ClockQueue(private val store: SessionStore, private val api: ApiC
     /** Sending the same tap again would get the same answer. */
     private fun TraceSourceException.Refused.isFinal() = this is TraceSourceException.Conflict ||
         this is TraceSourceException.Invalid || this is TraceSourceException.NotFound
-
-    private fun SavedClock.Refusal.toException(): TraceSourceException = when (status) {
-        404 -> TraceSourceException.NotFound(code, requestId, null)
-        409 -> TraceSourceException.Conflict(code, requestId, null)
-        else -> TraceSourceException.Invalid(status, code, requestId, null, emptyList())
-    }
 
     private fun SavedClock.toRequest() = ApiRequest(
         method = ApiMethod.POST,
@@ -158,6 +181,10 @@ internal class ClockQueue(private val store: SessionStore, private val api: ApiC
         (saved ?: SavedClocks()).toStatus().also { latest.value = it }
 
     private companion object {
-        const val NAME = "clock"
+        val NAME = UnsentFile.Clock.title
     }
 }
+
+/** The most exact word the server gave: a field's own code says more than `VALIDATION_FAILED`. */
+internal val TraceSourceException.Refused.exactCode: String
+    get() = (this as? TraceSourceException.Invalid)?.fields?.firstOrNull()?.code ?: code ?: status.toString()

@@ -7,7 +7,7 @@ import kotlin.uuid.Uuid
  * Marks one action, so sending it twice does it once.
  *
  * The SDK keeps the same key across its own retries. If a call fails and the person taps again,
- * pass the same key to be sure it is not done twice. The server remembers keys for 24 hours.
+ * pass the same key to be sure it is not done twice. The server remembers a phone's keys for 8 days.
  */
 public class IdempotencyKey(public val value: String) {
     init {
