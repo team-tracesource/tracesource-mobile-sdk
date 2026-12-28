@@ -23,6 +23,25 @@ It needs Android 7 (API 24) or iOS 15. The logic is written once, in Kotlin. Swi
 
 The SDK keeps the token in memory, asks for a new one when needed, and refuses a token made for someone else.
 
+## Add it to your app
+
+Nothing is published yet, so build it here first, and use the folder it makes.
+
+**Android.** Run `./gradlew publishAllPublicationsToBuildRepository`. Then, in your app:
+
+```kotlin
+// settings.gradle.kts, in dependencyResolutionManagement { repositories { ... } }
+maven("/path/to/tracesource-mobile-sdk/build/repo")
+
+// build.gradle.kts of the app. Take only what you use.
+implementation("co.tracesource.sdk:scheduling-ui:0.1.0") // or scheduling, without screens
+implementation("co.tracesource.sdk:tracesight-ui:0.1.0") // or tracesight, without screens and camera
+```
+
+Tried with Android Gradle plugin 9.1, Kotlin 2.4 and `compileSdk` 36.
+
+**iPhone.** Run `scripts/build-apple.sh`. In Xcode, choose *Add Package Dependencies*, then *Add Local*, and pick this folder. Add `TraceSourceSchedulingUI`, `TraceSightUI`, or both to your app. Tried with Xcode 26.
+
 ## Android
 
 ```kotlin
@@ -76,12 +95,12 @@ import TraceSightUI
 TraceSightView(sight: session.tracesight, productID: "box-a", title: "Box A", nextItemID: readSerialNumber)
 ```
 
-On iPhone, add `NSCameraUsageDescription` to your app. The ready screen asks for the permission.
+On iPhone, add `NSCameraUsageDescription` to your app. On both phones the ready screen asks for the permission.
 
 - **Only the server gives a result.** The phone checks light, shine, place and blur, and asks for a new photo. It never says pass or fail.
 - **The outline** comes from a short-lived link to the good photo, which the camera call returns. An old link is asked for again. Without a good photo, only the corners are drawn.
 - **Offline.** The photo stays in the app's private folder, without its location, until the server has it. There is room for 50. Nothing is sent in the background: call `sendWaiting` when your app opens. The ready screens do not do this.
-- **After 7 days, an unsent photo is deleted.** A closed app cannot delete, so then it happens when your app opens and reads `session.tracesight`. `photoStatus` says how many went, and the ready screen tells the person.
+- **After 7 days, an unsent photo is deleted.** A closed app cannot delete, so then it happens when your app opens and reads `session.tracesight`. `photoStatus` says how many went, and the ready screen tells the person. It also deletes old photos of anyone else who used this phone; they are told if they come back.
 - **Signing out** deletes that person's waiting photos too, **without sending them**. Check `photoStatus` first.
 - **A person's decision** needs a token with `tracesight:review`. Taking photos needs `tracesight:capture`.
 - **From the hand is experimental.** `Holding.HandHeld` (`.handHeld`) says "hold still" and locks focus only while the picture is right. A photo can look right and still need a retake.
@@ -117,13 +136,14 @@ None of these answers today. "Needs change" means similar logic exists on our se
 
 The good photo link, `goodPhoto`, is agreed but so far only in our copy of the contract, not in the design.
 
-`savedShifts`, `clockStatus`, `dismissRefusedClock`, `photoStatus`, `prepare`, `hint`, `deleteExpired` and `dismissExpired` read or change the phone only.
+`savedShifts`, `clockStatus`, `dismissRefusedClock`, `photoStatus`, `prepare`, `hint` (Android only), `deleteExpired` and `dismissExpired` read or change the phone only.
 
 ## Good to know
 
 - **Offline.** `shifts` gives the saved copy when there is no connection, and says so with `isOfflineCopy`. Copies are kept apart per person, customer, and test or live. They are not encrypted by us; the phone's own app storage protects them.
 - **Clocking offline.** The time is saved when the person taps, and sent later, once and in order. Nothing is sent in the background: call `sendWaitingClocks` when your app opens. The ready screen does this itself.
-- **Signing out.** `signOut` deletes that person's copy, **including clock times and photos that were not sent**. Send them first, and check `clockStatus` and `photoStatus`.
+- **Signing out.** `signOut` deletes that person's copy, **including clock times and photos that were not sent**. Send them first, and check `clockStatus` and `photoStatus`. A ready screen that is still open then empties itself.
+- **Shared phones.** Call `signOut` before the next person signs in, then give the screens the new session.
 - **Sending twice is safe.** Retries keep the same key. If you retry a leave request or swap yourself, pass the same `IdempotencyKey`.
 - **Time zones.** A shift is shown in its site's time, and the screen says so when the phone is somewhere else.
 - **Names.** The API sends your own ids for roles and sites. Give `ShiftNames` to show names.
