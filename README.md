@@ -2,7 +2,7 @@
 
 Staff schedules inside your own Android or iPhone app.
 
-**Version 0.1.0, not published. The TraceSource API behind it is not built yet, so today every call works only against the mock server in this repository.**
+**Version 0.1.0, not published. The API behind it can give out tokens, but that is not released, and no staff call is built yet. Until then, use the mock server in this repository.**
 
 | Module | What it does | Android | iPhone |
 |---|---|---|---|
@@ -59,11 +59,11 @@ let list = try await session.scheduling.shifts(from: from, to: to)
 
 ## What is built on the server
 
-None of these answers today. "Needs change" means similar logic exists on our server, but not at this address or for partners. "New" means not built.
+None of these answers in production today. "Built, not released" means it works on a development branch. "Needs change" means similar logic exists on our server, but not at this address or for partners. "New" means not built.
 
 | SDK call | API call | Server side |
 |---|---|---|
-| your token function | `POST /developer/end-user-tokens` | **Not built** (new) |
+| your token function | `POST /developer/end-user-tokens` | Built, not released |
 | `shifts` | `GET /scheduling/me/shifts` | **Not built** (needs change) |
 | `availability` | `GET /scheduling/me/availability` | **Not built** (needs change) |
 | `markUnavailable` | `PUT /scheduling/me/availability/{date}` | **Not built** (needs change) |
@@ -109,6 +109,8 @@ scripts/build-apple.sh            # the one Kotlin binary for Swift
 scripts/test-swift.sh             # the Swift package, on this Mac, against the mock server
 scripts/check-swift-api.sh        # the Swift API check
 ```
+
+To try the SDK against the real API on this computer, build the Api repository and run `scripts/join-api/run.sh <Api folder>` with an empty, throwaway MongoDB and Redis. Keys, customers, tokens, limits and repeated calls are then the real ones. The staff calls are stand-ins until the Api has them.
 
 The checks fail when the public API changes. If you meant it, run `./gradlew updateKotlinAbi` or `scripts/check-swift-api.sh --update` and commit the result. Add `-PsimulatorTests` to `check` to run the tests in an iPhone simulator too.
 

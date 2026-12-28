@@ -24,4 +24,5 @@ dependencies {
     implementation(libs.snakeyaml)
     testImplementation(project(":scheduling"))
     testImplementation(libs.kotlin.test)
+    testImplementation(libs.ktor.client.okhttp)
 }
