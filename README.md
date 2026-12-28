@@ -1,6 +1,6 @@
 # TraceSource mobile SDK
 
-Staff schedules inside your own Android or iPhone app.
+Staff schedules, and photo checks of your products, inside your own Android or iPhone app. Take one or both.
 
 **Version 0.1.0, not published. The API behind it can give out tokens, but that is not released, and no staff call is built yet. Until then, use the mock server in this repository.**
 
@@ -9,6 +9,11 @@ Staff schedules inside your own Android or iPhone app.
 | Core | Tokens, calls, retries, errors, offline copy | `core` | `TraceSourceCore` |
 | Scheduling | Shifts, days off, leave, swaps, clock in and out | `scheduling` | `TraceSourceScheduling` |
 | Scheduling UI | A ready My shifts screen. Optional. | `scheduling-ui` | `TraceSourceSchedulingUI` |
+| TraceSight | A photo of an item, and a result for each region that was set up | `tracesight` | `TraceSight` |
+| TraceSight camera | The phone's camera | `tracesight-camera` | in `TraceSight` |
+| TraceSight UI | The ready screens of a check. Optional. | `tracesight-ui` | `TraceSightUI` |
+
+The ready screens share one `TraceSourceTheme` (`ui`, `TraceSourceUI`), which comes with them. **An app that takes only scheduling has no camera code and asks for no camera permission.** The build checks this on Android.
 
 It needs Android 7 (API 24) or iOS 15. The logic is written once, in Kotlin. Swift apps get normal `async` functions and Swift errors.
 
@@ -17,6 +22,25 @@ It needs Android 7 (API 24) or iOS 15. The logic is written once, in Kotlin. Swi
 **Never put a `ts_sk_…` server key in an app.** Your app asks your own server, your server asks TraceSource for a 15-minute token for the person who is signed in, and your app hands that token to the SDK. Your server must decide who the person is from its own sign-in, never from what the phone says.
 
 The SDK keeps the token in memory, asks for a new one when needed, and refuses a token made for someone else.
+
+## Add it to your app
+
+Nothing is published yet, so build it here first, and use the folder it makes.
+
+**Android.** Run `./gradlew publishAllPublicationsToBuildRepository`. Then, in your app:
+
+```kotlin
+// settings.gradle.kts, in dependencyResolutionManagement { repositories { ... } }
+maven("/path/to/tracesource-mobile-sdk/build/repo")
+
+// build.gradle.kts of the app. Take only what you use.
+implementation("co.tracesource.sdk:scheduling-ui:0.1.0") // or scheduling, without screens
+implementation("co.tracesource.sdk:tracesight-ui:0.1.0") // or tracesight, without screens and camera
+```
+
+Tried with Android Gradle plugin 9.1, Kotlin 2.4 and `compileSdk` 36.
+
+**iPhone.** Run `scripts/build-apple.sh`. In Xcode, choose *Add Package Dependencies*, then *Add Local*, and pick this folder. Add `TraceSourceSchedulingUI`, `TraceSightUI`, or both to your app. Tried with Xcode 26.
 
 ## Android
 
@@ -57,6 +81,33 @@ MyShiftsView(scheduling: session.scheduling, names: names)
 let list = try await session.scheduling.shifts(from: from, to: to)
 ```
 
+## TraceSight
+
+TraceSight is made for a **fixed camera or a stand**, and that is the default. The engine looks for each landmark within about 24 pixels, so the camera must see the item from nearly the same place as in the good photo.
+
+```kotlin
+TraceSightScreen(session.tracesight, productId = "box-a", title = "Box A", nextItemId = ::readSerialNumber)
+```
+
+```swift
+import TraceSightUI
+
+TraceSightView(sight: session.tracesight, productID: "box-a", title: "Box A", nextItemID: readSerialNumber)
+```
+
+On iPhone, add `NSCameraUsageDescription` to your app. On both phones the ready screen asks for the permission.
+
+- **Only the server gives a result.** The phone checks light, shine, place and blur, and asks for a new photo. It never says pass or fail.
+- **The outline** comes from a short-lived link to the good photo, which the camera call returns. An old link is asked for again. Without a good photo, only the corners are drawn.
+- **Offline.** The photo stays in the app's private folder, without its location, until the server has it. There is room for 50. Nothing is sent in the background: call `sendWaiting` when your app opens. The ready screens do not do this.
+- **After 7 days, an unsent photo is deleted.** A closed app cannot delete, so then it happens when your app opens and reads `session.tracesight`. `photoStatus` says how many went, and the ready screen tells the person. It also deletes old photos of anyone else who used this phone; they are told if they come back.
+- **Signing out** deletes that person's waiting photos too, **without sending them**. Check `photoStatus` first.
+- **A person's decision** needs a token with `tracesight:review`. Taking photos needs `tracesight:capture`.
+- **From the hand is experimental.** `Holding.HandHeld` (`.handHeld`) says "hold still" and locks focus only while the picture is right. A photo can look right and still need a retake.
+- **Your own camera or screens.** Give `CheckFlow` (`CheckModel` in Swift) your own `CameraSource`.
+
+**Not tried yet:** a real camera, a real phone, or a real inspection. The tests use drawn photos, and the mock server inspects nothing: the item id you send chooses the answer.
+
 ## What is built on the server
 
 None of these answers in production today. "Built, not released" means it works on a development branch. "Needs change" means similar logic exists on our server, but not at this address or for partners. "New" means not built.
@@ -77,18 +128,24 @@ None of these answers in production today. "Built, not released" means it works 
 | `clockIn`, `sendWaitingClocks` | `POST /scheduling/me/clock-in` | **Not built** (new) |
 | `clockOut`, `sendWaitingClocks` | `POST /scheduling/me/clock-out` | **Not built** (new) |
 | `timeEntries`, `refreshClockStatus` | `GET /scheduling/me/time-entries` | **Not built** (new) |
+| `tracesight.camera`, `outline` | `GET /tracesight/products/{productId}/camera` | **Not built** (new) |
+| `tracesight.check`, `sendWaiting` | `POST /tracesight/uploads`, a `PUT` to the address it returns, then `POST /tracesight/products/{productId}/checks` | **Not built** (needs change) |
+| `tracesight.read`, `photoOf` (`photo(of:)`) | `GET /tracesight/products/{productId}/checks/{checkId}` | **Not built** (needs change) |
+| `tracesight.waitingForPerson` | `GET /tracesight/products/{productId}/checks?waiting=true` | **Not built** (needs change) |
+| `tracesight.decide` | `POST /tracesight/products/{productId}/checks/{checkId}/decision` | **Not built** (new) |
 
-`savedShifts`, `clockStatus` and `dismissRefusedClock` read or change the phone only.
+`savedShifts`, `clockStatus`, `dismissRefusedClock`, `photoStatus`, `prepare`, `hint` (Android only), `deleteExpired` and `dismissExpired` read or change the phone only.
 
 ## Good to know
 
 - **Offline.** `shifts` gives the saved copy when there is no connection, and says so with `isOfflineCopy`. Copies are kept apart per person, customer, and test or live. They are not encrypted by us; the phone's own app storage protects them.
 - **Clocking offline.** The time is saved when the person taps, and sent later, once and in order. Nothing is sent in the background: call `sendWaitingClocks` when your app opens. The ready screen does this itself.
-- **Signing out.** `signOut` deletes that person's copy, **including clock times that were not sent**. Call `sendWaitingClocks` first and check `clockStatus`.
+- **Signing out.** `signOut` deletes that person's copy, **including clock times and photos that were not sent**. Send them first, and check `clockStatus` and `photoStatus`. A ready screen that is still open then empties itself.
+- **Shared phones.** Call `signOut` before the next person signs in, then give the screens the new session.
 - **Sending twice is safe.** Retries keep the same key. If you retry a leave request or swap yourself, pass the same `IdempotencyKey`.
 - **Time zones.** A shift is shown in its site's time, and the screen says so when the phone is somewhere else.
 - **Names.** The API sends your own ids for roles and sites. Give `ShiftNames` to show names.
-- **Languages.** The screen's texts are English. On Android, override the `tracesource_…` strings; on iPhone, pass your own `MyShiftsTexts`.
+- **Languages.** The screen's texts are English. On Android, override the `tracesource_…` strings; on iPhone, pass your own `MyShiftsTexts` or `TraceSightTexts`.
 - **App privacy.** `PrivacyInfo.xcprivacy` is our best reading of what the SDK does. Check it before you send your app to Apple.
 
 ## Try it
@@ -99,7 +156,9 @@ None of these answers in production today. "Built, not released" means it works 
 scripts/build-apple.sh                 # then open samples/ios/ShiftsSample.xcodeproj
 ```
 
-The mock server reads [`openapi/scheduling.yaml`](openapi/scheduling.yaml) and refuses any request, or any answer of its own, that does not fit the file. That file is a copy of the design. Replace it when the design changes, and run the tests.
+The mock server reads [`scheduling.yaml`](openapi/scheduling.yaml) and [`tracesight.yaml`](openapi/tracesight.yaml), and refuses any request, or any answer of its own, that does not fit them. They are copies of the design. Replace them when the design changes, and run the tests.
+
+In the Checks tab the answers come in turn: pass, fail, a person must look, and a retake. An emulator or simulator sees a drawn box. To lose the connection, run `curl -X POST http://127.0.0.1:8787/mock/offline`, and `/mock/online` to get it back.
 
 ## Work on it
 
@@ -114,7 +173,9 @@ To try the SDK against the real API on this computer, build the Api repository a
 
 The checks fail when the public API changes. If you meant it, run `./gradlew updateKotlinAbi` or `scripts/check-swift-api.sh --update` and commit the result. Add `-PsimulatorTests` to `check` to run the tests in an iPhone simulator too.
 
-iPhone code ships as one binary, `TraceSourceKit`. A later product joins that same binary, so an app never carries the Kotlin runtime twice. It also holds a Mac part, used only for the tests above. Intel simulators are not supported.
+iPhone code ships as one binary, `TraceSourceKit`. Every product is in that same binary, so an app never carries the Kotlin runtime twice. It also holds a Mac part, used only for the tests above. Intel simulators are not supported.
+
+The Swift API check reads the Mac build, so it does not see `TraceSightView` and `AVCameraSource`, which are only on iPhone.
 
 ## Dependencies
 
@@ -123,6 +184,8 @@ iPhone code ships as one binary, `TraceSourceKit`. A later product joins that sa
 | Kotlin coroutines, serialization, datetime | Async calls, JSON, and days and time zones |
 | Ktor client | One HTTP client. OkHttp on Android, Apple's own on iPhone |
 | kotlinx-io | Files for the offline copy. Ktor already brings it |
-| Compose Material 3, Lifecycle | Only in `scheduling-ui` |
+| Compose Material 3, Lifecycle | Only in the ready Android screens |
+| CameraX | Only in `tracesight-camera`, which `tracesight-ui` brings |
+| ExifInterface | Only in `tracesight` on Android: which way up a photo is |
 
 Only the mock server and tests use SnakeYAML, Robolectric and JUnit. The iPhone package has no dependencies beyond `TraceSourceKit`.

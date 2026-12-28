@@ -1,0 +1,11 @@
+public final class co/tracesource/sdk/tracesight/camera/CameraXSource : co/tracesource/sdk/tracesight/flow/CameraSource {
+	public fun <init> (Landroidx/lifecycle/LifecycleOwner;Landroidx/camera/view/PreviewView;)V
+	public fun close ()V
+	public final fun getView ()Landroidx/camera/view/PreviewView;
+	public fun lock (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun look (Lco/tracesource/sdk/tracesight/picture/PhotoSize;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun open (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun take (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun unlock (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+

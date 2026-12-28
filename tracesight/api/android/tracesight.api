@@ -1,0 +1,438 @@
+public final class co/tracesource/sdk/tracesight/Check {
+	public final fun getDecision ()Lco/tracesource/sdk/tracesight/DecisionMade;
+	public final fun getFinalResult ()Lco/tracesource/sdk/tracesight/Decision;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getNeedsPerson ()Z
+	public final fun getNotRight ()Ljava/util/List;
+	public final fun getRegions ()Ljava/util/List;
+	public final fun getReplaces ()Ljava/lang/String;
+	public final fun getResult ()Lco/tracesource/sdk/tracesight/CheckResult;
+	public final fun getRetake ()Lco/tracesource/sdk/tracesight/picture/RetakeReason;
+	public final fun getSummary ()Lco/tracesource/sdk/tracesight/CheckSummary;
+}
+
+public abstract interface class co/tracesource/sdk/tracesight/CheckDelivery {
+}
+
+public final class co/tracesource/sdk/tracesight/CheckDelivery$Done : co/tracesource/sdk/tracesight/CheckDelivery {
+	public final fun getCheck ()Lco/tracesource/sdk/tracesight/Check;
+}
+
+public final class co/tracesource/sdk/tracesight/CheckDelivery$Expired : co/tracesource/sdk/tracesight/CheckDelivery {
+	public static final field INSTANCE Lco/tracesource/sdk/tracesight/CheckDelivery$Expired;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/tracesight/CheckDelivery$Failed : co/tracesource/sdk/tracesight/CheckDelivery {
+	public static final field INSTANCE Lco/tracesource/sdk/tracesight/CheckDelivery$Failed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/tracesight/CheckDelivery$StillChecking : co/tracesource/sdk/tracesight/CheckDelivery {
+	public static final field INSTANCE Lco/tracesource/sdk/tracesight/CheckDelivery$StillChecking;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/tracesight/CheckDelivery$Waiting : co/tracesource/sdk/tracesight/CheckDelivery {
+	public final fun getReason ()Lco/tracesource/sdk/TraceSourceException;
+}
+
+public final class co/tracesource/sdk/tracesight/CheckResult : java/lang/Enum {
+	public static final field Fail Lco/tracesource/sdk/tracesight/CheckResult;
+	public static final field Pass Lco/tracesource/sdk/tracesight/CheckResult;
+	public static final field Retake Lco/tracesource/sdk/tracesight/CheckResult;
+	public static final field Review Lco/tracesource/sdk/tracesight/CheckResult;
+	public static final field Unknown Lco/tracesource/sdk/tracesight/CheckResult;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lco/tracesource/sdk/tracesight/CheckResult;
+	public static fun values ()[Lco/tracesource/sdk/tracesight/CheckResult;
+}
+
+public final class co/tracesource/sdk/tracesight/CheckStatus : java/lang/Enum {
+	public static final field Completed Lco/tracesource/sdk/tracesight/CheckStatus;
+	public static final field Failed Lco/tracesource/sdk/tracesight/CheckStatus;
+	public static final field Running Lco/tracesource/sdk/tracesight/CheckStatus;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lco/tracesource/sdk/tracesight/CheckStatus;
+	public static fun values ()[Lco/tracesource/sdk/tracesight/CheckStatus;
+}
+
+public final class co/tracesource/sdk/tracesight/CheckSummary {
+	public final fun getCreatedAt ()Lkotlin/time/Instant;
+	public final fun getFinalResult ()Lco/tracesource/sdk/tracesight/Decision;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getItemId ()Ljava/lang/String;
+	public final fun getProductId ()Ljava/lang/String;
+	public final fun getResult ()Lco/tracesource/sdk/tracesight/CheckResult;
+	public final fun getStatus ()Lco/tracesource/sdk/tracesight/CheckStatus;
+	public final fun getVersion ()I
+	public final fun isTest ()Z
+}
+
+public final class co/tracesource/sdk/tracesight/CheckedRegion {
+	public final fun getBox ()Lco/tracesource/sdk/tracesight/picture/Box;
+	public final fun getExpected ()Ljava/util/List;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getReason ()Lco/tracesource/sdk/tracesight/RegionReason;
+	public final fun getResult ()Lco/tracesource/sdk/tracesight/RegionResult;
+	public final fun getSeen ()Ljava/util/List;
+}
+
+public final class co/tracesource/sdk/tracesight/Decision : java/lang/Enum {
+	public static final field Fail Lco/tracesource/sdk/tracesight/Decision;
+	public static final field Pass Lco/tracesource/sdk/tracesight/Decision;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lco/tracesource/sdk/tracesight/Decision;
+	public static fun values ()[Lco/tracesource/sdk/tracesight/Decision;
+}
+
+public final class co/tracesource/sdk/tracesight/DecisionMade {
+	public final fun getDecidedAt ()Lkotlin/time/Instant;
+	public final fun getDecidedBy ()Ljava/lang/String;
+	public final fun getDecision ()Lco/tracesource/sdk/tracesight/Decision;
+	public final fun getNote ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/tracesight/PhotoStatus {
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getExpired ()I
+	public final fun getWaiting ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class co/tracesource/sdk/tracesight/Prepared {
+}
+
+public final class co/tracesource/sdk/tracesight/Prepared$Ready : co/tracesource/sdk/tracesight/Prepared {
+	public final fun getPhoto ()Lco/tracesource/sdk/tracesight/ReadyPhoto;
+}
+
+public final class co/tracesource/sdk/tracesight/Prepared$Retake : co/tracesource/sdk/tracesight/Prepared {
+	public final fun getReason ()Lco/tracesource/sdk/tracesight/picture/RetakeReason;
+}
+
+public final class co/tracesource/sdk/tracesight/ReadyPhoto {
+	public final fun getJpeg ()[B
+}
+
+public final class co/tracesource/sdk/tracesight/RefusedPhoto {
+	public final fun getError ()Lco/tracesource/sdk/TraceSourceException;
+	public final fun getItemId ()Ljava/lang/String;
+	public final fun getProductId ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/tracesight/RegionReason : java/lang/Enum {
+	public static final field AsExpected Lco/tracesource/sdk/tracesight/RegionReason;
+	public static final field CannotSee Lco/tracesource/sdk/tracesight/RegionReason;
+	public static final field NotFound Lco/tracesource/sdk/tracesight/RegionReason;
+	public static final field NotLikeGoodPhoto Lco/tracesource/sdk/tracesight/RegionReason;
+	public static final field NotSure Lco/tracesource/sdk/tracesight/RegionReason;
+	public static final field OutOfPlace Lco/tracesource/sdk/tracesight/RegionReason;
+	public static final field UpsideDown Lco/tracesource/sdk/tracesight/RegionReason;
+	public static final field WrongColour Lco/tracesource/sdk/tracesight/RegionReason;
+	public static final field WrongPosition Lco/tracesource/sdk/tracesight/RegionReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lco/tracesource/sdk/tracesight/RegionReason;
+	public static fun values ()[Lco/tracesource/sdk/tracesight/RegionReason;
+}
+
+public final class co/tracesource/sdk/tracesight/RegionResult : java/lang/Enum {
+	public static final field Fail Lco/tracesource/sdk/tracesight/RegionResult;
+	public static final field Pass Lco/tracesource/sdk/tracesight/RegionResult;
+	public static final field Unsure Lco/tracesource/sdk/tracesight/RegionResult;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lco/tracesource/sdk/tracesight/RegionResult;
+	public static fun values ()[Lco/tracesource/sdk/tracesight/RegionResult;
+}
+
+public final class co/tracesource/sdk/tracesight/SentPhotos {
+	public final fun getChecks ()Ljava/util/List;
+	public final fun getRefused ()Ljava/util/List;
+}
+
+public final class co/tracesource/sdk/tracesight/SightCamera {
+	public final fun getLimits ()Lco/tracesource/sdk/tracesight/picture/CameraLimits;
+	public final fun getPhotoSize ()Lco/tracesource/sdk/tracesight/picture/PhotoSize;
+	public final fun getProductId ()Ljava/lang/String;
+	public final fun getVersion ()I
+}
+
+public final class co/tracesource/sdk/tracesight/TraceSightClient {
+	public static final field Companion Lco/tracesource/sdk/tracesight/TraceSightClient$Companion;
+	public static final field DAYS_KEPT I
+	public final fun camera (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun check (Ljava/lang/String;Lco/tracesource/sdk/tracesight/ReadyPhoto;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun check$default (Lco/tracesource/sdk/tracesight/TraceSightClient;Ljava/lang/String;Lco/tracesource/sdk/tracesight/ReadyPhoto;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun decide (Ljava/lang/String;Ljava/lang/String;Lco/tracesource/sdk/tracesight/Decision;Ljava/lang/String;Lco/tracesource/sdk/IdempotencyKey;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun decide$default (Lco/tracesource/sdk/tracesight/TraceSightClient;Ljava/lang/String;Ljava/lang/String;Lco/tracesource/sdk/tracesight/Decision;Ljava/lang/String;Lco/tracesource/sdk/IdempotencyKey;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun deleteExpired (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun dismissExpired (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getPhotoStatus ()Lkotlinx/coroutines/flow/Flow;
+	public final fun hint (Lco/tracesource/sdk/tracesight/picture/Pixels;Lco/tracesource/sdk/tracesight/SightCamera;)Lco/tracesource/sdk/tracesight/picture/Hint;
+	public final fun outline (Lco/tracesource/sdk/tracesight/SightCamera;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun photoOf (Lco/tracesource/sdk/tracesight/Check;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun prepare (Lco/tracesource/sdk/tracesight/picture/RawPhoto;Lco/tracesource/sdk/tracesight/SightCamera;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun read (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun sendWaiting (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun waitingForPerson (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun waitingForPerson$default (Lco/tracesource/sdk/tracesight/TraceSightClient;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class co/tracesource/sdk/tracesight/TraceSightClient$Companion {
+}
+
+public final class co/tracesource/sdk/tracesight/TraceSightClientKt {
+	public static final fun getTracesight (Lco/tracesource/sdk/Session;)Lco/tracesource/sdk/tracesight/TraceSightClient;
+}
+
+public final class co/tracesource/sdk/tracesight/flow/CameraOpening : java/lang/Enum {
+	public static final field NoCamera Lco/tracesource/sdk/tracesight/flow/CameraOpening;
+	public static final field NoPermission Lco/tracesource/sdk/tracesight/flow/CameraOpening;
+	public static final field Open Lco/tracesource/sdk/tracesight/flow/CameraOpening;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lco/tracesource/sdk/tracesight/flow/CameraOpening;
+	public static fun values ()[Lco/tracesource/sdk/tracesight/flow/CameraOpening;
+}
+
+public abstract interface class co/tracesource/sdk/tracesight/flow/CameraSource {
+	public abstract fun close ()V
+	public abstract fun lock (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun look (Lco/tracesource/sdk/tracesight/picture/PhotoSize;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun open (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun take (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun unlock (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class co/tracesource/sdk/tracesight/flow/CheckFlow {
+	public fun <init> (Lco/tracesource/sdk/tracesight/TraceSightClient;Lco/tracesource/sdk/tracesight/flow/CameraSource;Ljava/lang/String;Lkotlinx/coroutines/CoroutineScope;Lco/tracesource/sdk/tracesight/flow/Holding;)V
+	public synthetic fun <init> (Lco/tracesource/sdk/tracesight/TraceSightClient;Lco/tracesource/sdk/tracesight/flow/CameraSource;Ljava/lang/String;Lkotlinx/coroutines/CoroutineScope;Lco/tracesource/sdk/tracesight/flow/Holding;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun checkAgain ()V
+	public final fun close ()V
+	public final fun decide (Lco/tracesource/sdk/tracesight/Decision;Ljava/lang/String;)V
+	public static synthetic fun decide$default (Lco/tracesource/sdk/tracesight/flow/CheckFlow;Lco/tracesource/sdk/tracesight/Decision;Ljava/lang/String;ILjava/lang/Object;)V
+	public final fun dismissExpired ()V
+	public final fun focusAgain ()V
+	public final fun getHolding ()Lco/tracesource/sdk/tracesight/flow/Holding;
+	public final fun getItemId ()Ljava/lang/String;
+	public final fun getPhotoStatus ()Lkotlinx/coroutines/flow/Flow;
+	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun next (Ljava/lang/String;)V
+	public static synthetic fun next$default (Lco/tracesource/sdk/tracesight/flow/CheckFlow;Ljava/lang/String;ILjava/lang/Object;)V
+	public final fun sendAgain ()V
+	public final fun setItemId (Ljava/lang/String;)V
+	public final fun show (Ljava/lang/String;)V
+	public final fun start ()V
+	public final fun take ()V
+}
+
+public abstract interface class co/tracesource/sdk/tracesight/flow/CheckState {
+}
+
+public final class co/tracesource/sdk/tracesight/flow/CheckState$Aiming : co/tracesource/sdk/tracesight/flow/CheckState {
+	public final fun getCamera ()Lco/tracesource/sdk/tracesight/SightCamera;
+	public final fun getHint ()Lco/tracesource/sdk/tracesight/picture/Hint;
+	public final fun getOutline ()Lco/tracesource/sdk/tracesight/picture/Outline;
+	public final fun isLocked ()Z
+	public final fun isReady ()Z
+}
+
+public final class co/tracesource/sdk/tracesight/flow/CheckState$CannotStart : co/tracesource/sdk/tracesight/flow/CheckState {
+	public final fun getProblem ()Lco/tracesource/sdk/tracesight/flow/SightProblem;
+}
+
+public final class co/tracesource/sdk/tracesight/flow/CheckState$Finished : co/tracesource/sdk/tracesight/flow/CheckState {
+	public final fun getCheck ()Lco/tracesource/sdk/tracesight/Check;
+	public final fun getPhoto ()[B
+	public final fun getProblem ()Lco/tracesource/sdk/tracesight/flow/SightProblem;
+	public final fun getSaving ()Lco/tracesource/sdk/tracesight/Decision;
+}
+
+public final class co/tracesource/sdk/tracesight/flow/CheckState$NoCamera : co/tracesource/sdk/tracesight/flow/CheckState {
+	public final fun getNeedsPermission ()Z
+}
+
+public final class co/tracesource/sdk/tracesight/flow/CheckState$NotThrough : co/tracesource/sdk/tracesight/flow/CheckState {
+	public final fun getCanSendAgain ()Z
+	public final fun getPhoto ()Lco/tracesource/sdk/tracesight/ReadyPhoto;
+	public final fun getProblem ()Lco/tracesource/sdk/tracesight/flow/SightProblem;
+}
+
+public final class co/tracesource/sdk/tracesight/flow/CheckState$Opening : co/tracesource/sdk/tracesight/flow/CheckState {
+	public static final field INSTANCE Lco/tracesource/sdk/tracesight/flow/CheckState$Opening;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/tracesight/flow/CheckState$Retake : co/tracesource/sdk/tracesight/flow/CheckState {
+	public final fun getCheck ()Lco/tracesource/sdk/tracesight/Check;
+	public final fun getReason ()Lco/tracesource/sdk/tracesight/picture/RetakeReason;
+}
+
+public final class co/tracesource/sdk/tracesight/flow/CheckState$Sending : co/tracesource/sdk/tracesight/flow/CheckState {
+	public final fun getPhoto ()Lco/tracesource/sdk/tracesight/ReadyPhoto;
+	public final fun isChecking ()Z
+}
+
+public final class co/tracesource/sdk/tracesight/flow/CheckState$Taking : co/tracesource/sdk/tracesight/flow/CheckState {
+	public final fun getCamera ()Lco/tracesource/sdk/tracesight/SightCamera;
+	public final fun getOutline ()Lco/tracesource/sdk/tracesight/picture/Outline;
+}
+
+public final class co/tracesource/sdk/tracesight/flow/Holding : java/lang/Enum {
+	public static final field Fixed Lco/tracesource/sdk/tracesight/flow/Holding;
+	public static final field HandHeld Lco/tracesource/sdk/tracesight/flow/Holding;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lco/tracesource/sdk/tracesight/flow/Holding;
+	public static fun values ()[Lco/tracesource/sdk/tracesight/flow/Holding;
+}
+
+public final class co/tracesource/sdk/tracesight/flow/SightProblem : java/lang/Enum {
+	public static final field Busy Lco/tracesource/sdk/tracesight/flow/SightProblem;
+	public static final field Expired Lco/tracesource/sdk/tracesight/flow/SightProblem;
+	public static final field NotAllowed Lco/tracesource/sdk/tracesight/flow/SightProblem;
+	public static final field NotFound Lco/tracesource/sdk/tracesight/flow/SightProblem;
+	public static final field NotReady Lco/tracesource/sdk/tracesight/flow/SightProblem;
+	public static final field Offline Lco/tracesource/sdk/tracesight/flow/SightProblem;
+	public static final field Other Lco/tracesource/sdk/tracesight/flow/SightProblem;
+	public static final field PhoneFull Lco/tracesource/sdk/tracesight/flow/SightProblem;
+	public static final field SignInNeeded Lco/tracesource/sdk/tracesight/flow/SightProblem;
+	public static final field StillChecking Lco/tracesource/sdk/tracesight/flow/SightProblem;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lco/tracesource/sdk/tracesight/flow/SightProblem;
+	public static fun values ()[Lco/tracesource/sdk/tracesight/flow/SightProblem;
+}
+
+public final class co/tracesource/sdk/tracesight/picture/Box {
+	public fun <init> (DDDD)V
+	public final fun component1 ()D
+	public final fun component2 ()D
+	public final fun component3 ()D
+	public final fun component4 ()D
+	public final fun copy (DDDD)Lco/tracesource/sdk/tracesight/picture/Box;
+	public static synthetic fun copy$default (Lco/tracesource/sdk/tracesight/picture/Box;DDDDILjava/lang/Object;)Lco/tracesource/sdk/tracesight/picture/Box;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHeight ()D
+	public final fun getWidth ()D
+	public final fun getX ()D
+	public final fun getY ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/tracesight/picture/CameraLimits {
+	public fun <init> (DIDIIIDDLco/tracesource/sdk/tracesight/picture/Box;)V
+	public final fun component1 ()D
+	public final fun component2 ()I
+	public final fun component3 ()D
+	public final fun component4 ()I
+	public final fun component5 ()I
+	public final fun component6 ()I
+	public final fun component7 ()D
+	public final fun component8 ()D
+	public final fun component9 ()Lco/tracesource/sdk/tracesight/picture/Box;
+	public final fun copy (DIDIIIDDLco/tracesource/sdk/tracesight/picture/Box;)Lco/tracesource/sdk/tracesight/picture/CameraLimits;
+	public static synthetic fun copy$default (Lco/tracesource/sdk/tracesight/picture/CameraLimits;DIDIIIDDLco/tracesource/sdk/tracesight/picture/Box;ILjava/lang/Object;)Lco/tracesource/sdk/tracesight/picture/CameraLimits;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBlurMinVariance ()D
+	public final fun getExposureMax ()I
+	public final fun getExposureMin ()I
+	public final fun getFramingContrast ()I
+	public final fun getFramingMinIou ()D
+	public final fun getFramingMinMargin ()D
+	public final fun getGlareLevel ()I
+	public final fun getGlareMaxShare ()D
+	public final fun getGuide ()Lco/tracesource/sdk/tracesight/picture/Box;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/tracesight/picture/Hint : java/lang/Enum {
+	public static final field HoldSteady Lco/tracesource/sdk/tracesight/picture/Hint;
+	public static final field MoveBack Lco/tracesource/sdk/tracesight/picture/Hint;
+	public static final field MoveCloser Lco/tracesource/sdk/tracesight/picture/Hint;
+	public static final field MoveIntoFrame Lco/tracesource/sdk/tracesight/picture/Hint;
+	public static final field Shine Lco/tracesource/sdk/tracesight/picture/Hint;
+	public static final field TooBright Lco/tracesource/sdk/tracesight/picture/Hint;
+	public static final field TooDark Lco/tracesource/sdk/tracesight/picture/Hint;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getReason ()Lco/tracesource/sdk/tracesight/picture/RetakeReason;
+	public static fun valueOf (Ljava/lang/String;)Lco/tracesource/sdk/tracesight/picture/Hint;
+	public static fun values ()[Lco/tracesource/sdk/tracesight/picture/Hint;
+}
+
+public final class co/tracesource/sdk/tracesight/picture/Outline {
+	public final fun getLines ()Ljava/util/List;
+}
+
+public final class co/tracesource/sdk/tracesight/picture/PhotoSize {
+	public fun <init> (II)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun copy (II)Lco/tracesource/sdk/tracesight/picture/PhotoSize;
+	public static synthetic fun copy$default (Lco/tracesource/sdk/tracesight/picture/PhotoSize;IIILjava/lang/Object;)Lco/tracesource/sdk/tracesight/picture/PhotoSize;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHeight ()I
+	public final fun getWidth ()I
+	public fun hashCode ()I
+	public final fun middleFor (Lco/tracesource/sdk/tracesight/picture/PhotoSize;)Lco/tracesource/sdk/tracesight/picture/PixelBox;
+	public final fun scaledTo (I)Lco/tracesource/sdk/tracesight/picture/PhotoSize;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/tracesight/picture/PixelBox {
+	public fun <init> (IIII)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun copy (IIII)Lco/tracesource/sdk/tracesight/picture/PixelBox;
+	public static synthetic fun copy$default (Lco/tracesource/sdk/tracesight/picture/PixelBox;IIIIILjava/lang/Object;)Lco/tracesource/sdk/tracesight/picture/PixelBox;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHeight ()I
+	public final fun getWidth ()I
+	public final fun getX ()I
+	public final fun getY ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/tracesight/picture/Pixels {
+	public fun <init> ([BII)V
+	public final fun getData ()[B
+	public final fun getHeight ()I
+	public final fun getSize ()Lco/tracesource/sdk/tracesight/picture/PhotoSize;
+	public final fun getWidth ()I
+}
+
+public final class co/tracesource/sdk/tracesight/picture/RawPhoto {
+	public fun <init> ([BLjava/lang/Integer;)V
+	public synthetic fun <init> ([BLjava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getBytes ()[B
+	public final fun getTurn ()Ljava/lang/Integer;
+}
+
+public final class co/tracesource/sdk/tracesight/picture/RetakeReason : java/lang/Enum {
+	public static final field Alignment Lco/tracesource/sdk/tracesight/picture/RetakeReason;
+	public static final field Blur Lco/tracesource/sdk/tracesight/picture/RetakeReason;
+	public static final field Exposure Lco/tracesource/sdk/tracesight/picture/RetakeReason;
+	public static final field Framing Lco/tracesource/sdk/tracesight/picture/RetakeReason;
+	public static final field Glare Lco/tracesource/sdk/tracesight/picture/RetakeReason;
+	public static final field Other Lco/tracesource/sdk/tracesight/picture/RetakeReason;
+	public static final field Unreadable Lco/tracesource/sdk/tracesight/picture/RetakeReason;
+	public static final field WrongSize Lco/tracesource/sdk/tracesight/picture/RetakeReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lco/tracesource/sdk/tracesight/picture/RetakeReason;
+	public static fun values ()[Lco/tracesource/sdk/tracesight/picture/RetakeReason;
+}
+

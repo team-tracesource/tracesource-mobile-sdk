@@ -37,11 +37,13 @@ public val Session.scheduling: SchedulingClient
  *
  * Every call throws [TraceSourceException] when it fails, and nothing else.
  */
-public class SchedulingClient internal constructor(session: Session) {
+public class SchedulingClient internal constructor(private val session: Session) {
     private val api = session.api
     internal val clock: Clock = session.clock
     private val copy = ShiftCopy(session.store)
     private val clocks = ClockQueue(session.store, api)
+
+    internal suspend fun awaitSignOut() = session.awaitSignOut()
 
     // Shifts
 
@@ -122,7 +124,7 @@ public class SchedulingClient internal constructor(session: Session) {
 
     /** Takes back leave or a swap offer that is not decided yet. */
     public suspend fun withdrawRequest(requestId: String) {
-        api.call(ApiRequest(ApiMethod.DELETE, me("requests", checkedId(requestId))))
+        api.call(ApiRequest(ApiMethod.DELETE, me("requests", requestId)))
     }
 
     /** Colleagues' shifts this person may take, earliest first. */
@@ -138,7 +140,7 @@ public class SchedulingClient internal constructor(session: Session) {
      * `OFFER_GONE` means someone was faster, `SWAP_BREAKS_RULES` that it no longer fits.
      */
     public suspend fun takeSwapOffer(requestId: String, key: IdempotencyKey = IdempotencyKey.random()): StaffRequest =
-        ask(me("swap-offers", checkedId(requestId), "take"), key, body = null)
+        ask(me("swap-offers", requestId, "take"), key, body = null)
 
     // Clocking in and out
 
@@ -201,11 +203,6 @@ public class SchedulingClient internal constructor(session: Session) {
 
     private fun requireInOrder(ok: Boolean) {
         if (!ok) throw TraceSourceException.Invalid(422, "END_BEFORE_START", null, null, emptyList())
-    }
-
-    private fun checkedId(id: String): String {
-        if (id.isEmpty() || id == "." || id == "..") throw TraceSourceException.NotFound(null, null, null)
-        return id
     }
 
     private fun kotlinx.datetime.LocalTime.toHourAndMinute() =

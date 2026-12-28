@@ -119,9 +119,24 @@ class MyShiftsPresenterTest {
         session.signOut()
         backgroundScope.launch { presenter.state.collect {} }
         presenter.refresh()
-        val state = presenter.state.first { it.problem != null && it.clock != null }
+        val state = presenter.state.first { it.problem != null }
         assertEquals(MyShiftsProblem.SignInNeeded, state.problem)
         assertTrue(state.days.isEmpty())
+    }
+
+    @Test
+    fun signingOutTakesTheShiftsOffTheScreen() = runTest {
+        answerShifts(night)
+        val session = api.session()
+        val presenter = MyShiftsPresenter(session.scheduling, backgroundScope)
+        backgroundScope.launch { presenter.state.collect {} }
+        assertEquals(1, presenter.refreshed().days.size)
+        presenter.tapClock()
+        presenter.state.first { it.clockAction is ClockAction.ClockOut }
+        session.signOut()
+        val state = presenter.state.first { it.problem != null }
+        assertEquals(MyShiftsProblem.SignInNeeded, state.problem)
+        assertTrue(state.days.isEmpty() && state.clock == null && state.clockAction == null)
     }
 
     @Test

@@ -24,6 +24,7 @@ import co.tracesource.sdk.TraceSourceConfig
 import co.tracesource.sdk.mock.Fault
 import co.tracesource.sdk.mock.MockServer
 import co.tracesource.sdk.scheduling.scheduling
+import co.tracesource.sdk.ui.TraceSourceTheme
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -70,7 +71,7 @@ class MyShiftsScreenTest {
         compose.setContent {
             MaterialTheme(lightColorScheme()) {
                 if (theme) {
-                    val own = MyShiftsTheme.fromMaterial(
+                    val own = TraceSourceTheme.fromMaterial(
                         accent = Color(0xFF0B5D3B), card = Color(0xFFF1F5EE), background = Color.White,
                         cardShape = RoundedCornerShape(6.dp), buttonShape = RoundedCornerShape(6.dp),
                     )

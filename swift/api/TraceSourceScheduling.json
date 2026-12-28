@@ -1707,172 +1707,6 @@
       },
       {
         "kind": "TypeDecl",
-        "name": "Page",
-        "printedName": "Page",
-        "children": [
-          {
-            "kind": "Var",
-            "name": "items",
-            "printedName": "items",
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "Array",
-                "printedName": "[Item]",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "GenericTypeParam",
-                    "printedName": "Item"
-                  }
-                ],
-                "usr": "s:Sa"
-              }
-            ],
-            "declKind": "Var",
-            "usr": "s:21TraceSourceScheduling4PageV5itemsSayxGvp",
-            "mangledName": "$s21TraceSourceScheduling4PageV5itemsSayxGvp",
-            "moduleName": "TraceSourceScheduling",
-            "declAttributes": [
-              "HasStorage"
-            ],
-            "isLet": true,
-            "hasStorage": true,
-            "accessors": [
-              {
-                "kind": "Accessor",
-                "name": "Get",
-                "printedName": "Get()",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Array",
-                    "printedName": "[Item]",
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "GenericTypeParam",
-                        "printedName": "Item"
-                      }
-                    ],
-                    "usr": "s:Sa"
-                  }
-                ],
-                "declKind": "Accessor",
-                "usr": "s:21TraceSourceScheduling4PageV5itemsSayxGvg",
-                "mangledName": "$s21TraceSourceScheduling4PageV5itemsSayxGvg",
-                "moduleName": "TraceSourceScheduling",
-                "genericSig": "<Item where Item : Swift.Sendable>",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
-                "accessorKind": "get"
-              }
-            ]
-          },
-          {
-            "kind": "Var",
-            "name": "nextCursor",
-            "printedName": "nextCursor",
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "Optional",
-                "printedName": "Swift.String?",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "String",
-                    "printedName": "Swift.String",
-                    "usr": "s:SS"
-                  }
-                ],
-                "usr": "s:Sq"
-              }
-            ],
-            "declKind": "Var",
-            "usr": "s:21TraceSourceScheduling4PageV10nextCursorSSSgvp",
-            "mangledName": "$s21TraceSourceScheduling4PageV10nextCursorSSSgvp",
-            "moduleName": "TraceSourceScheduling",
-            "declAttributes": [
-              "HasStorage"
-            ],
-            "isLet": true,
-            "hasStorage": true,
-            "accessors": [
-              {
-                "kind": "Accessor",
-                "name": "Get",
-                "printedName": "Get()",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Optional",
-                    "printedName": "Swift.String?",
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "String",
-                        "printedName": "Swift.String",
-                        "usr": "s:SS"
-                      }
-                    ],
-                    "usr": "s:Sq"
-                  }
-                ],
-                "declKind": "Accessor",
-                "usr": "s:21TraceSourceScheduling4PageV10nextCursorSSSgvg",
-                "mangledName": "$s21TraceSourceScheduling4PageV10nextCursorSSSgvg",
-                "moduleName": "TraceSourceScheduling",
-                "genericSig": "<Item where Item : Swift.Sendable>",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
-                "accessorKind": "get"
-              }
-            ]
-          }
-        ],
-        "declKind": "Struct",
-        "usr": "s:21TraceSourceScheduling4PageV",
-        "mangledName": "$s21TraceSourceScheduling4PageV",
-        "moduleName": "TraceSourceScheduling",
-        "genericSig": "<Item where Item : Swift.Sendable>",
-        "conformances": [
-          {
-            "kind": "Conformance",
-            "name": "Sendable",
-            "printedName": "Sendable",
-            "usr": "s:s8SendableP",
-            "mangledName": "$ss8SendableP"
-          },
-          {
-            "kind": "Conformance",
-            "name": "SendableMetatype",
-            "printedName": "SendableMetatype",
-            "usr": "s:s16SendableMetatypeP",
-            "mangledName": "$ss16SendableMetatypeP"
-          },
-          {
-            "kind": "Conformance",
-            "name": "Copyable",
-            "printedName": "Copyable",
-            "usr": "s:s8CopyableP",
-            "mangledName": "$ss8CopyableP"
-          },
-          {
-            "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          }
-        ]
-      },
-      {
-        "kind": "TypeDecl",
         "name": "Availability",
         "printedName": "Availability",
         "children": [
@@ -5903,231 +5737,6 @@
       },
       {
         "kind": "TypeDecl",
-        "name": "IdempotencyKey",
-        "printedName": "IdempotencyKey",
-        "children": [
-          {
-            "kind": "Var",
-            "name": "value",
-            "printedName": "value",
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "String",
-                "printedName": "Swift.String",
-                "usr": "s:SS"
-              }
-            ],
-            "declKind": "Var",
-            "usr": "s:21TraceSourceScheduling14IdempotencyKeyV5valueSSvp",
-            "mangledName": "$s21TraceSourceScheduling14IdempotencyKeyV5valueSSvp",
-            "moduleName": "TraceSourceScheduling",
-            "declAttributes": [
-              "HasStorage"
-            ],
-            "isLet": true,
-            "hasStorage": true,
-            "accessors": [
-              {
-                "kind": "Accessor",
-                "name": "Get",
-                "printedName": "Get()",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "String",
-                    "printedName": "Swift.String",
-                    "usr": "s:SS"
-                  }
-                ],
-                "declKind": "Accessor",
-                "usr": "s:21TraceSourceScheduling14IdempotencyKeyV5valueSSvg",
-                "mangledName": "$s21TraceSourceScheduling14IdempotencyKeyV5valueSSvg",
-                "moduleName": "TraceSourceScheduling",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
-                "accessorKind": "get"
-              }
-            ]
-          },
-          {
-            "kind": "Constructor",
-            "name": "init",
-            "printedName": "init(_:)",
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "IdempotencyKey",
-                "printedName": "TraceSourceScheduling.IdempotencyKey",
-                "usr": "s:21TraceSourceScheduling14IdempotencyKeyV"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "String",
-                "printedName": "Swift.String",
-                "hasDefaultArg": true,
-                "usr": "s:SS"
-              }
-            ],
-            "declKind": "Constructor",
-            "usr": "s:21TraceSourceScheduling14IdempotencyKeyVyACSScfc",
-            "mangledName": "$s21TraceSourceScheduling14IdempotencyKeyVyACSScfc",
-            "moduleName": "TraceSourceScheduling",
-            "init_kind": "Designated"
-          },
-          {
-            "kind": "Function",
-            "name": "__derived_struct_equals",
-            "printedName": "__derived_struct_equals(_:_:)",
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "usr": "s:Sb"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "IdempotencyKey",
-                "printedName": "TraceSourceScheduling.IdempotencyKey",
-                "usr": "s:21TraceSourceScheduling14IdempotencyKeyV"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "IdempotencyKey",
-                "printedName": "TraceSourceScheduling.IdempotencyKey",
-                "usr": "s:21TraceSourceScheduling14IdempotencyKeyV"
-              }
-            ],
-            "declKind": "Func",
-            "usr": "s:21TraceSourceScheduling14IdempotencyKeyV23__derived_struct_equalsySbAC_ACtFZ",
-            "mangledName": "$s21TraceSourceScheduling14IdempotencyKeyV23__derived_struct_equalsySbAC_ACtFZ",
-            "moduleName": "TraceSourceScheduling",
-            "static": true,
-            "implicit": true,
-            "declAttributes": [
-              "Implements"
-            ],
-            "funcSelfKind": "NonMutating"
-          },
-          {
-            "kind": "Function",
-            "name": "hash",
-            "printedName": "hash(into:)",
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "Void",
-                "printedName": "()"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "Hasher",
-                "printedName": "Swift.Hasher",
-                "paramValueOwnership": "InOut",
-                "usr": "s:s6HasherV"
-              }
-            ],
-            "declKind": "Func",
-            "usr": "s:21TraceSourceScheduling14IdempotencyKeyV4hash4intoys6HasherVz_tF",
-            "mangledName": "$s21TraceSourceScheduling14IdempotencyKeyV4hash4intoys6HasherVz_tF",
-            "moduleName": "TraceSourceScheduling",
-            "implicit": true,
-            "funcSelfKind": "NonMutating"
-          },
-          {
-            "kind": "Var",
-            "name": "hashValue",
-            "printedName": "hashValue",
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "Int",
-                "printedName": "Swift.Int",
-                "usr": "s:Si"
-              }
-            ],
-            "declKind": "Var",
-            "usr": "s:21TraceSourceScheduling14IdempotencyKeyV9hashValueSivp",
-            "mangledName": "$s21TraceSourceScheduling14IdempotencyKeyV9hashValueSivp",
-            "moduleName": "TraceSourceScheduling",
-            "implicit": true,
-            "accessors": [
-              {
-                "kind": "Accessor",
-                "name": "Get",
-                "printedName": "Get()",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Int",
-                    "printedName": "Swift.Int",
-                    "usr": "s:Si"
-                  }
-                ],
-                "declKind": "Accessor",
-                "usr": "s:21TraceSourceScheduling14IdempotencyKeyV9hashValueSivg",
-                "mangledName": "$s21TraceSourceScheduling14IdempotencyKeyV9hashValueSivg",
-                "moduleName": "TraceSourceScheduling",
-                "implicit": true,
-                "accessorKind": "get"
-              }
-            ]
-          }
-        ],
-        "declKind": "Struct",
-        "usr": "s:21TraceSourceScheduling14IdempotencyKeyV",
-        "mangledName": "$s21TraceSourceScheduling14IdempotencyKeyV",
-        "moduleName": "TraceSourceScheduling",
-        "conformances": [
-          {
-            "kind": "Conformance",
-            "name": "Hashable",
-            "printedName": "Hashable",
-            "usr": "s:SH",
-            "mangledName": "$sSH"
-          },
-          {
-            "kind": "Conformance",
-            "name": "Sendable",
-            "printedName": "Sendable",
-            "usr": "s:s8SendableP",
-            "mangledName": "$ss8SendableP"
-          },
-          {
-            "kind": "Conformance",
-            "name": "Equatable",
-            "printedName": "Equatable",
-            "usr": "s:SQ",
-            "mangledName": "$sSQ"
-          },
-          {
-            "kind": "Conformance",
-            "name": "SendableMetatype",
-            "printedName": "SendableMetatype",
-            "usr": "s:s16SendableMetatypeP",
-            "mangledName": "$ss16SendableMetatypeP"
-          },
-          {
-            "kind": "Conformance",
-            "name": "Copyable",
-            "printedName": "Copyable",
-            "usr": "s:s8CopyableP",
-            "mangledName": "$ss8CopyableP"
-          },
-          {
-            "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          }
-        ]
-      },
-      {
-        "kind": "TypeDecl",
         "name": "MyShiftsState",
         "printedName": "MyShiftsState",
         "children": [
@@ -7832,7 +7441,7 @@
               {
                 "kind": "TypeNominal",
                 "name": "Page",
-                "printedName": "TraceSourceScheduling.Page<TraceSourceScheduling.StaffRequest>",
+                "printedName": "TraceSourceCore.Page<TraceSourceScheduling.StaffRequest>",
                 "children": [
                   {
                     "kind": "TypeNominal",
@@ -7841,7 +7450,7 @@
                     "usr": "s:21TraceSourceScheduling12StaffRequestV"
                   }
                 ],
-                "usr": "s:21TraceSourceScheduling4PageV"
+                "usr": "s:15TraceSourceCore4PageV"
               },
               {
                 "kind": "TypeNominal",
@@ -7860,8 +7469,8 @@
               }
             ],
             "declKind": "Func",
-            "usr": "s:21TraceSourceScheduling0C6ClientC8requests6cursorAA4PageVyAA12StaffRequestVGSSSg_tYaKF",
-            "mangledName": "$s21TraceSourceScheduling0C6ClientC8requests6cursorAA4PageVyAA12StaffRequestVGSSSg_tYaKF",
+            "usr": "s:21TraceSourceScheduling0C6ClientC8requests6cursor0aB4Core4PageVyAA12StaffRequestVGSSSg_tYaKF",
+            "mangledName": "$s21TraceSourceScheduling0C6ClientC8requests6cursor0aB4Core4PageVyAA12StaffRequestVGSSSg_tYaKF",
             "moduleName": "TraceSourceScheduling",
             "declAttributes": [
               "Final"
@@ -7895,14 +7504,14 @@
               {
                 "kind": "TypeNominal",
                 "name": "IdempotencyKey",
-                "printedName": "TraceSourceScheduling.IdempotencyKey",
+                "printedName": "TraceSourceCore.IdempotencyKey",
                 "hasDefaultArg": true,
-                "usr": "s:21TraceSourceScheduling14IdempotencyKeyV"
+                "usr": "s:15TraceSourceCore14IdempotencyKeyV"
               }
             ],
             "declKind": "Func",
-            "usr": "s:21TraceSourceScheduling0C6ClientC12requestLeave8firstDay04lastH03keyAA12StaffRequestVAA08CalendarH0V_AkA14IdempotencyKeyVtYaKF",
-            "mangledName": "$s21TraceSourceScheduling0C6ClientC12requestLeave8firstDay04lastH03keyAA12StaffRequestVAA08CalendarH0V_AkA14IdempotencyKeyVtYaKF",
+            "usr": "s:21TraceSourceScheduling0C6ClientC12requestLeave8firstDay04lastH03keyAA12StaffRequestVAA08CalendarH0V_AK0aB4Core14IdempotencyKeyVtYaKF",
+            "mangledName": "$s21TraceSourceScheduling0C6ClientC12requestLeave8firstDay04lastH03keyAA12StaffRequestVAA08CalendarH0V_AK0aB4Core14IdempotencyKeyVtYaKF",
             "moduleName": "TraceSourceScheduling",
             "declAttributes": [
               "Final",
@@ -7946,7 +7555,7 @@
               {
                 "kind": "TypeNominal",
                 "name": "Page",
-                "printedName": "TraceSourceScheduling.Page<TraceSourceScheduling.SwapOffer>",
+                "printedName": "TraceSourceCore.Page<TraceSourceScheduling.SwapOffer>",
                 "children": [
                   {
                     "kind": "TypeNominal",
@@ -7955,7 +7564,7 @@
                     "usr": "s:21TraceSourceScheduling9SwapOfferV"
                   }
                 ],
-                "usr": "s:21TraceSourceScheduling4PageV"
+                "usr": "s:15TraceSourceCore4PageV"
               },
               {
                 "kind": "TypeNominal",
@@ -7974,8 +7583,8 @@
               }
             ],
             "declKind": "Func",
-            "usr": "s:21TraceSourceScheduling0C6ClientC10swapOffers6cursorAA4PageVyAA9SwapOfferVGSSSg_tYaKF",
-            "mangledName": "$s21TraceSourceScheduling0C6ClientC10swapOffers6cursorAA4PageVyAA9SwapOfferVGSSSg_tYaKF",
+            "usr": "s:21TraceSourceScheduling0C6ClientC10swapOffers6cursor0aB4Core4PageVyAA9SwapOfferVGSSSg_tYaKF",
+            "mangledName": "$s21TraceSourceScheduling0C6ClientC10swapOffers6cursor0aB4Core4PageVyAA9SwapOfferVGSSSg_tYaKF",
             "moduleName": "TraceSourceScheduling",
             "declAttributes": [
               "Final"
@@ -8003,14 +7612,14 @@
               {
                 "kind": "TypeNominal",
                 "name": "IdempotencyKey",
-                "printedName": "TraceSourceScheduling.IdempotencyKey",
+                "printedName": "TraceSourceCore.IdempotencyKey",
                 "hasDefaultArg": true,
-                "usr": "s:21TraceSourceScheduling14IdempotencyKeyV"
+                "usr": "s:15TraceSourceCore14IdempotencyKeyV"
               }
             ],
             "declKind": "Func",
-            "usr": "s:21TraceSourceScheduling0C6ClientC10offerShift2id3keyAA12StaffRequestVSS_AA14IdempotencyKeyVtYaKF",
-            "mangledName": "$s21TraceSourceScheduling0C6ClientC10offerShift2id3keyAA12StaffRequestVSS_AA14IdempotencyKeyVtYaKF",
+            "usr": "s:21TraceSourceScheduling0C6ClientC10offerShift2id3keyAA12StaffRequestVSS_0aB4Core14IdempotencyKeyVtYaKF",
+            "mangledName": "$s21TraceSourceScheduling0C6ClientC10offerShift2id3keyAA12StaffRequestVSS_0aB4Core14IdempotencyKeyVtYaKF",
             "moduleName": "TraceSourceScheduling",
             "declAttributes": [
               "Final",
@@ -8039,14 +7648,14 @@
               {
                 "kind": "TypeNominal",
                 "name": "IdempotencyKey",
-                "printedName": "TraceSourceScheduling.IdempotencyKey",
+                "printedName": "TraceSourceCore.IdempotencyKey",
                 "hasDefaultArg": true,
-                "usr": "s:21TraceSourceScheduling14IdempotencyKeyV"
+                "usr": "s:15TraceSourceCore14IdempotencyKeyV"
               }
             ],
             "declKind": "Func",
-            "usr": "s:21TraceSourceScheduling0C6ClientC13takeSwapOffer2id3keyAA12StaffRequestVSS_AA14IdempotencyKeyVtYaKF",
-            "mangledName": "$s21TraceSourceScheduling0C6ClientC13takeSwapOffer2id3keyAA12StaffRequestVSS_AA14IdempotencyKeyVtYaKF",
+            "usr": "s:21TraceSourceScheduling0C6ClientC13takeSwapOffer2id3keyAA12StaffRequestVSS_0aB4Core14IdempotencyKeyVtYaKF",
+            "mangledName": "$s21TraceSourceScheduling0C6ClientC13takeSwapOffer2id3keyAA12StaffRequestVSS_0aB4Core14IdempotencyKeyVtYaKF",
             "moduleName": "TraceSourceScheduling",
             "declAttributes": [
               "Final",
@@ -8268,7 +7877,7 @@
               {
                 "kind": "TypeNominal",
                 "name": "Page",
-                "printedName": "TraceSourceScheduling.Page<TraceSourceScheduling.TimeEntry>",
+                "printedName": "TraceSourceCore.Page<TraceSourceScheduling.TimeEntry>",
                 "children": [
                   {
                     "kind": "TypeNominal",
@@ -8277,7 +7886,7 @@
                     "usr": "s:21TraceSourceScheduling9TimeEntryV"
                   }
                 ],
-                "usr": "s:21TraceSourceScheduling4PageV"
+                "usr": "s:15TraceSourceCore4PageV"
               },
               {
                 "kind": "TypeNominal",
@@ -8296,8 +7905,8 @@
               }
             ],
             "declKind": "Func",
-            "usr": "s:21TraceSourceScheduling0C6ClientC11timeEntries6cursorAA4PageVyAA9TimeEntryVGSSSg_tYaKF",
-            "mangledName": "$s21TraceSourceScheduling0C6ClientC11timeEntries6cursorAA4PageVyAA9TimeEntryVGSSSg_tYaKF",
+            "usr": "s:21TraceSourceScheduling0C6ClientC11timeEntries6cursor0aB4Core4PageVyAA9TimeEntryVGSSSg_tYaKF",
+            "mangledName": "$s21TraceSourceScheduling0C6ClientC11timeEntries6cursor0aB4Core4PageVyAA9TimeEntryVGSSSg_tYaKF",
             "moduleName": "TraceSourceScheduling",
             "declAttributes": [
               "Final"

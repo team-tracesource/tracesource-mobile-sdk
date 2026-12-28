@@ -9,13 +9,15 @@ import platform.Foundation.NSURLIsExcludedFromBackupKey
 import platform.Foundation.NSUserDomainMask
 import platform.Foundation.numberWithBool
 
-/** The app's own support folder, left out of iCloud and computer backups. */
+/** The folder at [path], or else one in the app's own support folder. Left out of iCloud and computer backups. */
 @OptIn(ExperimentalForeignApi::class)
 @InternalTraceSourceApi
-public fun appStorageFolder(): StorageFolder {
+public fun appStorageFolder(path: String? = null): StorageFolder {
     val files = NSFileManager.defaultManager
-    val support = files.URLsForDirectory(NSApplicationSupportDirectory, NSUserDomainMask).first() as NSURL
-    val folder = support.URLByAppendingPathComponent("tracesource-sdk", isDirectory = true) ?: support
+    val folder = if (path != null) NSURL.fileURLWithPath(path, isDirectory = true) else {
+        val support = files.URLsForDirectory(NSApplicationSupportDirectory, NSUserDomainMask).first() as NSURL
+        support.URLByAppendingPathComponent("tracesource-sdk", isDirectory = true) ?: support
+    }
     files.createDirectoryAtURL(folder, withIntermediateDirectories = true, attributes = null, error = null)
     folder.setResourceValue(NSNumber.numberWithBool(true), forKey = NSURLIsExcludedFromBackupKey, error = null)
     return StorageFolder(folder.path ?: "")

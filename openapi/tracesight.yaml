@@ -1,0 +1,1503 @@
+openapi: 3.1.0
+info:
+  title: TraceSight API
+  version: 0.1.0-draft
+  summary: Compare a photo of an item with a photo of a good one.
+  description: |
+    **This is a design, not a live API.** Nothing in this file answers a call today. Each operation has `x-status`:
+
+    - `exists`: works now, as written here
+    - `needs-change`: code exists, but not in this shape
+    - `new`: not built
+
+    `x-engine` names the inspection engine command behind an operation, when there is one.
+    `x-release: later` is not part of the first release.
+
+    Shared rules (keys, errors, paging, retries, limits, webhooks, test mode, versions) are in `../api.md`.
+    The shared `Access` and `Webhooks` calls (customers, end-user tokens, adding a webhook) are written out in `scheduling.yaml`.
+    The guide to this file is `../tracesight.md`.
+
+    TraceSight looks only at the regions a person has set. It says nothing about the rest of the item.
+    When it is not sure, a person looks. It judges the item, never the person who made it, packed it or took the photo.
+servers:
+  - url: https://api.tracesource.co/api/v1
+    description: Test and live. The key decides which. None of these paths answers there yet.
+security:
+  - serverKey: []
+tags:
+  - name: Photos
+    description: Get an address, then send a normal JPEG to it.
+  - name: Products
+    description: The things you check. The id is yours.
+  - name: Versions
+    description: One photo of a good item, its landmarks and its regions. A version never changes; a new set-up is a new version.
+  - name: Camera
+    description: What a photo has to meet, so the phone can say so before it sends.
+  - name: Checks
+    description: One photo of one item, and what came of it.
+  - name: Training
+    description: Later. Teaching TraceSight from many photos.
+
+paths:
+  /tracesight/uploads:
+    parameters: [{ $ref: '#/components/parameters/CustomerId' }]
+    post:
+      tags: [Photos]
+      operationId: createTraceSightUpload
+      security: [{ serverKey: ['tracesight:write'] }, { endUserToken: ['tracesight:capture'] }]
+      summary: Ask for an upload address
+      description: |
+        Answers with an address that takes one JPEG. Send the file there with `PUT` and the given headers, without your key.
+        Then use its `uploadId`. An upload that nothing uses is deleted after 24 hours.
+      x-status: needs-change
+      x-status-note: The Api makes such addresses today (`Endpoints/Assets/CreatePresignedUploadEndpoint.cs`), but refuses these keys there, sets no size limit and lets the caller choose the bucket.
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewUpload' }
+            example: { contentType: image/jpeg, sizeBytes: 412338 }
+      responses:
+        '201':
+          description: The address.
+          headers: { RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }, RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }, RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UploadAnswer' }
+              example:
+                data:
+                  uploadId: upl_8sK2mQ4v
+                  method: PUT
+                  url: https://uploads.example.com/tracesight/upl_8sK2mQ4v?signature=example
+                  headers: { Content-Type: image/jpeg }
+                  expiresAt: '2027-02-03T09:25:00Z'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '429': { $ref: '#/components/responses/TooMany' }
+
+  /tracesight/products:
+    parameters: [{ $ref: '#/components/parameters/CustomerId' }]
+    get:
+      tags: [Products]
+      operationId: listTraceSightProducts
+      security: [{ serverKey: ['tracesight:read'] }, { endUserToken: ['tracesight:capture'] }, { endUserToken: ['tracesight:review'] }]
+      summary: List products
+      x-status: new
+      parameters:
+        - { $ref: '#/components/parameters/Cursor' }
+        - { $ref: '#/components/parameters/Limit' }
+      responses:
+        '200':
+          description: A page of products.
+          headers: { RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }, RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }, RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductPage' }
+              example:
+                data:
+                  items:
+                    - { productId: control-board-a, name: Control board A, versionInUse: 1, waitingForReview: 1, createdAt: '2027-02-01T08:00:00Z' }
+                  nextCursor: null
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooMany' }
+
+  /tracesight/products/{productId}:
+    parameters: [{ $ref: '#/components/parameters/ProductId' }, { $ref: '#/components/parameters/CustomerId' }]
+    put:
+      tags: [Products]
+      operationId: putTraceSightProduct
+      security: [{ serverKey: ['tracesight:write'] }]
+      summary: Add or rename a product
+      description: |
+        The id is yours. Sending it twice is safe, so it needs no `Idempotency-Key`. If the design of the item changes so that
+        old photos no longer fit, add a new product.
+      x-status: needs-change
+      x-status-note: The engine keeps products, but only with lowercase ids and a revision, and without a name. No public address calls it.
+      x-engine: inspect_product_add
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductInput' }
+            example: { name: Control board A }
+      responses:
+        '200':
+          description: Saved.
+          headers: { RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }, RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }, RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductAnswer' }
+              example:
+                data: { productId: control-board-a, name: Control board A, versionInUse: null, waitingForReview: 0, createdAt: '2027-02-01T08:00:00Z' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '429': { $ref: '#/components/responses/TooMany' }
+    get:
+      tags: [Products]
+      operationId: getTraceSightProduct
+      security: [{ serverKey: ['tracesight:read'] }, { endUserToken: ['tracesight:capture'] }, { endUserToken: ['tracesight:review'] }]
+      summary: Read a product
+      x-status: new
+      responses:
+        '200':
+          description: The product.
+          headers: { RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }, RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }, RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductAnswer' }
+              example:
+                data: { productId: control-board-a, name: Control board A, versionInUse: 1, waitingForReview: 1, createdAt: '2027-02-01T08:00:00Z' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooMany' }
+
+  /tracesight/products/{productId}/versions:
+    parameters: [{ $ref: '#/components/parameters/ProductId' }, { $ref: '#/components/parameters/CustomerId' }]
+    get:
+      tags: [Versions]
+      operationId: listTraceSightVersions
+      security: [{ serverKey: ['tracesight:read'] }]
+      summary: List versions
+      x-status: needs-change
+      x-engine: inspect_reference_status
+      parameters:
+        - { $ref: '#/components/parameters/Cursor' }
+        - { $ref: '#/components/parameters/Limit' }
+      responses:
+        '200':
+          description: A page of versions, newest first, without their set-up.
+          headers: { RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }, RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }, RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VersionPage' }
+              example:
+                data:
+                  items:
+                    - { number: 1, status: in_use, createdAt: '2027-02-01T08:30:00Z', confirmedBy: staff-204, confirmedAt: '2027-02-01T08:41:00Z' }
+                  nextCursor: null
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooMany' }
+    post:
+      tags: [Versions]
+      operationId: createTraceSightVersion
+      security: [{ serverKey: ['tracesight:write'] }]
+      summary: Set up a version
+      description: |
+        Send the whole set-up at once: one photo of a good item, at least 5 landmarks, the regions, at least 2 more photos of
+        good items, and at least 2 examples you know the answer to. At least one example must be a faulty item.
+
+        All photos must be the same size as the good photo. Nothing is kept when an example comes out differently from what
+        you said: the answer is 422 `EXAMPLES_DISAGREE` and names them.
+
+        The new version is a `draft`. It checks nothing until a person turns it on.
+      x-status: needs-change
+      x-status-note: The engine does this today with raw pixels and whole-pixel boxes. It takes no JPEG.
+      x-engine: inspect_reference_add
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewVersion' }
+            examples:
+              board:
+                summary: Three wires, one fuse and one dial
+                value:
+                  goodPhoto: upl_good0001
+                  landmarks:
+                    - { landmarkId: hole-top-left, kind: hole, box: { x: 0.04, y: 0.05, width: 0.04, height: 0.053 } }
+                    - { landmarkId: hole-top-right, kind: hole, box: { x: 0.92, y: 0.05, width: 0.04, height: 0.053 } }
+                    - { landmarkId: hole-bottom-left, kind: hole, box: { x: 0.04, y: 0.89, width: 0.04, height: 0.053 } }
+                    - { landmarkId: hole-bottom-right, kind: hole, box: { x: 0.92, y: 0.89, width: 0.04, height: 0.053 } }
+                    - { landmarkId: logo, kind: print, box: { x: 0.46, y: 0.06, width: 0.1, height: 0.06 } }
+                  regions:
+                    - regionId: wires-left
+                      name: Left connector
+                      box: { x: 0.2, y: 0.55, width: 0.12, height: 0.2 }
+                      check: { type: colours, expected: [brown, white, green], wiresRun: down, source: Drawing 12 rev B }
+                    - regionId: fuse
+                      name: Fuse
+                      box: { x: 0.44, y: 0.3, width: 0.08, height: 0.1 }
+                      check: { type: present }
+                    - regionId: mode-dial
+                      name: Mode dial
+                      box: { x: 0.65, y: 0.55, width: 0.12, height: 0.16 }
+                      check:
+                        type: dial
+                        positions: [{ label: '0', angle: 0 }, { label: '1', angle: 90 }, { label: '2', angle: 180 }, { label: '3', angle: 270 }]
+                        expected: '1'
+                        shownOnGoodPhoto: '1'
+                        turnsAroundCentre: true
+                        source: Drawing 12 rev B
+                  goodPhotos: [upl_good0002, upl_good0003]
+                  examples:
+                    - { photo: upl_known001, expected: pass }
+                    - { photo: upl_known002, expected: fail }
+      responses:
+        '201':
+          description: A draft version.
+          headers: { RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }, RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }, RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VersionAnswer' }
+              example:
+                data:
+                  number: 1
+                  status: draft
+                  createdAt: '2027-02-01T08:30:00Z'
+                  confirmedBy: null
+                  confirmedAt: null
+                  photoSize: { width: 1600, height: 1200 }
+                  goodPhoto: { url: 'https://photos.example.com/good?signature=example', expiresAt: '2027-02-01T08:45:00Z' }
+                  landmarks:
+                    - { landmarkId: hole-top-left, kind: hole, box: { x: 0.04, y: 0.05, width: 0.04, height: 0.053 } }
+                    - { landmarkId: hole-top-right, kind: hole, box: { x: 0.92, y: 0.05, width: 0.04, height: 0.053 } }
+                    - { landmarkId: hole-bottom-left, kind: hole, box: { x: 0.04, y: 0.89, width: 0.04, height: 0.053 } }
+                    - { landmarkId: hole-bottom-right, kind: hole, box: { x: 0.92, y: 0.89, width: 0.04, height: 0.053 } }
+                    - { landmarkId: logo, kind: print, box: { x: 0.46, y: 0.06, width: 0.1, height: 0.06 } }
+                  regions:
+                    - regionId: wires-left
+                      name: Left connector
+                      box: { x: 0.2, y: 0.55, width: 0.12, height: 0.2 }
+                      check: { type: colours, expected: [brown, white, green], wiresRun: down, source: Drawing 12 rev B }
+                    - regionId: fuse
+                      name: Fuse
+                      box: { x: 0.44, y: 0.3, width: 0.08, height: 0.1 }
+                      check: { type: present }
+                    - regionId: mode-dial
+                      name: Mode dial
+                      box: { x: 0.65, y: 0.55, width: 0.12, height: 0.16 }
+                      check:
+                        type: dial
+                        positions: [{ label: '0', angle: 0 }, { label: '1', angle: 90 }, { label: '2', angle: 180 }, { label: '3', angle: 270 }]
+                        expected: '1'
+                        shownOnGoodPhoto: '1'
+                        turnsAroundCentre: true
+                        source: Drawing 12 rev B
+                  examples:
+                    - { expected: pass, result: pass }
+                    - { expected: fail, result: fail }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422':
+          description: Something in the set-up is wrong, or an example came out differently.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorAnswer' }
+              examples:
+                landmarks:
+                  summary: Too few landmarks
+                  value:
+                    error:
+                      code: VALIDATION_FAILED
+                      message: The set-up is not complete.
+                      requestId: req_5f2
+                      errors: [{ path: landmarks, code: TOO_FEW, message: Give 5 to 12 landmarks. You gave 3. }]
+                examples:
+                  summary: An example disagrees
+                  value:
+                    error:
+                      code: EXAMPLES_DISAGREE
+                      message: An example did not come out as you said.
+                      requestId: req_5f3
+                      errors: [{ path: 'examples[1]', code: EXAMPLE_DISAGREES, message: You said fail. TraceSight said review. }]
+        '429': { $ref: '#/components/responses/TooMany' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /tracesight/products/{productId}/versions/{version}:
+    parameters:
+      - { $ref: '#/components/parameters/ProductId' }
+      - { $ref: '#/components/parameters/CustomerId' }
+      - { $ref: '#/components/parameters/VersionNumber' }
+    get:
+      tags: [Versions]
+      operationId: getTraceSightVersion
+      security: [{ serverKey: ['tracesight:read'] }]
+      summary: Read a version with its set-up
+      x-status: needs-change
+      x-status-note: The engine lists versions, but its answer leaves out the boxes and the photo.
+      x-engine: inspect_reference_status
+      responses:
+        '200':
+          description: The version.
+          headers: { RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }, RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }, RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VersionAnswer' }
+              example:
+                data:
+                  number: 1
+                  status: in_use
+                  createdAt: '2027-02-01T08:30:00Z'
+                  confirmedBy: staff-204
+                  confirmedAt: '2027-02-01T08:41:00Z'
+                  photoSize: { width: 1600, height: 1200 }
+                  goodPhoto: { url: 'https://photos.example.com/good?signature=example', expiresAt: '2027-02-01T08:45:00Z' }
+                  landmarks:
+                    - { landmarkId: hole-top-left, kind: hole, box: { x: 0.04, y: 0.05, width: 0.04, height: 0.053 } }
+                    - { landmarkId: hole-top-right, kind: hole, box: { x: 0.92, y: 0.05, width: 0.04, height: 0.053 } }
+                    - { landmarkId: hole-bottom-left, kind: hole, box: { x: 0.04, y: 0.89, width: 0.04, height: 0.053 } }
+                    - { landmarkId: hole-bottom-right, kind: hole, box: { x: 0.92, y: 0.89, width: 0.04, height: 0.053 } }
+                    - { landmarkId: logo, kind: print, box: { x: 0.46, y: 0.06, width: 0.1, height: 0.06 } }
+                  regions:
+                    - regionId: wires-left
+                      name: Left connector
+                      box: { x: 0.2, y: 0.55, width: 0.12, height: 0.2 }
+                      check: { type: colours, expected: [brown, white, green], wiresRun: down, source: Drawing 12 rev B }
+                    - regionId: fuse
+                      name: Fuse
+                      box: { x: 0.44, y: 0.3, width: 0.08, height: 0.1 }
+                      check: { type: present }
+                    - regionId: mode-dial
+                      name: Mode dial
+                      box: { x: 0.65, y: 0.55, width: 0.12, height: 0.16 }
+                      check:
+                        type: dial
+                        positions: [{ label: '0', angle: 0 }, { label: '1', angle: 90 }, { label: '2', angle: 180 }, { label: '3', angle: 270 }]
+                        expected: '1'
+                        shownOnGoodPhoto: '1'
+                        turnsAroundCentre: true
+                        source: Drawing 12 rev B
+                  examples:
+                    - { expected: pass, result: pass }
+                    - { expected: fail, result: fail }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooMany' }
+
+  /tracesight/products/{productId}/versions/{version}/use:
+    parameters:
+      - { $ref: '#/components/parameters/ProductId' }
+      - { $ref: '#/components/parameters/CustomerId' }
+      - { $ref: '#/components/parameters/VersionNumber' }
+    post:
+      tags: [Versions]
+      operationId: useTraceSightVersion
+      security: [{ serverKey: ['tracesight:write'] }]
+      summary: Turn a version on
+      description: |
+        A person confirms the regions, and new checks use this version. The one before becomes `older`.
+        Use an older version's number to go back to it. Turning on the version in use changes nothing.
+      x-status: needs-change
+      x-status-note: The engine confirms a draft and then uses the newest confirmed version. Going back needs the server to remember which version is in use and name it on each check.
+      x-engine: inspect_reference_confirm
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UseVersion' }
+            example: { confirmedBy: staff-204 }
+      responses:
+        '200':
+          description: The version, now in use.
+          headers: { RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }, RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }, RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VersionSummaryAnswer' }
+              example:
+                data: { number: 1, status: in_use, createdAt: '2027-02-01T08:30:00Z', confirmedBy: staff-204, confirmedAt: '2027-02-01T08:41:00Z' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '429': { $ref: '#/components/responses/TooMany' }
+
+  /tracesight/products/{productId}/camera:
+    parameters: [{ $ref: '#/components/parameters/ProductId' }, { $ref: '#/components/parameters/CustomerId' }]
+    get:
+      tags: [Camera]
+      operationId: getTraceSightCamera
+      security: [{ serverKey: ['tracesight:read'] }, { endUserToken: ['tracesight:capture'] }, { endUserToken: ['tracesight:review'] }]
+      summary: Read what a photo has to meet
+      description: |
+        Read this when the camera opens. Scale the photo to `photoSize` first, then measure it, then send it.
+        The limits belong to the version in use. The server measures again and has the last word.
+      x-status: new
+      x-status-note: The engine stores these limits with each version, but no command returns them on their own.
+      responses:
+        '200':
+          description: The size, the limits, the outline and a link to the good photo.
+          headers: { RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }, RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }, RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CameraAnswer' }
+              example:
+                data:
+                  version: 1
+                  photoSize: { width: 1600, height: 1200 }
+                  limits:
+                    blurMinVariance: 100
+                    glareLevel: 250
+                    glareMaxShare: 0.01
+                    exposureMin: 25
+                    exposureMax: 230
+                    framingContrast: 25
+                    framingMinMargin: 0.01
+                    framingMinIou: 0.5
+                    guide: { x: 0.04, y: 0.05, width: 0.92, height: 0.893 }
+                  goodPhoto: { url: 'https://photos.example.com/good?signature=example', expiresAt: '2027-02-01T08:45:00Z' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: No version is in use yet.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorAnswer' }
+              example: { error: { code: NO_VERSION_IN_USE, message: Turn on a version first., requestId: req_5f4 } }
+        '429': { $ref: '#/components/responses/TooMany' }
+
+  /tracesight/products/{productId}/checks:
+    parameters: [{ $ref: '#/components/parameters/ProductId' }, { $ref: '#/components/parameters/CustomerId' }]
+    get:
+      tags: [Checks]
+      operationId: listTraceSightChecks
+      security: [{ serverKey: ['tracesight:read'] }, { endUserToken: ['tracesight:review'] }]
+      summary: List checks
+      description: Newest first. Use `waiting=true` for the ones a person still has to look at.
+      x-status: needs-change
+      x-status-note: The engine returns only the latest few checks, without filters.
+      x-engine: inspect_reference_status
+      parameters:
+        - { name: itemId, in: query, description: Your id for the item., schema: { $ref: '#/components/schemas/PartnerId' } }
+        - { name: result, in: query, schema: { $ref: '#/components/schemas/Result' } }
+        - { name: waiting, in: query, description: Only checks with result `review` and no decision., schema: { type: boolean, default: false } }
+        - { name: from, in: query, description: Checked at or after this time., schema: { type: string, format: date-time } }
+        - { name: to, in: query, description: Checked before this time., schema: { type: string, format: date-time } }
+        - { $ref: '#/components/parameters/Cursor' }
+        - { $ref: '#/components/parameters/Limit' }
+      responses:
+        '200':
+          description: A page of checks, without photo links.
+          headers: { RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }, RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }, RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CheckPage' }
+              example:
+                data:
+                  items:
+                    - { checkId: chk_9Lp4, productId: control-board-a, version: 1, itemId: SN-20420, status: completed, result: review, finalResult: null, mode: live, createdAt: '2027-02-03T09:12:02Z', finishedAt: '2027-02-03T09:12:03Z' }
+                  nextCursor: null
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '429': { $ref: '#/components/responses/TooMany' }
+    post:
+      tags: [Checks]
+      operationId: createTraceSightCheck
+      security: [{ serverKey: ['tracesight:write'] }, { endUserToken: ['tracesight:capture'] }]
+      summary: Check a photo
+      description: |
+        Waits up to 10 seconds. `201` means the check is finished. `202` means it is still `running`: read it again, or wait
+        for the webhook. The body has the same shape both times.
+
+        Send the same `Idempotency-Key` when you retry the same photo. You get the first check back.
+
+        With a test key, four item ids always give the same answer and do not need the engine: `test-pass`, `test-fail`,
+        `test-review` and `test-retake`. Any other item id is really checked.
+      x-status: needs-change
+      x-status-note: The engine checks a photo sent as raw pixels, for staff only.
+      x-engine: inspect_unit_check
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewCheck' }
+            example: { photo: upl_8sK2mQ4v, itemId: SN-20418 }
+      responses:
+        '201':
+          description: Finished.
+          headers: { RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }, RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }, RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CheckAnswer' }
+              examples:
+                pass: { $ref: '#/components/examples/CheckPass' }
+                fail: { $ref: '#/components/examples/CheckFail' }
+                review: { $ref: '#/components/examples/CheckReview' }
+                retake: { $ref: '#/components/examples/CheckRetake' }
+        '202':
+          description: Still checking.
+          headers: { RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }, RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }, RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CheckAnswer' }
+              examples:
+                checking: { $ref: '#/components/examples/CheckChecking' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '429': { $ref: '#/components/responses/TooMany' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /tracesight/products/{productId}/checks/{checkId}:
+    parameters:
+      - { $ref: '#/components/parameters/ProductId' }
+      - { $ref: '#/components/parameters/CustomerId' }
+      - { $ref: '#/components/parameters/CheckId' }
+    get:
+      tags: [Checks]
+      operationId: getTraceSightCheck
+      security: [{ serverKey: ['tracesight:read'] }, { endUserToken: ['tracesight:capture'] }, { endUserToken: ['tracesight:review'] }]
+      summary: Read a check
+      description: Includes a short-lived link to the photo.
+      x-status: needs-change
+      x-status-note: The engine can read one stored report, but only for its own chat, and it keeps no whole photo.
+      responses:
+        '200':
+          description: The check.
+          headers: { RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }, RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }, RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CheckAnswer' }
+              examples:
+                review: { $ref: '#/components/examples/CheckReview' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooMany' }
+    delete:
+      tags: [Checks]
+      operationId: deleteTraceSightCheck
+      security: [{ serverKey: ['tracesight:write'] }]
+      summary: Delete a check and its photo
+      description: Removes the check, the photo and every cut-out of it.
+      x-status: new
+      x-status-note: The engine cannot delete checks or stored cut-outs today.
+      responses:
+        '204':
+          description: Deleted.
+          headers: { RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }, RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }, RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooMany' }
+
+  /tracesight/products/{productId}/checks/{checkId}/decision:
+    parameters:
+      - { $ref: '#/components/parameters/ProductId' }
+      - { $ref: '#/components/parameters/CustomerId' }
+      - { $ref: '#/components/parameters/CheckId' }
+    post:
+      tags: [Checks]
+      operationId: decideTraceSightCheck
+      security: [{ serverKey: ['tracesight:write'] }, { endUserToken: ['tracesight:review'] }]
+      summary: Save a person's decision
+      description: |
+        For a check that waits for a person, or to correct a `pass` or `fail`. The decision covers the whole item, so show every
+        region that is not right before asking. `result` keeps what TraceSight said; `finalResult` becomes the decision.
+
+        A check takes one decision. A `retake` takes none: take the photo again.
+      x-status: new
+      x-status-note: The engine has no command that stores a decision.
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewDecision' }
+            example: { decision: pass, decidedBy: staff-204, note: Only a reflection }
+      responses:
+        '200':
+          description: The check with its decision.
+          headers: { RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }, RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }, RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CheckAnswer' }
+              examples:
+                decided: { $ref: '#/components/examples/CheckDecided' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: It was already decided, or it cannot be decided.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorAnswer' }
+              example: { error: { code: CHECK_ALREADY_DECIDED, message: Someone has already decided this check., requestId: req_5f5 } }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '429': { $ref: '#/components/responses/TooMany' }
+
+  /tracesight/products/{productId}/training-photos:
+    parameters: [{ $ref: '#/components/parameters/ProductId' }, { $ref: '#/components/parameters/CustomerId' }]
+    post:
+      tags: [Training]
+      operationId: addTraceSightTrainingPhoto
+      security: [{ serverKey: ['tracesight:write'] }]
+      summary: Add a photo to learn from
+      description: Say what it shows. Give every photo of the same item the same `itemId`, so one item is never both learned from and tested on.
+      x-status: new
+      x-release: later
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewTrainingPhoto' }
+            example: { photo: upl_train001, itemId: SN-19002, batch: week-05, shows: fault, fault: dent }
+      responses:
+        '201':
+          description: Added.
+          headers: { RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }, RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }, RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TrainingPhotoAnswer' }
+              example: { data: { trainingPhotoId: tph_61, itemId: SN-19002, batch: week-05, shows: fault, fault: dent } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '429': { $ref: '#/components/responses/TooMany' }
+
+  /tracesight/products/{productId}/training-runs:
+    parameters: [{ $ref: '#/components/parameters/ProductId' }, { $ref: '#/components/parameters/CustomerId' }]
+    post:
+      tags: [Training]
+      operationId: startTraceSightTraining
+      security: [{ serverKey: ['tracesight:write'] }]
+      summary: Start a training run
+      description: The test batch is kept back and never learned from. A finished run makes a draft version. A person still has to turn it on.
+      x-status: needs-change
+      x-status-note: The engine trains and scores from a scheduled job. No command starts one from outside, and a trained model cannot check a photo yet.
+      x-engine: ih_train
+      x-release: later
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewTrainingRun' }
+            example: { testBatch: week-06 }
+      responses:
+        '202':
+          description: Waiting to start.
+          headers: { RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }, RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }, RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TrainingRunAnswer' }
+              example: { data: { runId: trn_9, status: queued, testBatch: week-06, version: null, score: null, failure: null, createdAt: '2027-05-01T10:00:00Z' } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '429': { $ref: '#/components/responses/TooMany' }
+
+  /tracesight/products/{productId}/training-runs/{runId}:
+    parameters:
+      - { $ref: '#/components/parameters/ProductId' }
+      - { $ref: '#/components/parameters/CustomerId' }
+      - { $ref: '#/components/parameters/RunId' }
+    get:
+      tags: [Training]
+      operationId: getTraceSightTraining
+      security: [{ serverKey: ['tracesight:read'] }]
+      summary: Read a training run
+      x-status: needs-change
+      x-release: later
+      responses:
+        '200':
+          description: The run. The score is in counts, so you can always see how many items it stands on.
+          headers: { RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }, RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }, RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TrainingRunAnswer' }
+              example:
+                data:
+                  runId: trn_9
+                  status: completed
+                  testBatch: week-06
+                  version: 4
+                  score: { faults: 40, missed: 6, good: 60, stoppedByMistake: 1, asked: 9 }
+                  failure: null
+                  createdAt: '2027-05-01T10:00:00Z'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooMany' }
+
+  /tracesight/products/{productId}/training-runs/{runId}/stop:
+    parameters:
+      - { $ref: '#/components/parameters/ProductId' }
+      - { $ref: '#/components/parameters/CustomerId' }
+      - { $ref: '#/components/parameters/RunId' }
+    post:
+      tags: [Training]
+      operationId: stopTraceSightTraining
+      security: [{ serverKey: ['tracesight:write'] }]
+      summary: Stop a training run
+      x-status: new
+      x-release: later
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      responses:
+        '200':
+          description: The run, stopped.
+          headers: { RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }, RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }, RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TrainingRunAnswer' }
+              example: { data: { runId: trn_9, status: stopped, testBatch: week-06, version: null, score: null, failure: null, createdAt: '2027-05-01T10:00:00Z' } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/TooMany' }
+
+webhooks:
+  check.completed:
+    post:
+      operationId: onCheckCompleted
+      security: []
+      summary: A check is finished
+      description: Sent for every result, also a retake. Read the check for the result.
+      x-status: needs-change
+      x-status-note: Signing, 8 attempts and the delivery log exist for forms (`Services/Webhooks/`). They belong to one form and know one event.
+      parameters:
+        - { $ref: '#/components/parameters/WebhookId' }
+        - { $ref: '#/components/parameters/WebhookTimestamp' }
+        - { $ref: '#/components/parameters/WebhookSignature' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CheckEvent' }
+            example: { id: evt_41, type: check.completed, createdAt: '2027-02-03T09:10:03Z', mode: live, customerId: customer-12, data: { productId: control-board-a, checkId: chk_7Rw2 } }
+      responses:
+        '204': { description: Any 2xx answer means you have it. }
+  check.failed:
+    post:
+      operationId: onCheckFailed
+      security: []
+      summary: A check broke
+      description: TraceSight could not finish. It says nothing about the item. Send the photo again as a new check.
+      x-status: needs-change
+      x-status-note: Signing, 8 attempts and the delivery log exist for forms (`Services/Webhooks/`). They belong to one form and know one event.
+      parameters:
+        - { $ref: '#/components/parameters/WebhookId' }
+        - { $ref: '#/components/parameters/WebhookTimestamp' }
+        - { $ref: '#/components/parameters/WebhookSignature' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CheckEvent' }
+            example: { id: evt_41, type: check.failed, createdAt: '2027-02-03T09:10:03Z', mode: live, customerId: customer-12, data: { productId: control-board-a, checkId: chk_7Rw2 } }
+      responses:
+        '204': { description: Any 2xx answer means you have it. }
+  check.decided:
+    post:
+      operationId: onCheckDecided
+      security: []
+      summary: A person has decided a check
+      description: Read the check for the decision.
+      x-status: needs-change
+      x-status-note: Signing, 8 attempts and the delivery log exist for forms (`Services/Webhooks/`). They belong to one form and know one event.
+      parameters:
+        - { $ref: '#/components/parameters/WebhookId' }
+        - { $ref: '#/components/parameters/WebhookTimestamp' }
+        - { $ref: '#/components/parameters/WebhookSignature' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CheckEvent' }
+            example: { id: evt_41, type: check.decided, createdAt: '2027-02-03T09:10:03Z', mode: live, customerId: customer-12, data: { productId: control-board-a, checkId: chk_7Rw2 } }
+      responses:
+        '204': { description: Any 2xx answer means you have it. }
+
+components:
+  securitySchemes:
+    serverKey:
+      type: http
+      scheme: bearer
+      description: Your secret key. Only on your server, never in an app. New. The list on each call shows the scope it needs.
+    endUserToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        A 15-minute token for one person, which your server asks for (`createEndUserToken`). The only thing a phone may hold. New.
+        `tracesight:capture` takes photos and starts checks. `tracesight:review` also lists checks and decides them.
+
+  parameters:
+    CustomerId:
+      name: customerId
+      in: query
+      description: Your customer. Needed with your server key. Leave it out with an end-user token, which already names the customer.
+      schema: { $ref: '#/components/schemas/PartnerId' }
+      example: customer-12
+    ProductId: { name: productId, in: path, required: true, description: Your id for the product., schema: { $ref: '#/components/schemas/PartnerId' } }
+    VersionNumber: { name: version, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    CheckId: { name: checkId, in: path, required: true, schema: { type: string, pattern: '^[\w-]{1,64}$' } }
+    RunId: { name: runId, in: path, required: true, schema: { type: string, pattern: '^[\w-]{1,64}$' } }
+    Cursor: { name: cursor, in: query, description: The `nextCursor` of the page before., schema: { type: string } }
+    Limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: A new random value, such as a UUID, for each thing you want done once. Send the same value when you retry. We remember it for 24 hours.
+      schema: { type: string, minLength: 8, maxLength: 100 }
+      example: 4f0c6b52-1c1e-4d0b-9a55-0a5e3f1c2d10
+    WebhookId: { name: webhook-id, in: header, required: true, description: The same on every retry. Use it to skip repeats., schema: { type: string } }
+    WebhookTimestamp: { name: webhook-timestamp, in: header, required: true, description: Unix seconds., schema: { type: string } }
+    WebhookSignature: { name: webhook-signature, in: header, required: true, description: "`v1,` and the base64 HMAC-SHA256 of `id.timestamp.body`.", schema: { type: string } }
+
+  headers:
+    RateLimitLimit: { description: Calls allowed in this window., schema: { type: integer }, example: 600 }
+    RateLimitRemaining: { description: Calls left in this window., schema: { type: integer }, example: 598 }
+    RateLimitReset: { description: Seconds until the window starts again., schema: { type: integer }, example: 41 }
+    RetryAfter: { description: Seconds to wait., schema: { type: integer }, example: 12 }
+
+  responses:
+    BadRequest:
+      description: The JSON cannot be read, or a needed header is missing.
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorAnswer' }, example: { error: { code: IDEMPOTENCY_KEY_REQUIRED, message: Send an Idempotency-Key header with this request., requestId: req_5ee } } } }
+    Forbidden:
+      description: The key or token is fine but not allowed to do this.
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorAnswer' }, example: { error: { code: FORBIDDEN, message: 'This token needs the scope tracesight:review.', requestId: req_5ef } } } }
+    Unauthorized:
+      description: The key or token is missing, wrong or expired.
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorAnswer' }, example: { error: { code: TOKEN_EXPIRED, message: This token has expired., requestId: req_5f0 } } } }
+    NotFound:
+      description: It does not exist, or it is not yours.
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorAnswer' }, example: { error: { code: NOT_FOUND, message: There is no such check., requestId: req_5f1 } } } }
+    Conflict:
+      description: It clashes with something that is already there.
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorAnswer' }, example: { error: { code: IDEMPOTENCY_KEY_REUSED, message: This key was used with a different body., requestId: req_5f6 } } } }
+    Invalid:
+      description: Something in the request is wrong.
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorAnswer' }, example: { error: { code: VALIDATION_FAILED, message: The photo was not found., requestId: req_5f7, errors: [{ path: photo, code: UPLOAD_NOT_FOUND, message: Send the photo to its address first. }] } } } }
+    TooMany:
+      description: Too many calls. Wait for `Retry-After` seconds.
+      headers: { Retry-After: { $ref: '#/components/headers/RetryAfter' } }
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorAnswer' }, example: { error: { code: RATE_LIMIT_EXCEEDED, message: Too many calls. Try again in 12 seconds., requestId: req_5f8 } } } }
+    Unavailable:
+      description: The engine cannot be reached. Retry with the same key.
+      headers: { Retry-After: { $ref: '#/components/headers/RetryAfter' } }
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorAnswer' }, example: { error: { code: SERVICE_UNAVAILABLE, message: TraceSight is not answering. Try again soon., requestId: req_5f9 } } } }
+
+  schemas:
+    PartnerId: { type: string, minLength: 1, maxLength: 100, pattern: '^[A-Za-z0-9._:-]+$', description: Your own id. Never use an email address or a personal number. }
+    SetupId: { type: string, pattern: '^[a-z0-9][a-z0-9_-]{0,47}$' }
+    UploadId: { type: string, pattern: '^[\w-]{1,64}$', description: The id of an upload you have sent. }
+
+    Box:
+      type: object
+      description: A place in the photo, in shares of its width and height, from the top left.
+      required: [x, y, width, height]
+      additionalProperties: false
+      properties:
+        x: { type: number, minimum: 0, maximum: 1 }
+        y: { type: number, minimum: 0, maximum: 1 }
+        width: { type: number, exclusiveMinimum: 0, maximum: 1 }
+        height: { type: number, exclusiveMinimum: 0, maximum: 1 }
+    Size:
+      type: object
+      required: [width, height]
+      properties:
+        width: { type: integer, minimum: 64 }
+        height: { type: integer, minimum: 64 }
+    PhotoLink:
+      type: object
+      description: A link to a photo. It stops working at `expiresAt`; read the object again for a new one.
+      required: [url, expiresAt]
+      properties:
+        url: { type: string, format: uri }
+        expiresAt: { type: string, format: date-time }
+
+    NewUpload:
+      type: object
+      required: [contentType, sizeBytes]
+      additionalProperties: false
+      properties:
+        contentType: { type: string, const: image/jpeg }
+        sizeBytes: { type: integer, minimum: 1, maximum: 10485760, description: At most 10 MB. }
+    Upload:
+      type: object
+      required: [uploadId, method, url, headers, expiresAt]
+      properties:
+        uploadId: { $ref: '#/components/schemas/UploadId' }
+        method: { type: string, const: PUT }
+        url: { type: string, format: uri }
+        headers: { type: object, additionalProperties: { type: string } }
+        expiresAt: { type: string, format: date-time }
+    UploadAnswer: { type: object, required: [data], properties: { data: { $ref: '#/components/schemas/Upload' } } }
+
+    ProductInput:
+      type: object
+      required: [name]
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+    Product:
+      type: object
+      required: [productId, name, versionInUse, waitingForReview, createdAt]
+      properties:
+        productId: { $ref: '#/components/schemas/PartnerId' }
+        name: { type: string }
+        versionInUse: { type: [integer, 'null'], description: Null until a person turns one on. }
+        waitingForReview: { type: integer, minimum: 0 }
+        createdAt: { type: string, format: date-time }
+    ProductAnswer: { type: object, required: [data], properties: { data: { $ref: '#/components/schemas/Product' } } }
+    ProductPage:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [items, nextCursor]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/Product' } }
+            nextCursor: { type: [string, 'null'] }
+
+    Landmark:
+      type: object
+      description: Something fixed that is easy to find again. TraceSight lines each photo up with these. Spread them out; never put them all along one edge.
+      required: [landmarkId, kind, box]
+      additionalProperties: false
+      properties:
+        landmarkId: { $ref: '#/components/schemas/SetupId' }
+        kind: { type: string, enum: [hole, corner, print, target] }
+        box: { $ref: '#/components/schemas/Box' }
+    Region:
+      type: object
+      description: One place to look at, and what should be right there.
+      required: [regionId, name, box, check]
+      additionalProperties: false
+      properties:
+        regionId: { $ref: '#/components/schemas/SetupId' }
+        name: { type: string, minLength: 1, maxLength: 80 }
+        box: { $ref: '#/components/schemas/Box' }
+        check: { $ref: '#/components/schemas/RegionCheck' }
+    RegionCheck:
+      oneOf:
+        - { $ref: '#/components/schemas/ColoursCheck' }
+        - { $ref: '#/components/schemas/PresentCheck' }
+        - { $ref: '#/components/schemas/UprightCheck' }
+        - { $ref: '#/components/schemas/PositionCheck' }
+        - { $ref: '#/components/schemas/DialCheck' }
+      discriminator:
+        propertyName: type
+        mapping:
+          colours: '#/components/schemas/ColoursCheck'
+          present: '#/components/schemas/PresentCheck'
+          upright: '#/components/schemas/UprightCheck'
+          position: '#/components/schemas/PositionCheck'
+          dial: '#/components/schemas/DialCheck'
+    ColoursCheck:
+      type: object
+      description: One row of wires in a connector, in the right order. The colours are measured on the good photo.
+      required: [type, expected, wiresRun, source]
+      additionalProperties: false
+      properties:
+        type: { type: string, const: colours }
+        expected:
+          type: array
+          description: From left to right, or from top to bottom. Use `empty` for a place with no wire.
+          minItems: 1
+          maxItems: 16
+          items: { $ref: '#/components/schemas/SetupId' }
+        wiresRun: { type: string, enum: [down, up, left, right], description: Which way the wires leave the connector. }
+        source: { type: string, minLength: 1, maxLength: 200, description: Where the right order comes from, such as a drawing. }
+        spots:
+          type: array
+          description: Where to read each colour, in the same order. Leave out to have them spaced evenly.
+          minItems: 1
+          maxItems: 16
+          items: { $ref: '#/components/schemas/Box' }
+    PresentCheck:
+      type: object
+      description: The thing is there and looks like the one in the good photo.
+      required: [type]
+      additionalProperties: false
+      properties: { type: { type: string, const: present } }
+    UprightCheck:
+      type: object
+      description: It is not upside down. This finds a half turn only.
+      required: [type]
+      additionalProperties: false
+      properties: { type: { type: string, const: upright } }
+    PositionCheck:
+      type: object
+      description: It is in the same place as in the good photo.
+      required: [type]
+      additionalProperties: false
+      properties:
+        type: { type: string, const: position }
+        tolerance: { type: number, exclusiveMinimum: 0, maximum: 0.1, description: How far off it may be, as a share of the photo's width. Leave out for the engine's own limit of 2 pixels. }
+    DialCheck:
+      type: object
+      description: A round dial points to the right label. The box must fit the dial closely.
+      required: [type, positions, expected, shownOnGoodPhoto, turnsAroundCentre, source]
+      additionalProperties: false
+      properties:
+        type: { type: string, const: dial }
+        positions:
+          type: array
+          minItems: 2
+          maxItems: 64
+          items:
+            type: object
+            required: [label, angle]
+            additionalProperties: false
+            properties:
+              label: { type: string, minLength: 1, maxLength: 8 }
+              angle: { type: number, minimum: 0, maximum: 360, description: Degrees clockwise from the top. }
+        expected: { type: string, description: One of the labels. }
+        shownOnGoodPhoto: { type: string, description: The label it points to in the good photo. }
+        turnsAroundCentre: { type: boolean, description: A person has checked that it turns around the middle of the box. Without it, only positions with a photo can be read; the rest go to a person. }
+        source: { type: string, minLength: 1, maxLength: 200 }
+        photos:
+          type: array
+          description: Photos of the dial at other labels.
+          items:
+            type: object
+            required: [label, photo]
+            additionalProperties: false
+            properties:
+              label: { type: string }
+              photo: { $ref: '#/components/schemas/UploadId' }
+
+    NewVersion:
+      type: object
+      required: [goodPhoto, landmarks, regions, goodPhotos, examples]
+      additionalProperties: false
+      properties:
+        goodPhoto: { $ref: '#/components/schemas/UploadId' }
+        landmarks: { type: array, minItems: 5, maxItems: 12, items: { $ref: '#/components/schemas/Landmark' } }
+        regions: { type: array, minItems: 1, maxItems: 200, items: { $ref: '#/components/schemas/Region' } }
+        greyPatch: { $ref: '#/components/schemas/Box', description: A plain grey patch in the photo. It helps when the light changes colour. }
+        goodPhotos: { type: array, description: More photos of good items. At least 2 must line up with the first., minItems: 2, maxItems: 20, items: { $ref: '#/components/schemas/UploadId' } }
+        examples:
+          type: array
+          description: Photos you know the answer to. At least one must be `fail`.
+          minItems: 2
+          maxItems: 20
+          contains: { type: object, properties: { expected: { const: fail } } }
+          items:
+            type: object
+            required: [photo, expected]
+            additionalProperties: false
+            properties:
+              photo: { $ref: '#/components/schemas/UploadId' }
+              expected: { $ref: '#/components/schemas/Result' }
+    VersionStatus:
+      type: string
+      description: "`draft` checks nothing. One version is `in_use`."
+      enum: [draft, in_use, older]
+    VersionSummary:
+      type: object
+      required: [number, status, createdAt, confirmedBy, confirmedAt]
+      properties:
+        number: { type: integer, minimum: 1 }
+        status: { $ref: '#/components/schemas/VersionStatus' }
+        createdAt: { type: string, format: date-time }
+        confirmedBy: { oneOf: [{ $ref: '#/components/schemas/PartnerId' }, { type: 'null' }] }
+        confirmedAt: { type: [string, 'null'], format: date-time }
+    Version:
+      allOf:
+        - { $ref: '#/components/schemas/VersionSummary' }
+        - type: object
+          required: [photoSize, goodPhoto, landmarks, regions, examples]
+          properties:
+            photoSize: { $ref: '#/components/schemas/Size' }
+            goodPhoto: { $ref: '#/components/schemas/PhotoLink' }
+            landmarks: { type: array, items: { $ref: '#/components/schemas/Landmark' } }
+            regions: { type: array, items: { $ref: '#/components/schemas/Region' } }
+            greyPatch: { $ref: '#/components/schemas/Box' }
+            examples:
+              type: array
+              items:
+                type: object
+                required: [expected, result]
+                properties:
+                  expected: { $ref: '#/components/schemas/Result' }
+                  result: { $ref: '#/components/schemas/Result' }
+    VersionAnswer: { type: object, required: [data], properties: { data: { $ref: '#/components/schemas/Version' } } }
+    VersionSummaryAnswer: { type: object, required: [data], properties: { data: { $ref: '#/components/schemas/VersionSummary' } } }
+    VersionPage:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [items, nextCursor]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/VersionSummary' } }
+            nextCursor: { type: [string, 'null'] }
+    UseVersion:
+      type: object
+      required: [confirmedBy]
+      additionalProperties: false
+      properties:
+        confirmedBy: { $ref: '#/components/schemas/PartnerId' }
+
+    CameraLimits:
+      type: object
+      description: The same names and the same sums as the engine. Measure on the photo at `photoSize`.
+      required: [blurMinVariance, glareLevel, glareMaxShare, exposureMin, exposureMax, framingContrast, framingMinMargin, framingMinIou, guide]
+      properties:
+        blurMinVariance: { type: number, description: The variance of the Laplacian must be at least this. }
+        glareLevel: { type: integer, minimum: 128, maximum: 255, description: A pixel this bright counts as glare. }
+        glareMaxShare: { type: number, minimum: 0, maximum: 1, description: The most of the photo that may be glare. }
+        exposureMin: { type: integer, minimum: 0, maximum: 254, description: The least mean brightness. }
+        exposureMax: { type: integer, minimum: 1, maximum: 255, description: The most mean brightness. }
+        framingContrast: { type: integer, minimum: 1, maximum: 200, description: How much the item must differ from its background. }
+        framingMinMargin: { type: number, minimum: 0, maximum: 0.4, description: The least space around the item. }
+        framingMinIou: { type: number, minimum: 0, maximum: 1, description: How well the item must fill the outline. }
+        guide: { $ref: '#/components/schemas/Box', description: Where the item has to be. Draw it over the camera. }
+    Camera:
+      type: object
+      required: [version, photoSize, limits]
+      properties:
+        version: { type: integer, minimum: 1 }
+        photoSize: { $ref: '#/components/schemas/Size', description: Send photos in exactly this size. It is the size of the good photo. }
+        limits: { $ref: '#/components/schemas/CameraLimits' }
+        goodPhoto: { $ref: '#/components/schemas/PhotoLink', description: The good photo of the version in use. Draw it as a faint outline over the camera picture. Do not save it. }
+    CameraAnswer: { type: object, required: [data], properties: { data: { $ref: '#/components/schemas/Camera' } } }
+
+    Result:
+      type: string
+      description: |
+        `pass`: every region is right. `fail`: at least one region is wrong. `review`: none is clearly wrong, but at least one is
+        not sure, so a person must look. `retake`: the photo could not be used, and nothing was judged.
+      enum: [pass, fail, review, retake]
+    NewCheck:
+      type: object
+      required: [photo]
+      additionalProperties: false
+      properties:
+        photo: { $ref: '#/components/schemas/UploadId' }
+        itemId: { $ref: '#/components/schemas/PartnerId', description: 'Your id for the one item in the photo, such as a serial number. Never a person.' }
+        replaces: { type: string, description: The check this one replaces, after a repair or a retake. }
+    RegionResult:
+      type: object
+      required: [regionId, name, result, reason, message, box, expected, seen]
+      properties:
+        regionId: { $ref: '#/components/schemas/SetupId' }
+        name: { type: string }
+        result: { type: string, enum: [pass, fail, unsure] }
+        reason:
+          type: string
+          description: |
+            For your code. New reasons may be added, so treat an unknown one like its `result`.
+            `as_expected`, `wrong_colour`, `not_like_good_photo`, `upside_down`, `out_of_place`, `wrong_position`,
+            `cannot_see`, `not_found`, `not_sure`.
+        message: { type: string, description: One short English sentence. Translate from `reason`. }
+        box: { $ref: '#/components/schemas/Box', description: Where the region is in this photo. }
+        expected: { $ref: '#/components/schemas/Reading' }
+        seen: { $ref: '#/components/schemas/Reading' }
+    Reading:
+      description: Colours in order, a dial's label, or null when there is nothing to read.
+      type: [array, string, 'null']
+      items: { type: [string, 'null'] }
+    Retake:
+      type: object
+      required: [reason, message]
+      properties:
+        reason: { type: string, enum: [unreadable, wrong_size, exposure, glare, blur, framing, alignment] }
+        message: { type: string }
+    NewDecision:
+      type: object
+      required: [decision]
+      additionalProperties: false
+      properties:
+        decision: { type: string, enum: [pass, fail] }
+        decidedBy: { $ref: '#/components/schemas/PartnerId', description: Needed with your server key. With an end-user token it is the token's user, and sending it is an error. }
+        note: { type: string, maxLength: 500 }
+    Decision:
+      type: object
+      required: [decision, decidedBy, decidedAt, note]
+      properties:
+        decision: { type: string, enum: [pass, fail] }
+        decidedBy: { $ref: '#/components/schemas/PartnerId' }
+        decidedAt: { type: string, format: date-time }
+        note: { type: [string, 'null'] }
+    CheckSummary:
+      type: object
+      required: [checkId, productId, version, itemId, status, result, finalResult, mode, createdAt, finishedAt]
+      properties:
+        checkId: { type: string }
+        productId: { $ref: '#/components/schemas/PartnerId' }
+        version: { type: integer, minimum: 1 }
+        itemId: { type: [string, 'null'] }
+        status: { type: string, enum: [running, completed, failed], description: "`failed` means TraceSight broke, not the item." }
+        result: { description: What TraceSight said. It never changes. Null until completed., oneOf: [{ $ref: '#/components/schemas/Result' }, { type: 'null' }] }
+        finalResult: { type: [string, 'null'], enum: [pass, fail, null], description: The person's decision if there is one, else TraceSight's pass or fail. Null while a person must look, and for a retake. }
+        mode: { type: string, enum: [test, live], description: Which kind of key made it. }
+        createdAt: { type: string, format: date-time }
+        finishedAt: { type: [string, 'null'], format: date-time }
+    Check:
+      allOf:
+        - { $ref: '#/components/schemas/CheckSummary' }
+        - type: object
+          required: [regions, retake, decision, replaces, photo, failure]
+          properties:
+            regions: { type: array, description: Every region, right or wrong. Empty for a retake., items: { $ref: '#/components/schemas/RegionResult' } }
+            retake: { oneOf: [{ $ref: '#/components/schemas/Retake' }, { type: 'null' }] }
+            decision: { oneOf: [{ $ref: '#/components/schemas/Decision' }, { type: 'null' }] }
+            replaces: { type: [string, 'null'] }
+            photo: { description: Null once the photo has been deleted., oneOf: [{ $ref: '#/components/schemas/PhotoLink' }, { type: 'null' }] }
+            failure: { oneOf: [{ type: object, required: [code, message], properties: { code: { type: string }, message: { type: string } } }, { type: 'null' }] }
+    CheckAnswer: { type: object, required: [data], properties: { data: { $ref: '#/components/schemas/Check' } } }
+    CheckPage:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [items, nextCursor]
+          properties:
+            items: { type: array, items: { $ref: '#/components/schemas/CheckSummary' } }
+            nextCursor: { type: [string, 'null'] }
+    CheckEvent:
+      type: object
+      description: The same envelope as every other event. It carries ids only.
+      required: [id, type, createdAt, mode, customerId, data]
+      properties:
+        id: { type: string }
+        type: { type: string, enum: [check.completed, check.failed, check.decided] }
+        createdAt: { type: string, format: date-time }
+        mode: { type: string, enum: [test, live] }
+        customerId: { $ref: '#/components/schemas/PartnerId' }
+        data:
+          type: object
+          required: [productId, checkId]
+          properties:
+            productId: { $ref: '#/components/schemas/PartnerId' }
+            checkId: { type: string }
+
+    NewTrainingPhoto:
+      type: object
+      required: [photo, itemId, batch, shows]
+      additionalProperties: false
+      properties:
+        photo: { $ref: '#/components/schemas/UploadId' }
+        itemId: { $ref: '#/components/schemas/PartnerId' }
+        batch: { type: string, minLength: 1, maxLength: 64 }
+        shows: { type: string, enum: [good, fault] }
+        fault: { type: string, maxLength: 64 }
+    TrainingPhotoAnswer:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [trainingPhotoId, itemId, batch, shows]
+          properties:
+            trainingPhotoId: { type: string }
+            itemId: { type: string }
+            batch: { type: string }
+            shows: { type: string, enum: [good, fault] }
+            fault: { type: [string, 'null'] }
+    NewTrainingRun:
+      type: object
+      required: [testBatch]
+      additionalProperties: false
+      properties:
+        testBatch: { type: string }
+    TrainingRun:
+      type: object
+      required: [runId, status, testBatch, version, score, failure, createdAt]
+      properties:
+        runId: { type: string }
+        status: { type: string, enum: [queued, running, completed, stopped, failed] }
+        testBatch: { type: string }
+        version: { type: [integer, 'null'], description: The draft version it made. }
+        score:
+          oneOf:
+            - type: object
+              description: Items in the test batch, in counts.
+              required: [faults, missed, good, stoppedByMistake, asked]
+              properties:
+                faults: { type: integer }
+                missed: { type: integer }
+                good: { type: integer }
+                stoppedByMistake: { type: integer }
+                asked: { type: integer }
+            - { type: 'null' }
+        failure: { oneOf: [{ type: object, required: [code, message], properties: { code: { type: string }, message: { type: string } } }, { type: 'null' }] }
+        createdAt: { type: string, format: date-time }
+    TrainingRunAnswer: { type: object, required: [data], properties: { data: { $ref: '#/components/schemas/TrainingRun' } } }
+
+    ErrorAnswer:
+      type: object
+      description: The Api's error shape (`Models/ApiResponse.cs`).
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            requestId: { type: string }
+            details: { type: object, additionalProperties: { type: string } }
+            errors:
+              type: array
+              items:
+                type: object
+                required: [path, code, message]
+                properties:
+                  path: { type: string }
+                  code: { type: string }
+                  message: { type: string }
+
+  examples:
+    CheckPass:
+      summary: Every region is right
+      value:
+        data:
+          checkId: chk_7Rw2
+          productId: control-board-a
+          version: 1
+          itemId: SN-20418
+          status: completed
+          result: pass
+          finalResult: pass
+          mode: live
+          createdAt: '2027-02-03T09:10:02Z'
+          finishedAt: '2027-02-03T09:10:03Z'
+          regions:
+            - { regionId: wires-left, name: Left connector, result: pass, reason: as_expected, message: The colours are in the right order., box: { x: 0.2, y: 0.551, width: 0.12, height: 0.2 }, expected: [brown, white, green], seen: [brown, white, green] }
+            - { regionId: fuse, name: Fuse, result: pass, reason: as_expected, message: It looks like the good photo., box: { x: 0.441, y: 0.302, width: 0.08, height: 0.1 }, expected: null, seen: null }
+            - { regionId: mode-dial, name: Mode dial, result: pass, reason: as_expected, message: It points to 1., box: { x: 0.65, y: 0.551, width: 0.12, height: 0.16 }, expected: '1', seen: '1' }
+          retake: null
+          decision: null
+          replaces: null
+          photo: { url: 'https://photos.example.com/chk_7Rw2?signature=example', expiresAt: '2027-02-03T09:25:03Z' }
+          failure: null
+    CheckFail:
+      summary: Two wires are swapped
+      value:
+        data:
+          checkId: chk_8Ka1
+          productId: control-board-a
+          version: 1
+          itemId: SN-20419
+          status: completed
+          result: fail
+          finalResult: fail
+          mode: live
+          createdAt: '2027-02-03T09:11:02Z'
+          finishedAt: '2027-02-03T09:11:03Z'
+          regions:
+            - { regionId: wires-left, name: Left connector, result: fail, reason: wrong_colour, message: The colours are not in the right order., box: { x: 0.2, y: 0.551, width: 0.12, height: 0.2 }, expected: [brown, white, green], seen: [white, brown, green] }
+            - { regionId: fuse, name: Fuse, result: pass, reason: as_expected, message: It looks like the good photo., box: { x: 0.441, y: 0.302, width: 0.08, height: 0.1 }, expected: null, seen: null }
+            - { regionId: mode-dial, name: Mode dial, result: pass, reason: as_expected, message: It points to 1., box: { x: 0.65, y: 0.551, width: 0.12, height: 0.16 }, expected: '1', seen: '1' }
+          retake: null
+          decision: null
+          replaces: null
+          photo: { url: 'https://photos.example.com/chk_8Ka1?signature=example', expiresAt: '2027-02-03T09:26:03Z' }
+          failure: null
+    CheckReview:
+      summary: A person must look
+      value:
+        data:
+          checkId: chk_9Lp4
+          productId: control-board-a
+          version: 1
+          itemId: SN-20420
+          status: completed
+          result: review
+          finalResult: null
+          mode: live
+          createdAt: '2027-02-03T09:12:02Z'
+          finishedAt: '2027-02-03T09:12:03Z'
+          regions:
+            - { regionId: wires-left, name: Left connector, result: pass, reason: as_expected, message: The colours are in the right order., box: { x: 0.2, y: 0.551, width: 0.12, height: 0.2 }, expected: [brown, white, green], seen: [brown, white, green] }
+            - { regionId: fuse, name: Fuse, result: pass, reason: as_expected, message: It looks like the good photo., box: { x: 0.441, y: 0.302, width: 0.08, height: 0.1 }, expected: null, seen: null }
+            - { regionId: mode-dial, name: Mode dial, result: unsure, reason: cannot_see, message: There is glare on the dial., box: { x: 0.65, y: 0.551, width: 0.12, height: 0.16 }, expected: '1', seen: null }
+          retake: null
+          decision: null
+          replaces: null
+          photo: { url: 'https://photos.example.com/chk_9Lp4?signature=example', expiresAt: '2027-02-03T09:27:03Z' }
+          failure: null
+    CheckDecided:
+      summary: The person said it is right
+      value:
+        data:
+          checkId: chk_9Lp4
+          productId: control-board-a
+          version: 1
+          itemId: SN-20420
+          status: completed
+          result: review
+          finalResult: pass
+          mode: live
+          createdAt: '2027-02-03T09:12:02Z'
+          finishedAt: '2027-02-03T09:12:03Z'
+          regions:
+            - { regionId: wires-left, name: Left connector, result: pass, reason: as_expected, message: The colours are in the right order., box: { x: 0.2, y: 0.551, width: 0.12, height: 0.2 }, expected: [brown, white, green], seen: [brown, white, green] }
+            - { regionId: fuse, name: Fuse, result: pass, reason: as_expected, message: It looks like the good photo., box: { x: 0.441, y: 0.302, width: 0.08, height: 0.1 }, expected: null, seen: null }
+            - { regionId: mode-dial, name: Mode dial, result: unsure, reason: cannot_see, message: There is glare on the dial., box: { x: 0.65, y: 0.551, width: 0.12, height: 0.16 }, expected: '1', seen: null }
+          retake: null
+          decision: { decision: pass, decidedBy: staff-204, decidedAt: '2027-02-03T09:14:00Z', note: Only a reflection }
+          replaces: null
+          photo: { url: 'https://photos.example.com/chk_9Lp4?signature=example', expiresAt: '2027-02-03T09:27:03Z' }
+          failure: null
+    CheckRetake:
+      summary: Take the photo again
+      value:
+        data:
+          checkId: chk_2Vd8
+          productId: control-board-a
+          version: 1
+          itemId: SN-20421
+          status: completed
+          result: retake
+          finalResult: null
+          mode: live
+          createdAt: '2027-02-03T09:13:02Z'
+          finishedAt: '2027-02-03T09:13:03Z'
+          regions: []
+          retake: { reason: alignment, message: Line it up with the outline. }
+          decision: null
+          replaces: null
+          photo: { url: 'https://photos.example.com/chk_2Vd8?signature=example', expiresAt: '2027-02-03T09:28:03Z' }
+          failure: null
+    CheckChecking:
+      summary: Not finished yet
+      value:
+        data:
+          checkId: chk_3Tz6
+          productId: control-board-a
+          version: 1
+          itemId: SN-20422
+          status: running
+          result: null
+          finalResult: null
+          mode: live
+          createdAt: '2027-02-03T09:15:02Z'
+          finishedAt: null
+          regions: []
+          retake: null
+          decision: null
+          replaces: null
+          photo: { url: 'https://photos.example.com/chk_3Tz6?signature=example', expiresAt: '2027-02-03T09:30:02Z' }
+          failure: null

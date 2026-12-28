@@ -17,15 +17,14 @@ import java.net.URLDecoder
 /** The OpenAPI file. Addresses, required headers and shapes all come from here, never from code. */
 class Spec(text: String) {
     private val root = toJson(Yaml(SafeConstructor(LoaderOptions())).load<Any>(text)).jsonObject
+    val security: JsonElement? = root["security"]
+    val shapes = SchemaCheck(this)
 
     val operations: List<Operation> = root.getValue("paths").jsonObject.flatMap { (template, item) ->
         item.jsonObject.filterKeys { it in METHODS }.map { (method, node) ->
             Operation(method.uppercase(), template, node.jsonObject, item.jsonObject["parameters"], this)
         }
     }
-
-    fun find(method: String, path: String): Pair<Operation, Map<String, String>>? =
-        operations.filter { it.method == method }.firstNotNullOfOrNull { op -> op.match(path)?.let { op to it } }
 
     fun resolve(node: JsonElement): JsonObject {
         val target = node.jsonObject["\$ref"]?.jsonPrimitive?.content ?: return node.jsonObject
@@ -46,11 +45,14 @@ class Spec(text: String) {
     }
 }
 
-class Operation(val method: String, val path: String, node: JsonObject, shared: JsonElement?, private val spec: Spec) {
+class Operation(val method: String, val path: String, node: JsonObject, shared: JsonElement?, val spec: Spec) {
     val id: String = node.getValue("operationId").jsonPrimitive.content
 
-    /** `serverKey` or `endUserToken`. */
-    val access: String = node["security"]?.jsonArray?.firstOrNull()?.jsonObject?.keys?.first() ?: "serverKey"
+    private val access: List<JsonObject> = (node["security"] ?: spec.security)?.jsonArray.orEmpty().map { it.jsonObject }
+    val takesServerKey: Boolean = access.any { "serverKey" in it }
+
+    /** Any one of these opens the call. Empty when no end-user token does. */
+    val tokenScopes: List<List<String>> = access.mapNotNull { way -> way["endUserToken"]?.jsonArray?.map { it.jsonPrimitive.content } }
 
     val parameters: List<JsonObject> =
         (shared?.jsonArray.orEmpty() + node["parameters"]?.jsonArray.orEmpty()).map(spec::resolve)
@@ -61,8 +63,9 @@ class Operation(val method: String, val path: String, node: JsonObject, shared: 
     val answer: JsonObject? = spec.resolve(success.value).jsonSchema()
 
     /** The first example in the file, for calls the mock has no behaviour for. */
-    val example: JsonElement? = spec.resolve(success.value)["content"]?.jsonObject?.values?.first()
-        ?.jsonObject?.get("examples")?.jsonObject?.values?.first()?.jsonObject?.get("value")
+    val example: JsonElement? = spec.resolve(success.value)["content"]?.jsonObject?.values?.first()?.jsonObject?.let { content ->
+        content["example"] ?: content["examples"]?.jsonObject?.values?.first()?.let { spec.resolve(it)["value"] }
+    }
 
     private val names = Regex("\\{(.+?)\\}").findAll(path).map { it.groupValues[1] }.toList()
     private val pattern = Regex(path.split("/").joinToString("/") { if (it.startsWith("{")) "([^/]+)" else Regex.escape(it) })
@@ -88,7 +91,9 @@ class SchemaCheck(private val spec: Spec) {
         if (types.isNotEmpty() && typeOf(value).none { it in types }) {
             return nested + Problem(path, "WRONG_TYPE", "Expected ${types.joinToString(" or ")}.")
         }
-        return nested + when (value) {
+        val either = rule["oneOf"]?.jsonArray?.takeIf { ways -> ways.none { check(value, it, path).isEmpty() } }
+            ?.let { Problem(path, "INVALID", "This value is not allowed.") }
+        return nested + listOfNotNull(either) + when (value) {
             is JsonObject -> checkObject(value, rule, path)
             is JsonArray -> value.flatMapIndexed { i, item -> rule["items"]?.let { check(item, it, "$path[$i]") }.orEmpty() }
             is JsonPrimitive -> if (value is JsonNull) emptyList() else checkValue(value, rule, path)
@@ -116,6 +121,8 @@ class SchemaCheck(private val spec: Spec) {
         val text = value.content
         val allowed = rule["enum"]?.jsonArray?.map { it.jsonPrimitive.contentOrNull }
         val ok = (allowed == null || text in allowed) &&
+            (rule["const"]?.let { it == value } ?: true) &&
+            (rule["exclusiveMinimum"]?.let { text.toDouble() > it.jsonPrimitive.content.toDouble() } ?: true) &&
             (rule["pattern"]?.let { Regex(it.jsonPrimitive.content).containsMatchIn(text) } ?: true) &&
             (rule["minLength"]?.let { text.length >= it.jsonPrimitive.content.toInt() } ?: true) &&
             (rule["maxLength"]?.let { text.length <= it.jsonPrimitive.content.toInt() } ?: true) &&

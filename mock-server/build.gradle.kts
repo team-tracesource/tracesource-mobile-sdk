@@ -11,15 +11,19 @@ java {
     targetCompatibility = JavaVersion.VERSION_11
 }
 
-application { mainClass.set("co.tracesource.sdk.mock.MainKt") }
+application {
+    mainClass.set("co.tracesource.sdk.mock.MainKt")
+    applicationDefaultJvmArgs = listOf("-Djava.awt.headless=true")
+}
 
-val openApi = rootProject.layout.projectDirectory.file("openapi/scheduling.yaml")
+val openApi = rootProject.layout.projectDirectory.dir("openapi")
 
 tasks.processResources { from(openApi) }
 
 tasks.test { useJUnitPlatform() }
 
 dependencies {
+    implementation(project(":tracesight-testing"))
     implementation(libs.serialization.json)
     implementation(libs.snakeyaml)
     testImplementation(project(":scheduling"))

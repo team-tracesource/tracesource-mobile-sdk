@@ -1,0 +1,569 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, macosArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <co.tracesource.sdk:tracesight>
+final enum class co.tracesource.sdk.tracesight.flow/CameraOpening : kotlin/Enum<co.tracesource.sdk.tracesight.flow/CameraOpening> { // co.tracesource.sdk.tracesight.flow/CameraOpening|null[0]
+    enum entry NoCamera // co.tracesource.sdk.tracesight.flow/CameraOpening.NoCamera|null[0]
+    enum entry NoPermission // co.tracesource.sdk.tracesight.flow/CameraOpening.NoPermission|null[0]
+    enum entry Open // co.tracesource.sdk.tracesight.flow/CameraOpening.Open|null[0]
+
+    final val entries // co.tracesource.sdk.tracesight.flow/CameraOpening.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<co.tracesource.sdk.tracesight.flow/CameraOpening> // co.tracesource.sdk.tracesight.flow/CameraOpening.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): co.tracesource.sdk.tracesight.flow/CameraOpening // co.tracesource.sdk.tracesight.flow/CameraOpening.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<co.tracesource.sdk.tracesight.flow/CameraOpening> // co.tracesource.sdk.tracesight.flow/CameraOpening.values|values#static(){}[0]
+}
+
+final enum class co.tracesource.sdk.tracesight.flow/Holding : kotlin/Enum<co.tracesource.sdk.tracesight.flow/Holding> { // co.tracesource.sdk.tracesight.flow/Holding|null[0]
+    enum entry Fixed // co.tracesource.sdk.tracesight.flow/Holding.Fixed|null[0]
+    enum entry HandHeld // co.tracesource.sdk.tracesight.flow/Holding.HandHeld|null[0]
+
+    final val entries // co.tracesource.sdk.tracesight.flow/Holding.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<co.tracesource.sdk.tracesight.flow/Holding> // co.tracesource.sdk.tracesight.flow/Holding.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): co.tracesource.sdk.tracesight.flow/Holding // co.tracesource.sdk.tracesight.flow/Holding.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<co.tracesource.sdk.tracesight.flow/Holding> // co.tracesource.sdk.tracesight.flow/Holding.values|values#static(){}[0]
+}
+
+final enum class co.tracesource.sdk.tracesight.flow/SightProblem : kotlin/Enum<co.tracesource.sdk.tracesight.flow/SightProblem> { // co.tracesource.sdk.tracesight.flow/SightProblem|null[0]
+    enum entry Busy // co.tracesource.sdk.tracesight.flow/SightProblem.Busy|null[0]
+    enum entry Expired // co.tracesource.sdk.tracesight.flow/SightProblem.Expired|null[0]
+    enum entry NotAllowed // co.tracesource.sdk.tracesight.flow/SightProblem.NotAllowed|null[0]
+    enum entry NotFound // co.tracesource.sdk.tracesight.flow/SightProblem.NotFound|null[0]
+    enum entry NotReady // co.tracesource.sdk.tracesight.flow/SightProblem.NotReady|null[0]
+    enum entry Offline // co.tracesource.sdk.tracesight.flow/SightProblem.Offline|null[0]
+    enum entry Other // co.tracesource.sdk.tracesight.flow/SightProblem.Other|null[0]
+    enum entry PhoneFull // co.tracesource.sdk.tracesight.flow/SightProblem.PhoneFull|null[0]
+    enum entry SignInNeeded // co.tracesource.sdk.tracesight.flow/SightProblem.SignInNeeded|null[0]
+    enum entry StillChecking // co.tracesource.sdk.tracesight.flow/SightProblem.StillChecking|null[0]
+
+    final val entries // co.tracesource.sdk.tracesight.flow/SightProblem.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<co.tracesource.sdk.tracesight.flow/SightProblem> // co.tracesource.sdk.tracesight.flow/SightProblem.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): co.tracesource.sdk.tracesight.flow/SightProblem // co.tracesource.sdk.tracesight.flow/SightProblem.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<co.tracesource.sdk.tracesight.flow/SightProblem> // co.tracesource.sdk.tracesight.flow/SightProblem.values|values#static(){}[0]
+}
+
+final enum class co.tracesource.sdk.tracesight.picture/Hint : kotlin/Enum<co.tracesource.sdk.tracesight.picture/Hint> { // co.tracesource.sdk.tracesight.picture/Hint|null[0]
+    enum entry HoldSteady // co.tracesource.sdk.tracesight.picture/Hint.HoldSteady|null[0]
+    enum entry MoveBack // co.tracesource.sdk.tracesight.picture/Hint.MoveBack|null[0]
+    enum entry MoveCloser // co.tracesource.sdk.tracesight.picture/Hint.MoveCloser|null[0]
+    enum entry MoveIntoFrame // co.tracesource.sdk.tracesight.picture/Hint.MoveIntoFrame|null[0]
+    enum entry Shine // co.tracesource.sdk.tracesight.picture/Hint.Shine|null[0]
+    enum entry TooBright // co.tracesource.sdk.tracesight.picture/Hint.TooBright|null[0]
+    enum entry TooDark // co.tracesource.sdk.tracesight.picture/Hint.TooDark|null[0]
+
+    final val entries // co.tracesource.sdk.tracesight.picture/Hint.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<co.tracesource.sdk.tracesight.picture/Hint> // co.tracesource.sdk.tracesight.picture/Hint.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val reason // co.tracesource.sdk.tracesight.picture/Hint.reason|{}reason[0]
+        final fun <get-reason>(): co.tracesource.sdk.tracesight.picture/RetakeReason // co.tracesource.sdk.tracesight.picture/Hint.reason.<get-reason>|<get-reason>(){}[0]
+
+    final fun valueOf(kotlin/String): co.tracesource.sdk.tracesight.picture/Hint // co.tracesource.sdk.tracesight.picture/Hint.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<co.tracesource.sdk.tracesight.picture/Hint> // co.tracesource.sdk.tracesight.picture/Hint.values|values#static(){}[0]
+}
+
+final enum class co.tracesource.sdk.tracesight.picture/RetakeReason : kotlin/Enum<co.tracesource.sdk.tracesight.picture/RetakeReason> { // co.tracesource.sdk.tracesight.picture/RetakeReason|null[0]
+    enum entry Alignment // co.tracesource.sdk.tracesight.picture/RetakeReason.Alignment|null[0]
+    enum entry Blur // co.tracesource.sdk.tracesight.picture/RetakeReason.Blur|null[0]
+    enum entry Exposure // co.tracesource.sdk.tracesight.picture/RetakeReason.Exposure|null[0]
+    enum entry Framing // co.tracesource.sdk.tracesight.picture/RetakeReason.Framing|null[0]
+    enum entry Glare // co.tracesource.sdk.tracesight.picture/RetakeReason.Glare|null[0]
+    enum entry Other // co.tracesource.sdk.tracesight.picture/RetakeReason.Other|null[0]
+    enum entry Unreadable // co.tracesource.sdk.tracesight.picture/RetakeReason.Unreadable|null[0]
+    enum entry WrongSize // co.tracesource.sdk.tracesight.picture/RetakeReason.WrongSize|null[0]
+
+    final val entries // co.tracesource.sdk.tracesight.picture/RetakeReason.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<co.tracesource.sdk.tracesight.picture/RetakeReason> // co.tracesource.sdk.tracesight.picture/RetakeReason.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): co.tracesource.sdk.tracesight.picture/RetakeReason // co.tracesource.sdk.tracesight.picture/RetakeReason.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<co.tracesource.sdk.tracesight.picture/RetakeReason> // co.tracesource.sdk.tracesight.picture/RetakeReason.values|values#static(){}[0]
+}
+
+final enum class co.tracesource.sdk.tracesight/CheckResult : kotlin/Enum<co.tracesource.sdk.tracesight/CheckResult> { // co.tracesource.sdk.tracesight/CheckResult|null[0]
+    enum entry Fail // co.tracesource.sdk.tracesight/CheckResult.Fail|null[0]
+    enum entry Pass // co.tracesource.sdk.tracesight/CheckResult.Pass|null[0]
+    enum entry Retake // co.tracesource.sdk.tracesight/CheckResult.Retake|null[0]
+    enum entry Review // co.tracesource.sdk.tracesight/CheckResult.Review|null[0]
+    enum entry Unknown // co.tracesource.sdk.tracesight/CheckResult.Unknown|null[0]
+
+    final val entries // co.tracesource.sdk.tracesight/CheckResult.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<co.tracesource.sdk.tracesight/CheckResult> // co.tracesource.sdk.tracesight/CheckResult.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): co.tracesource.sdk.tracesight/CheckResult // co.tracesource.sdk.tracesight/CheckResult.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<co.tracesource.sdk.tracesight/CheckResult> // co.tracesource.sdk.tracesight/CheckResult.values|values#static(){}[0]
+}
+
+final enum class co.tracesource.sdk.tracesight/CheckStatus : kotlin/Enum<co.tracesource.sdk.tracesight/CheckStatus> { // co.tracesource.sdk.tracesight/CheckStatus|null[0]
+    enum entry Completed // co.tracesource.sdk.tracesight/CheckStatus.Completed|null[0]
+    enum entry Failed // co.tracesource.sdk.tracesight/CheckStatus.Failed|null[0]
+    enum entry Running // co.tracesource.sdk.tracesight/CheckStatus.Running|null[0]
+
+    final val entries // co.tracesource.sdk.tracesight/CheckStatus.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<co.tracesource.sdk.tracesight/CheckStatus> // co.tracesource.sdk.tracesight/CheckStatus.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): co.tracesource.sdk.tracesight/CheckStatus // co.tracesource.sdk.tracesight/CheckStatus.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<co.tracesource.sdk.tracesight/CheckStatus> // co.tracesource.sdk.tracesight/CheckStatus.values|values#static(){}[0]
+}
+
+final enum class co.tracesource.sdk.tracesight/Decision : kotlin/Enum<co.tracesource.sdk.tracesight/Decision> { // co.tracesource.sdk.tracesight/Decision|null[0]
+    enum entry Fail // co.tracesource.sdk.tracesight/Decision.Fail|null[0]
+    enum entry Pass // co.tracesource.sdk.tracesight/Decision.Pass|null[0]
+
+    final val entries // co.tracesource.sdk.tracesight/Decision.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<co.tracesource.sdk.tracesight/Decision> // co.tracesource.sdk.tracesight/Decision.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): co.tracesource.sdk.tracesight/Decision // co.tracesource.sdk.tracesight/Decision.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<co.tracesource.sdk.tracesight/Decision> // co.tracesource.sdk.tracesight/Decision.values|values#static(){}[0]
+}
+
+final enum class co.tracesource.sdk.tracesight/RegionReason : kotlin/Enum<co.tracesource.sdk.tracesight/RegionReason> { // co.tracesource.sdk.tracesight/RegionReason|null[0]
+    enum entry AsExpected // co.tracesource.sdk.tracesight/RegionReason.AsExpected|null[0]
+    enum entry CannotSee // co.tracesource.sdk.tracesight/RegionReason.CannotSee|null[0]
+    enum entry NotFound // co.tracesource.sdk.tracesight/RegionReason.NotFound|null[0]
+    enum entry NotLikeGoodPhoto // co.tracesource.sdk.tracesight/RegionReason.NotLikeGoodPhoto|null[0]
+    enum entry NotSure // co.tracesource.sdk.tracesight/RegionReason.NotSure|null[0]
+    enum entry OutOfPlace // co.tracesource.sdk.tracesight/RegionReason.OutOfPlace|null[0]
+    enum entry UpsideDown // co.tracesource.sdk.tracesight/RegionReason.UpsideDown|null[0]
+    enum entry WrongColour // co.tracesource.sdk.tracesight/RegionReason.WrongColour|null[0]
+    enum entry WrongPosition // co.tracesource.sdk.tracesight/RegionReason.WrongPosition|null[0]
+
+    final val entries // co.tracesource.sdk.tracesight/RegionReason.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<co.tracesource.sdk.tracesight/RegionReason> // co.tracesource.sdk.tracesight/RegionReason.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): co.tracesource.sdk.tracesight/RegionReason // co.tracesource.sdk.tracesight/RegionReason.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<co.tracesource.sdk.tracesight/RegionReason> // co.tracesource.sdk.tracesight/RegionReason.values|values#static(){}[0]
+}
+
+final enum class co.tracesource.sdk.tracesight/RegionResult : kotlin/Enum<co.tracesource.sdk.tracesight/RegionResult> { // co.tracesource.sdk.tracesight/RegionResult|null[0]
+    enum entry Fail // co.tracesource.sdk.tracesight/RegionResult.Fail|null[0]
+    enum entry Pass // co.tracesource.sdk.tracesight/RegionResult.Pass|null[0]
+    enum entry Unsure // co.tracesource.sdk.tracesight/RegionResult.Unsure|null[0]
+
+    final val entries // co.tracesource.sdk.tracesight/RegionResult.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<co.tracesource.sdk.tracesight/RegionResult> // co.tracesource.sdk.tracesight/RegionResult.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): co.tracesource.sdk.tracesight/RegionResult // co.tracesource.sdk.tracesight/RegionResult.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<co.tracesource.sdk.tracesight/RegionResult> // co.tracesource.sdk.tracesight/RegionResult.values|values#static(){}[0]
+}
+
+abstract interface co.tracesource.sdk.tracesight.flow/CameraSource { // co.tracesource.sdk.tracesight.flow/CameraSource|null[0]
+    abstract fun close() // co.tracesource.sdk.tracesight.flow/CameraSource.close|close(){}[0]
+    abstract suspend fun lock(): kotlin/Boolean // co.tracesource.sdk.tracesight.flow/CameraSource.lock|lock(){}[0]
+    abstract suspend fun look(co.tracesource.sdk.tracesight.picture/PhotoSize): co.tracesource.sdk.tracesight.picture/Pixels? // co.tracesource.sdk.tracesight.flow/CameraSource.look|look(co.tracesource.sdk.tracesight.picture.PhotoSize){}[0]
+    abstract suspend fun open(): co.tracesource.sdk.tracesight.flow/CameraOpening // co.tracesource.sdk.tracesight.flow/CameraSource.open|open(){}[0]
+    abstract suspend fun take(): co.tracesource.sdk.tracesight.picture/RawPhoto? // co.tracesource.sdk.tracesight.flow/CameraSource.take|take(){}[0]
+    abstract suspend fun unlock() // co.tracesource.sdk.tracesight.flow/CameraSource.unlock|unlock(){}[0]
+}
+
+sealed interface co.tracesource.sdk.tracesight.flow/CheckState { // co.tracesource.sdk.tracesight.flow/CheckState|null[0]
+    final class Aiming : co.tracesource.sdk.tracesight.flow/CheckState { // co.tracesource.sdk.tracesight.flow/CheckState.Aiming|null[0]
+        final val camera // co.tracesource.sdk.tracesight.flow/CheckState.Aiming.camera|{}camera[0]
+            final fun <get-camera>(): co.tracesource.sdk.tracesight/SightCamera // co.tracesource.sdk.tracesight.flow/CheckState.Aiming.camera.<get-camera>|<get-camera>(){}[0]
+        final val hint // co.tracesource.sdk.tracesight.flow/CheckState.Aiming.hint|{}hint[0]
+            final fun <get-hint>(): co.tracesource.sdk.tracesight.picture/Hint? // co.tracesource.sdk.tracesight.flow/CheckState.Aiming.hint.<get-hint>|<get-hint>(){}[0]
+        final val isLocked // co.tracesource.sdk.tracesight.flow/CheckState.Aiming.isLocked|{}isLocked[0]
+            final fun <get-isLocked>(): kotlin/Boolean // co.tracesource.sdk.tracesight.flow/CheckState.Aiming.isLocked.<get-isLocked>|<get-isLocked>(){}[0]
+        final val isReady // co.tracesource.sdk.tracesight.flow/CheckState.Aiming.isReady|{}isReady[0]
+            final fun <get-isReady>(): kotlin/Boolean // co.tracesource.sdk.tracesight.flow/CheckState.Aiming.isReady.<get-isReady>|<get-isReady>(){}[0]
+        final val outline // co.tracesource.sdk.tracesight.flow/CheckState.Aiming.outline|{}outline[0]
+            final fun <get-outline>(): co.tracesource.sdk.tracesight.picture/Outline? // co.tracesource.sdk.tracesight.flow/CheckState.Aiming.outline.<get-outline>|<get-outline>(){}[0]
+    }
+
+    final class CannotStart : co.tracesource.sdk.tracesight.flow/CheckState { // co.tracesource.sdk.tracesight.flow/CheckState.CannotStart|null[0]
+        final val problem // co.tracesource.sdk.tracesight.flow/CheckState.CannotStart.problem|{}problem[0]
+            final fun <get-problem>(): co.tracesource.sdk.tracesight.flow/SightProblem // co.tracesource.sdk.tracesight.flow/CheckState.CannotStart.problem.<get-problem>|<get-problem>(){}[0]
+    }
+
+    final class Finished : co.tracesource.sdk.tracesight.flow/CheckState { // co.tracesource.sdk.tracesight.flow/CheckState.Finished|null[0]
+        final val check // co.tracesource.sdk.tracesight.flow/CheckState.Finished.check|{}check[0]
+            final fun <get-check>(): co.tracesource.sdk.tracesight/Check // co.tracesource.sdk.tracesight.flow/CheckState.Finished.check.<get-check>|<get-check>(){}[0]
+        final val photo // co.tracesource.sdk.tracesight.flow/CheckState.Finished.photo|{}photo[0]
+            final fun <get-photo>(): kotlin/ByteArray? // co.tracesource.sdk.tracesight.flow/CheckState.Finished.photo.<get-photo>|<get-photo>(){}[0]
+        final val problem // co.tracesource.sdk.tracesight.flow/CheckState.Finished.problem|{}problem[0]
+            final fun <get-problem>(): co.tracesource.sdk.tracesight.flow/SightProblem? // co.tracesource.sdk.tracesight.flow/CheckState.Finished.problem.<get-problem>|<get-problem>(){}[0]
+        final val saving // co.tracesource.sdk.tracesight.flow/CheckState.Finished.saving|{}saving[0]
+            final fun <get-saving>(): co.tracesource.sdk.tracesight/Decision? // co.tracesource.sdk.tracesight.flow/CheckState.Finished.saving.<get-saving>|<get-saving>(){}[0]
+    }
+
+    final class NoCamera : co.tracesource.sdk.tracesight.flow/CheckState { // co.tracesource.sdk.tracesight.flow/CheckState.NoCamera|null[0]
+        final val needsPermission // co.tracesource.sdk.tracesight.flow/CheckState.NoCamera.needsPermission|{}needsPermission[0]
+            final fun <get-needsPermission>(): kotlin/Boolean // co.tracesource.sdk.tracesight.flow/CheckState.NoCamera.needsPermission.<get-needsPermission>|<get-needsPermission>(){}[0]
+    }
+
+    final class NotThrough : co.tracesource.sdk.tracesight.flow/CheckState { // co.tracesource.sdk.tracesight.flow/CheckState.NotThrough|null[0]
+        final val canSendAgain // co.tracesource.sdk.tracesight.flow/CheckState.NotThrough.canSendAgain|{}canSendAgain[0]
+            final fun <get-canSendAgain>(): kotlin/Boolean // co.tracesource.sdk.tracesight.flow/CheckState.NotThrough.canSendAgain.<get-canSendAgain>|<get-canSendAgain>(){}[0]
+        final val photo // co.tracesource.sdk.tracesight.flow/CheckState.NotThrough.photo|{}photo[0]
+            final fun <get-photo>(): co.tracesource.sdk.tracesight/ReadyPhoto // co.tracesource.sdk.tracesight.flow/CheckState.NotThrough.photo.<get-photo>|<get-photo>(){}[0]
+        final val problem // co.tracesource.sdk.tracesight.flow/CheckState.NotThrough.problem|{}problem[0]
+            final fun <get-problem>(): co.tracesource.sdk.tracesight.flow/SightProblem // co.tracesource.sdk.tracesight.flow/CheckState.NotThrough.problem.<get-problem>|<get-problem>(){}[0]
+    }
+
+    final class Retake : co.tracesource.sdk.tracesight.flow/CheckState { // co.tracesource.sdk.tracesight.flow/CheckState.Retake|null[0]
+        final val check // co.tracesource.sdk.tracesight.flow/CheckState.Retake.check|{}check[0]
+            final fun <get-check>(): co.tracesource.sdk.tracesight/Check? // co.tracesource.sdk.tracesight.flow/CheckState.Retake.check.<get-check>|<get-check>(){}[0]
+        final val reason // co.tracesource.sdk.tracesight.flow/CheckState.Retake.reason|{}reason[0]
+            final fun <get-reason>(): co.tracesource.sdk.tracesight.picture/RetakeReason // co.tracesource.sdk.tracesight.flow/CheckState.Retake.reason.<get-reason>|<get-reason>(){}[0]
+    }
+
+    final class Sending : co.tracesource.sdk.tracesight.flow/CheckState { // co.tracesource.sdk.tracesight.flow/CheckState.Sending|null[0]
+        final val isChecking // co.tracesource.sdk.tracesight.flow/CheckState.Sending.isChecking|{}isChecking[0]
+            final fun <get-isChecking>(): kotlin/Boolean // co.tracesource.sdk.tracesight.flow/CheckState.Sending.isChecking.<get-isChecking>|<get-isChecking>(){}[0]
+        final val photo // co.tracesource.sdk.tracesight.flow/CheckState.Sending.photo|{}photo[0]
+            final fun <get-photo>(): co.tracesource.sdk.tracesight/ReadyPhoto // co.tracesource.sdk.tracesight.flow/CheckState.Sending.photo.<get-photo>|<get-photo>(){}[0]
+    }
+
+    final class Taking : co.tracesource.sdk.tracesight.flow/CheckState { // co.tracesource.sdk.tracesight.flow/CheckState.Taking|null[0]
+        final val camera // co.tracesource.sdk.tracesight.flow/CheckState.Taking.camera|{}camera[0]
+            final fun <get-camera>(): co.tracesource.sdk.tracesight/SightCamera // co.tracesource.sdk.tracesight.flow/CheckState.Taking.camera.<get-camera>|<get-camera>(){}[0]
+        final val outline // co.tracesource.sdk.tracesight.flow/CheckState.Taking.outline|{}outline[0]
+            final fun <get-outline>(): co.tracesource.sdk.tracesight.picture/Outline? // co.tracesource.sdk.tracesight.flow/CheckState.Taking.outline.<get-outline>|<get-outline>(){}[0]
+    }
+
+    final object Opening : co.tracesource.sdk.tracesight.flow/CheckState { // co.tracesource.sdk.tracesight.flow/CheckState.Opening|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.tracesight.flow/CheckState.Opening.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // co.tracesource.sdk.tracesight.flow/CheckState.Opening.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // co.tracesource.sdk.tracesight.flow/CheckState.Opening.toString|toString(){}[0]
+    }
+}
+
+sealed interface co.tracesource.sdk.tracesight/CheckDelivery { // co.tracesource.sdk.tracesight/CheckDelivery|null[0]
+    final class Done : co.tracesource.sdk.tracesight/CheckDelivery { // co.tracesource.sdk.tracesight/CheckDelivery.Done|null[0]
+        final val check // co.tracesource.sdk.tracesight/CheckDelivery.Done.check|{}check[0]
+            final fun <get-check>(): co.tracesource.sdk.tracesight/Check // co.tracesource.sdk.tracesight/CheckDelivery.Done.check.<get-check>|<get-check>(){}[0]
+    }
+
+    final class Waiting : co.tracesource.sdk.tracesight/CheckDelivery { // co.tracesource.sdk.tracesight/CheckDelivery.Waiting|null[0]
+        final val reason // co.tracesource.sdk.tracesight/CheckDelivery.Waiting.reason|{}reason[0]
+            final fun <get-reason>(): co.tracesource.sdk/TraceSourceException // co.tracesource.sdk.tracesight/CheckDelivery.Waiting.reason.<get-reason>|<get-reason>(){}[0]
+    }
+
+    final object Expired : co.tracesource.sdk.tracesight/CheckDelivery { // co.tracesource.sdk.tracesight/CheckDelivery.Expired|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.tracesight/CheckDelivery.Expired.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // co.tracesource.sdk.tracesight/CheckDelivery.Expired.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // co.tracesource.sdk.tracesight/CheckDelivery.Expired.toString|toString(){}[0]
+    }
+
+    final object Failed : co.tracesource.sdk.tracesight/CheckDelivery { // co.tracesource.sdk.tracesight/CheckDelivery.Failed|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.tracesight/CheckDelivery.Failed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // co.tracesource.sdk.tracesight/CheckDelivery.Failed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // co.tracesource.sdk.tracesight/CheckDelivery.Failed.toString|toString(){}[0]
+    }
+
+    final object StillChecking : co.tracesource.sdk.tracesight/CheckDelivery { // co.tracesource.sdk.tracesight/CheckDelivery.StillChecking|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.tracesight/CheckDelivery.StillChecking.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // co.tracesource.sdk.tracesight/CheckDelivery.StillChecking.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // co.tracesource.sdk.tracesight/CheckDelivery.StillChecking.toString|toString(){}[0]
+    }
+}
+
+sealed interface co.tracesource.sdk.tracesight/Prepared { // co.tracesource.sdk.tracesight/Prepared|null[0]
+    final class Ready : co.tracesource.sdk.tracesight/Prepared { // co.tracesource.sdk.tracesight/Prepared.Ready|null[0]
+        final val photo // co.tracesource.sdk.tracesight/Prepared.Ready.photo|{}photo[0]
+            final fun <get-photo>(): co.tracesource.sdk.tracesight/ReadyPhoto // co.tracesource.sdk.tracesight/Prepared.Ready.photo.<get-photo>|<get-photo>(){}[0]
+    }
+
+    final class Retake : co.tracesource.sdk.tracesight/Prepared { // co.tracesource.sdk.tracesight/Prepared.Retake|null[0]
+        final val reason // co.tracesource.sdk.tracesight/Prepared.Retake.reason|{}reason[0]
+            final fun <get-reason>(): co.tracesource.sdk.tracesight.picture/RetakeReason // co.tracesource.sdk.tracesight/Prepared.Retake.reason.<get-reason>|<get-reason>(){}[0]
+    }
+}
+
+final class co.tracesource.sdk.tracesight.flow/CheckFlow { // co.tracesource.sdk.tracesight.flow/CheckFlow|null[0]
+    constructor <init>(co.tracesource.sdk.tracesight/TraceSightClient, co.tracesource.sdk.tracesight.flow/CameraSource, kotlin/String, kotlinx.coroutines/CoroutineScope, co.tracesource.sdk.tracesight.flow/Holding = ...) // co.tracesource.sdk.tracesight.flow/CheckFlow.<init>|<init>(co.tracesource.sdk.tracesight.TraceSightClient;co.tracesource.sdk.tracesight.flow.CameraSource;kotlin.String;kotlinx.coroutines.CoroutineScope;co.tracesource.sdk.tracesight.flow.Holding){}[0]
+
+    final val holding // co.tracesource.sdk.tracesight.flow/CheckFlow.holding|{}holding[0]
+        final fun <get-holding>(): co.tracesource.sdk.tracesight.flow/Holding // co.tracesource.sdk.tracesight.flow/CheckFlow.holding.<get-holding>|<get-holding>(){}[0]
+    final val photoStatus // co.tracesource.sdk.tracesight.flow/CheckFlow.photoStatus|{}photoStatus[0]
+        final fun <get-photoStatus>(): kotlinx.coroutines.flow/Flow<co.tracesource.sdk.tracesight/PhotoStatus> // co.tracesource.sdk.tracesight.flow/CheckFlow.photoStatus.<get-photoStatus>|<get-photoStatus>(){}[0]
+    final val state // co.tracesource.sdk.tracesight.flow/CheckFlow.state|{}state[0]
+        final fun <get-state>(): kotlinx.coroutines.flow/StateFlow<co.tracesource.sdk.tracesight.flow/CheckState> // co.tracesource.sdk.tracesight.flow/CheckFlow.state.<get-state>|<get-state>(){}[0]
+
+    final var itemId // co.tracesource.sdk.tracesight.flow/CheckFlow.itemId|{}itemId[0]
+        final fun <get-itemId>(): kotlin/String? // co.tracesource.sdk.tracesight.flow/CheckFlow.itemId.<get-itemId>|<get-itemId>(){}[0]
+        final fun <set-itemId>(kotlin/String?) // co.tracesource.sdk.tracesight.flow/CheckFlow.itemId.<set-itemId>|<set-itemId>(kotlin.String?){}[0]
+
+    final fun checkAgain() // co.tracesource.sdk.tracesight.flow/CheckFlow.checkAgain|checkAgain(){}[0]
+    final fun close() // co.tracesource.sdk.tracesight.flow/CheckFlow.close|close(){}[0]
+    final fun decide(co.tracesource.sdk.tracesight/Decision, kotlin/String? = ...) // co.tracesource.sdk.tracesight.flow/CheckFlow.decide|decide(co.tracesource.sdk.tracesight.Decision;kotlin.String?){}[0]
+    final fun dismissExpired() // co.tracesource.sdk.tracesight.flow/CheckFlow.dismissExpired|dismissExpired(){}[0]
+    final fun focusAgain() // co.tracesource.sdk.tracesight.flow/CheckFlow.focusAgain|focusAgain(){}[0]
+    final fun next(kotlin/String? = ...) // co.tracesource.sdk.tracesight.flow/CheckFlow.next|next(kotlin.String?){}[0]
+    final fun sendAgain() // co.tracesource.sdk.tracesight.flow/CheckFlow.sendAgain|sendAgain(){}[0]
+    final fun show(kotlin/String) // co.tracesource.sdk.tracesight.flow/CheckFlow.show|show(kotlin.String){}[0]
+    final fun start() // co.tracesource.sdk.tracesight.flow/CheckFlow.start|start(){}[0]
+    final fun take() // co.tracesource.sdk.tracesight.flow/CheckFlow.take|take(){}[0]
+}
+
+final class co.tracesource.sdk.tracesight.picture/Box { // co.tracesource.sdk.tracesight.picture/Box|null[0]
+    constructor <init>(kotlin/Double, kotlin/Double, kotlin/Double, kotlin/Double) // co.tracesource.sdk.tracesight.picture/Box.<init>|<init>(kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Double){}[0]
+
+    final val height // co.tracesource.sdk.tracesight.picture/Box.height|{}height[0]
+        final fun <get-height>(): kotlin/Double // co.tracesource.sdk.tracesight.picture/Box.height.<get-height>|<get-height>(){}[0]
+    final val width // co.tracesource.sdk.tracesight.picture/Box.width|{}width[0]
+        final fun <get-width>(): kotlin/Double // co.tracesource.sdk.tracesight.picture/Box.width.<get-width>|<get-width>(){}[0]
+    final val x // co.tracesource.sdk.tracesight.picture/Box.x|{}x[0]
+        final fun <get-x>(): kotlin/Double // co.tracesource.sdk.tracesight.picture/Box.x.<get-x>|<get-x>(){}[0]
+    final val y // co.tracesource.sdk.tracesight.picture/Box.y|{}y[0]
+        final fun <get-y>(): kotlin/Double // co.tracesource.sdk.tracesight.picture/Box.y.<get-y>|<get-y>(){}[0]
+
+    final fun component1(): kotlin/Double // co.tracesource.sdk.tracesight.picture/Box.component1|component1(){}[0]
+    final fun component2(): kotlin/Double // co.tracesource.sdk.tracesight.picture/Box.component2|component2(){}[0]
+    final fun component3(): kotlin/Double // co.tracesource.sdk.tracesight.picture/Box.component3|component3(){}[0]
+    final fun component4(): kotlin/Double // co.tracesource.sdk.tracesight.picture/Box.component4|component4(){}[0]
+    final fun copy(kotlin/Double = ..., kotlin/Double = ..., kotlin/Double = ..., kotlin/Double = ...): co.tracesource.sdk.tracesight.picture/Box // co.tracesource.sdk.tracesight.picture/Box.copy|copy(kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Double){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.tracesight.picture/Box.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.tracesight.picture/Box.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.tracesight.picture/Box.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.tracesight.picture/CameraLimits { // co.tracesource.sdk.tracesight.picture/CameraLimits|null[0]
+    constructor <init>(kotlin/Double, kotlin/Int, kotlin/Double, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Double, kotlin/Double, co.tracesource.sdk.tracesight.picture/Box?) // co.tracesource.sdk.tracesight.picture/CameraLimits.<init>|<init>(kotlin.Double;kotlin.Int;kotlin.Double;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Double;kotlin.Double;co.tracesource.sdk.tracesight.picture.Box?){}[0]
+
+    final val blurMinVariance // co.tracesource.sdk.tracesight.picture/CameraLimits.blurMinVariance|{}blurMinVariance[0]
+        final fun <get-blurMinVariance>(): kotlin/Double // co.tracesource.sdk.tracesight.picture/CameraLimits.blurMinVariance.<get-blurMinVariance>|<get-blurMinVariance>(){}[0]
+    final val exposureMax // co.tracesource.sdk.tracesight.picture/CameraLimits.exposureMax|{}exposureMax[0]
+        final fun <get-exposureMax>(): kotlin/Int // co.tracesource.sdk.tracesight.picture/CameraLimits.exposureMax.<get-exposureMax>|<get-exposureMax>(){}[0]
+    final val exposureMin // co.tracesource.sdk.tracesight.picture/CameraLimits.exposureMin|{}exposureMin[0]
+        final fun <get-exposureMin>(): kotlin/Int // co.tracesource.sdk.tracesight.picture/CameraLimits.exposureMin.<get-exposureMin>|<get-exposureMin>(){}[0]
+    final val framingContrast // co.tracesource.sdk.tracesight.picture/CameraLimits.framingContrast|{}framingContrast[0]
+        final fun <get-framingContrast>(): kotlin/Int // co.tracesource.sdk.tracesight.picture/CameraLimits.framingContrast.<get-framingContrast>|<get-framingContrast>(){}[0]
+    final val framingMinIou // co.tracesource.sdk.tracesight.picture/CameraLimits.framingMinIou|{}framingMinIou[0]
+        final fun <get-framingMinIou>(): kotlin/Double // co.tracesource.sdk.tracesight.picture/CameraLimits.framingMinIou.<get-framingMinIou>|<get-framingMinIou>(){}[0]
+    final val framingMinMargin // co.tracesource.sdk.tracesight.picture/CameraLimits.framingMinMargin|{}framingMinMargin[0]
+        final fun <get-framingMinMargin>(): kotlin/Double // co.tracesource.sdk.tracesight.picture/CameraLimits.framingMinMargin.<get-framingMinMargin>|<get-framingMinMargin>(){}[0]
+    final val glareLevel // co.tracesource.sdk.tracesight.picture/CameraLimits.glareLevel|{}glareLevel[0]
+        final fun <get-glareLevel>(): kotlin/Int // co.tracesource.sdk.tracesight.picture/CameraLimits.glareLevel.<get-glareLevel>|<get-glareLevel>(){}[0]
+    final val glareMaxShare // co.tracesource.sdk.tracesight.picture/CameraLimits.glareMaxShare|{}glareMaxShare[0]
+        final fun <get-glareMaxShare>(): kotlin/Double // co.tracesource.sdk.tracesight.picture/CameraLimits.glareMaxShare.<get-glareMaxShare>|<get-glareMaxShare>(){}[0]
+    final val guide // co.tracesource.sdk.tracesight.picture/CameraLimits.guide|{}guide[0]
+        final fun <get-guide>(): co.tracesource.sdk.tracesight.picture/Box? // co.tracesource.sdk.tracesight.picture/CameraLimits.guide.<get-guide>|<get-guide>(){}[0]
+
+    final fun component1(): kotlin/Double // co.tracesource.sdk.tracesight.picture/CameraLimits.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // co.tracesource.sdk.tracesight.picture/CameraLimits.component2|component2(){}[0]
+    final fun component3(): kotlin/Double // co.tracesource.sdk.tracesight.picture/CameraLimits.component3|component3(){}[0]
+    final fun component4(): kotlin/Int // co.tracesource.sdk.tracesight.picture/CameraLimits.component4|component4(){}[0]
+    final fun component5(): kotlin/Int // co.tracesource.sdk.tracesight.picture/CameraLimits.component5|component5(){}[0]
+    final fun component6(): kotlin/Int // co.tracesource.sdk.tracesight.picture/CameraLimits.component6|component6(){}[0]
+    final fun component7(): kotlin/Double // co.tracesource.sdk.tracesight.picture/CameraLimits.component7|component7(){}[0]
+    final fun component8(): kotlin/Double // co.tracesource.sdk.tracesight.picture/CameraLimits.component8|component8(){}[0]
+    final fun component9(): co.tracesource.sdk.tracesight.picture/Box? // co.tracesource.sdk.tracesight.picture/CameraLimits.component9|component9(){}[0]
+    final fun copy(kotlin/Double = ..., kotlin/Int = ..., kotlin/Double = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Double = ..., kotlin/Double = ..., co.tracesource.sdk.tracesight.picture/Box? = ...): co.tracesource.sdk.tracesight.picture/CameraLimits // co.tracesource.sdk.tracesight.picture/CameraLimits.copy|copy(kotlin.Double;kotlin.Int;kotlin.Double;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Double;kotlin.Double;co.tracesource.sdk.tracesight.picture.Box?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.tracesight.picture/CameraLimits.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.tracesight.picture/CameraLimits.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.tracesight.picture/CameraLimits.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.tracesight.picture/Outline { // co.tracesource.sdk.tracesight.picture/Outline|null[0]
+    final val lines // co.tracesource.sdk.tracesight.picture/Outline.lines|{}lines[0]
+        final fun <get-lines>(): kotlin.collections/List<co.tracesource.sdk.tracesight.picture/Box> // co.tracesource.sdk.tracesight.picture/Outline.lines.<get-lines>|<get-lines>(){}[0]
+}
+
+final class co.tracesource.sdk.tracesight.picture/PhotoSize { // co.tracesource.sdk.tracesight.picture/PhotoSize|null[0]
+    constructor <init>(kotlin/Int, kotlin/Int) // co.tracesource.sdk.tracesight.picture/PhotoSize.<init>|<init>(kotlin.Int;kotlin.Int){}[0]
+
+    final val height // co.tracesource.sdk.tracesight.picture/PhotoSize.height|{}height[0]
+        final fun <get-height>(): kotlin/Int // co.tracesource.sdk.tracesight.picture/PhotoSize.height.<get-height>|<get-height>(){}[0]
+    final val width // co.tracesource.sdk.tracesight.picture/PhotoSize.width|{}width[0]
+        final fun <get-width>(): kotlin/Int // co.tracesource.sdk.tracesight.picture/PhotoSize.width.<get-width>|<get-width>(){}[0]
+
+    final fun component1(): kotlin/Int // co.tracesource.sdk.tracesight.picture/PhotoSize.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // co.tracesource.sdk.tracesight.picture/PhotoSize.component2|component2(){}[0]
+    final fun copy(kotlin/Int = ..., kotlin/Int = ...): co.tracesource.sdk.tracesight.picture/PhotoSize // co.tracesource.sdk.tracesight.picture/PhotoSize.copy|copy(kotlin.Int;kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.tracesight.picture/PhotoSize.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.tracesight.picture/PhotoSize.hashCode|hashCode(){}[0]
+    final fun middleFor(co.tracesource.sdk.tracesight.picture/PhotoSize): co.tracesource.sdk.tracesight.picture/PixelBox // co.tracesource.sdk.tracesight.picture/PhotoSize.middleFor|middleFor(co.tracesource.sdk.tracesight.picture.PhotoSize){}[0]
+    final fun scaledTo(kotlin/Int): co.tracesource.sdk.tracesight.picture/PhotoSize // co.tracesource.sdk.tracesight.picture/PhotoSize.scaledTo|scaledTo(kotlin.Int){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.tracesight.picture/PhotoSize.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.tracesight.picture/PixelBox { // co.tracesource.sdk.tracesight.picture/PixelBox|null[0]
+    constructor <init>(kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int) // co.tracesource.sdk.tracesight.picture/PixelBox.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+
+    final val height // co.tracesource.sdk.tracesight.picture/PixelBox.height|{}height[0]
+        final fun <get-height>(): kotlin/Int // co.tracesource.sdk.tracesight.picture/PixelBox.height.<get-height>|<get-height>(){}[0]
+    final val width // co.tracesource.sdk.tracesight.picture/PixelBox.width|{}width[0]
+        final fun <get-width>(): kotlin/Int // co.tracesource.sdk.tracesight.picture/PixelBox.width.<get-width>|<get-width>(){}[0]
+    final val x // co.tracesource.sdk.tracesight.picture/PixelBox.x|{}x[0]
+        final fun <get-x>(): kotlin/Int // co.tracesource.sdk.tracesight.picture/PixelBox.x.<get-x>|<get-x>(){}[0]
+    final val y // co.tracesource.sdk.tracesight.picture/PixelBox.y|{}y[0]
+        final fun <get-y>(): kotlin/Int // co.tracesource.sdk.tracesight.picture/PixelBox.y.<get-y>|<get-y>(){}[0]
+
+    final fun component1(): kotlin/Int // co.tracesource.sdk.tracesight.picture/PixelBox.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // co.tracesource.sdk.tracesight.picture/PixelBox.component2|component2(){}[0]
+    final fun component3(): kotlin/Int // co.tracesource.sdk.tracesight.picture/PixelBox.component3|component3(){}[0]
+    final fun component4(): kotlin/Int // co.tracesource.sdk.tracesight.picture/PixelBox.component4|component4(){}[0]
+    final fun copy(kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ...): co.tracesource.sdk.tracesight.picture/PixelBox // co.tracesource.sdk.tracesight.picture/PixelBox.copy|copy(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.tracesight.picture/PixelBox.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.tracesight.picture/PixelBox.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.tracesight.picture/PixelBox.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.tracesight.picture/Pixels { // co.tracesource.sdk.tracesight.picture/Pixels|null[0]
+    constructor <init>(kotlin/ByteArray, kotlin/Int, kotlin/Int) // co.tracesource.sdk.tracesight.picture/Pixels.<init>|<init>(kotlin.ByteArray;kotlin.Int;kotlin.Int){}[0]
+
+    final val data // co.tracesource.sdk.tracesight.picture/Pixels.data|{}data[0]
+        final fun <get-data>(): kotlin/ByteArray // co.tracesource.sdk.tracesight.picture/Pixels.data.<get-data>|<get-data>(){}[0]
+    final val height // co.tracesource.sdk.tracesight.picture/Pixels.height|{}height[0]
+        final fun <get-height>(): kotlin/Int // co.tracesource.sdk.tracesight.picture/Pixels.height.<get-height>|<get-height>(){}[0]
+    final val size // co.tracesource.sdk.tracesight.picture/Pixels.size|{}size[0]
+        final fun <get-size>(): co.tracesource.sdk.tracesight.picture/PhotoSize // co.tracesource.sdk.tracesight.picture/Pixels.size.<get-size>|<get-size>(){}[0]
+    final val width // co.tracesource.sdk.tracesight.picture/Pixels.width|{}width[0]
+        final fun <get-width>(): kotlin/Int // co.tracesource.sdk.tracesight.picture/Pixels.width.<get-width>|<get-width>(){}[0]
+}
+
+final class co.tracesource.sdk.tracesight.picture/RawPhoto { // co.tracesource.sdk.tracesight.picture/RawPhoto|null[0]
+    constructor <init>(kotlin/ByteArray, kotlin/Int? = ...) // co.tracesource.sdk.tracesight.picture/RawPhoto.<init>|<init>(kotlin.ByteArray;kotlin.Int?){}[0]
+
+    final val bytes // co.tracesource.sdk.tracesight.picture/RawPhoto.bytes|{}bytes[0]
+        final fun <get-bytes>(): kotlin/ByteArray // co.tracesource.sdk.tracesight.picture/RawPhoto.bytes.<get-bytes>|<get-bytes>(){}[0]
+    final val turn // co.tracesource.sdk.tracesight.picture/RawPhoto.turn|{}turn[0]
+        final fun <get-turn>(): kotlin/Int? // co.tracesource.sdk.tracesight.picture/RawPhoto.turn.<get-turn>|<get-turn>(){}[0]
+}
+
+final class co.tracesource.sdk.tracesight/Check { // co.tracesource.sdk.tracesight/Check|null[0]
+    final val decision // co.tracesource.sdk.tracesight/Check.decision|{}decision[0]
+        final fun <get-decision>(): co.tracesource.sdk.tracesight/DecisionMade? // co.tracesource.sdk.tracesight/Check.decision.<get-decision>|<get-decision>(){}[0]
+    final val finalResult // co.tracesource.sdk.tracesight/Check.finalResult|{}finalResult[0]
+        final fun <get-finalResult>(): co.tracesource.sdk.tracesight/Decision? // co.tracesource.sdk.tracesight/Check.finalResult.<get-finalResult>|<get-finalResult>(){}[0]
+    final val id // co.tracesource.sdk.tracesight/Check.id|{}id[0]
+        final fun <get-id>(): kotlin/String // co.tracesource.sdk.tracesight/Check.id.<get-id>|<get-id>(){}[0]
+    final val needsPerson // co.tracesource.sdk.tracesight/Check.needsPerson|{}needsPerson[0]
+        final fun <get-needsPerson>(): kotlin/Boolean // co.tracesource.sdk.tracesight/Check.needsPerson.<get-needsPerson>|<get-needsPerson>(){}[0]
+    final val notRight // co.tracesource.sdk.tracesight/Check.notRight|{}notRight[0]
+        final fun <get-notRight>(): kotlin.collections/List<co.tracesource.sdk.tracesight/CheckedRegion> // co.tracesource.sdk.tracesight/Check.notRight.<get-notRight>|<get-notRight>(){}[0]
+    final val regions // co.tracesource.sdk.tracesight/Check.regions|{}regions[0]
+        final fun <get-regions>(): kotlin.collections/List<co.tracesource.sdk.tracesight/CheckedRegion> // co.tracesource.sdk.tracesight/Check.regions.<get-regions>|<get-regions>(){}[0]
+    final val replaces // co.tracesource.sdk.tracesight/Check.replaces|{}replaces[0]
+        final fun <get-replaces>(): kotlin/String? // co.tracesource.sdk.tracesight/Check.replaces.<get-replaces>|<get-replaces>(){}[0]
+    final val result // co.tracesource.sdk.tracesight/Check.result|{}result[0]
+        final fun <get-result>(): co.tracesource.sdk.tracesight/CheckResult? // co.tracesource.sdk.tracesight/Check.result.<get-result>|<get-result>(){}[0]
+    final val retake // co.tracesource.sdk.tracesight/Check.retake|{}retake[0]
+        final fun <get-retake>(): co.tracesource.sdk.tracesight.picture/RetakeReason? // co.tracesource.sdk.tracesight/Check.retake.<get-retake>|<get-retake>(){}[0]
+    final val summary // co.tracesource.sdk.tracesight/Check.summary|{}summary[0]
+        final fun <get-summary>(): co.tracesource.sdk.tracesight/CheckSummary // co.tracesource.sdk.tracesight/Check.summary.<get-summary>|<get-summary>(){}[0]
+}
+
+final class co.tracesource.sdk.tracesight/CheckSummary { // co.tracesource.sdk.tracesight/CheckSummary|null[0]
+    final val createdAt // co.tracesource.sdk.tracesight/CheckSummary.createdAt|{}createdAt[0]
+        final fun <get-createdAt>(): kotlin.time/Instant // co.tracesource.sdk.tracesight/CheckSummary.createdAt.<get-createdAt>|<get-createdAt>(){}[0]
+    final val finalResult // co.tracesource.sdk.tracesight/CheckSummary.finalResult|{}finalResult[0]
+        final fun <get-finalResult>(): co.tracesource.sdk.tracesight/Decision? // co.tracesource.sdk.tracesight/CheckSummary.finalResult.<get-finalResult>|<get-finalResult>(){}[0]
+    final val id // co.tracesource.sdk.tracesight/CheckSummary.id|{}id[0]
+        final fun <get-id>(): kotlin/String // co.tracesource.sdk.tracesight/CheckSummary.id.<get-id>|<get-id>(){}[0]
+    final val isTest // co.tracesource.sdk.tracesight/CheckSummary.isTest|{}isTest[0]
+        final fun <get-isTest>(): kotlin/Boolean // co.tracesource.sdk.tracesight/CheckSummary.isTest.<get-isTest>|<get-isTest>(){}[0]
+    final val itemId // co.tracesource.sdk.tracesight/CheckSummary.itemId|{}itemId[0]
+        final fun <get-itemId>(): kotlin/String? // co.tracesource.sdk.tracesight/CheckSummary.itemId.<get-itemId>|<get-itemId>(){}[0]
+    final val productId // co.tracesource.sdk.tracesight/CheckSummary.productId|{}productId[0]
+        final fun <get-productId>(): kotlin/String // co.tracesource.sdk.tracesight/CheckSummary.productId.<get-productId>|<get-productId>(){}[0]
+    final val result // co.tracesource.sdk.tracesight/CheckSummary.result|{}result[0]
+        final fun <get-result>(): co.tracesource.sdk.tracesight/CheckResult? // co.tracesource.sdk.tracesight/CheckSummary.result.<get-result>|<get-result>(){}[0]
+    final val status // co.tracesource.sdk.tracesight/CheckSummary.status|{}status[0]
+        final fun <get-status>(): co.tracesource.sdk.tracesight/CheckStatus // co.tracesource.sdk.tracesight/CheckSummary.status.<get-status>|<get-status>(){}[0]
+    final val version // co.tracesource.sdk.tracesight/CheckSummary.version|{}version[0]
+        final fun <get-version>(): kotlin/Int // co.tracesource.sdk.tracesight/CheckSummary.version.<get-version>|<get-version>(){}[0]
+}
+
+final class co.tracesource.sdk.tracesight/CheckedRegion { // co.tracesource.sdk.tracesight/CheckedRegion|null[0]
+    final val box // co.tracesource.sdk.tracesight/CheckedRegion.box|{}box[0]
+        final fun <get-box>(): co.tracesource.sdk.tracesight.picture/Box // co.tracesource.sdk.tracesight/CheckedRegion.box.<get-box>|<get-box>(){}[0]
+    final val expected // co.tracesource.sdk.tracesight/CheckedRegion.expected|{}expected[0]
+        final fun <get-expected>(): kotlin.collections/List<kotlin/String?> // co.tracesource.sdk.tracesight/CheckedRegion.expected.<get-expected>|<get-expected>(){}[0]
+    final val id // co.tracesource.sdk.tracesight/CheckedRegion.id|{}id[0]
+        final fun <get-id>(): kotlin/String // co.tracesource.sdk.tracesight/CheckedRegion.id.<get-id>|<get-id>(){}[0]
+    final val name // co.tracesource.sdk.tracesight/CheckedRegion.name|{}name[0]
+        final fun <get-name>(): kotlin/String // co.tracesource.sdk.tracesight/CheckedRegion.name.<get-name>|<get-name>(){}[0]
+    final val reason // co.tracesource.sdk.tracesight/CheckedRegion.reason|{}reason[0]
+        final fun <get-reason>(): co.tracesource.sdk.tracesight/RegionReason? // co.tracesource.sdk.tracesight/CheckedRegion.reason.<get-reason>|<get-reason>(){}[0]
+    final val result // co.tracesource.sdk.tracesight/CheckedRegion.result|{}result[0]
+        final fun <get-result>(): co.tracesource.sdk.tracesight/RegionResult // co.tracesource.sdk.tracesight/CheckedRegion.result.<get-result>|<get-result>(){}[0]
+    final val seen // co.tracesource.sdk.tracesight/CheckedRegion.seen|{}seen[0]
+        final fun <get-seen>(): kotlin.collections/List<kotlin/String?> // co.tracesource.sdk.tracesight/CheckedRegion.seen.<get-seen>|<get-seen>(){}[0]
+}
+
+final class co.tracesource.sdk.tracesight/DecisionMade { // co.tracesource.sdk.tracesight/DecisionMade|null[0]
+    final val decidedAt // co.tracesource.sdk.tracesight/DecisionMade.decidedAt|{}decidedAt[0]
+        final fun <get-decidedAt>(): kotlin.time/Instant // co.tracesource.sdk.tracesight/DecisionMade.decidedAt.<get-decidedAt>|<get-decidedAt>(){}[0]
+    final val decidedBy // co.tracesource.sdk.tracesight/DecisionMade.decidedBy|{}decidedBy[0]
+        final fun <get-decidedBy>(): kotlin/String // co.tracesource.sdk.tracesight/DecisionMade.decidedBy.<get-decidedBy>|<get-decidedBy>(){}[0]
+    final val decision // co.tracesource.sdk.tracesight/DecisionMade.decision|{}decision[0]
+        final fun <get-decision>(): co.tracesource.sdk.tracesight/Decision // co.tracesource.sdk.tracesight/DecisionMade.decision.<get-decision>|<get-decision>(){}[0]
+    final val note // co.tracesource.sdk.tracesight/DecisionMade.note|{}note[0]
+        final fun <get-note>(): kotlin/String? // co.tracesource.sdk.tracesight/DecisionMade.note.<get-note>|<get-note>(){}[0]
+}
+
+final class co.tracesource.sdk.tracesight/PhotoStatus { // co.tracesource.sdk.tracesight/PhotoStatus|null[0]
+    final val expired // co.tracesource.sdk.tracesight/PhotoStatus.expired|{}expired[0]
+        final fun <get-expired>(): kotlin/Int // co.tracesource.sdk.tracesight/PhotoStatus.expired.<get-expired>|<get-expired>(){}[0]
+    final val waiting // co.tracesource.sdk.tracesight/PhotoStatus.waiting|{}waiting[0]
+        final fun <get-waiting>(): kotlin/Int // co.tracesource.sdk.tracesight/PhotoStatus.waiting.<get-waiting>|<get-waiting>(){}[0]
+
+    final fun component1(): kotlin/Int // co.tracesource.sdk.tracesight/PhotoStatus.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // co.tracesource.sdk.tracesight/PhotoStatus.component2|component2(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.tracesight/PhotoStatus.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.tracesight/PhotoStatus.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.tracesight/PhotoStatus.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.tracesight/ReadyPhoto { // co.tracesource.sdk.tracesight/ReadyPhoto|null[0]
+    final val jpeg // co.tracesource.sdk.tracesight/ReadyPhoto.jpeg|{}jpeg[0]
+        final fun <get-jpeg>(): kotlin/ByteArray // co.tracesource.sdk.tracesight/ReadyPhoto.jpeg.<get-jpeg>|<get-jpeg>(){}[0]
+}
+
+final class co.tracesource.sdk.tracesight/RefusedPhoto { // co.tracesource.sdk.tracesight/RefusedPhoto|null[0]
+    final val error // co.tracesource.sdk.tracesight/RefusedPhoto.error|{}error[0]
+        final fun <get-error>(): co.tracesource.sdk/TraceSourceException // co.tracesource.sdk.tracesight/RefusedPhoto.error.<get-error>|<get-error>(){}[0]
+    final val itemId // co.tracesource.sdk.tracesight/RefusedPhoto.itemId|{}itemId[0]
+        final fun <get-itemId>(): kotlin/String? // co.tracesource.sdk.tracesight/RefusedPhoto.itemId.<get-itemId>|<get-itemId>(){}[0]
+    final val productId // co.tracesource.sdk.tracesight/RefusedPhoto.productId|{}productId[0]
+        final fun <get-productId>(): kotlin/String // co.tracesource.sdk.tracesight/RefusedPhoto.productId.<get-productId>|<get-productId>(){}[0]
+}
+
+final class co.tracesource.sdk.tracesight/SentPhotos { // co.tracesource.sdk.tracesight/SentPhotos|null[0]
+    final val checks // co.tracesource.sdk.tracesight/SentPhotos.checks|{}checks[0]
+        final fun <get-checks>(): kotlin.collections/List<co.tracesource.sdk.tracesight/Check> // co.tracesource.sdk.tracesight/SentPhotos.checks.<get-checks>|<get-checks>(){}[0]
+    final val refused // co.tracesource.sdk.tracesight/SentPhotos.refused|{}refused[0]
+        final fun <get-refused>(): kotlin.collections/List<co.tracesource.sdk.tracesight/RefusedPhoto> // co.tracesource.sdk.tracesight/SentPhotos.refused.<get-refused>|<get-refused>(){}[0]
+}
+
+final class co.tracesource.sdk.tracesight/SightCamera { // co.tracesource.sdk.tracesight/SightCamera|null[0]
+    final val limits // co.tracesource.sdk.tracesight/SightCamera.limits|{}limits[0]
+        final fun <get-limits>(): co.tracesource.sdk.tracesight.picture/CameraLimits // co.tracesource.sdk.tracesight/SightCamera.limits.<get-limits>|<get-limits>(){}[0]
+    final val photoSize // co.tracesource.sdk.tracesight/SightCamera.photoSize|{}photoSize[0]
+        final fun <get-photoSize>(): co.tracesource.sdk.tracesight.picture/PhotoSize // co.tracesource.sdk.tracesight/SightCamera.photoSize.<get-photoSize>|<get-photoSize>(){}[0]
+    final val productId // co.tracesource.sdk.tracesight/SightCamera.productId|{}productId[0]
+        final fun <get-productId>(): kotlin/String // co.tracesource.sdk.tracesight/SightCamera.productId.<get-productId>|<get-productId>(){}[0]
+    final val version // co.tracesource.sdk.tracesight/SightCamera.version|{}version[0]
+        final fun <get-version>(): kotlin/Int // co.tracesource.sdk.tracesight/SightCamera.version.<get-version>|<get-version>(){}[0]
+}
+
+final class co.tracesource.sdk.tracesight/TraceSightClient { // co.tracesource.sdk.tracesight/TraceSightClient|null[0]
+    final val photoStatus // co.tracesource.sdk.tracesight/TraceSightClient.photoStatus|{}photoStatus[0]
+        final fun <get-photoStatus>(): kotlinx.coroutines.flow/Flow<co.tracesource.sdk.tracesight/PhotoStatus> // co.tracesource.sdk.tracesight/TraceSightClient.photoStatus.<get-photoStatus>|<get-photoStatus>(){}[0]
+
+    final fun hint(co.tracesource.sdk.tracesight.picture/Pixels, co.tracesource.sdk.tracesight/SightCamera): co.tracesource.sdk.tracesight.picture/Hint? // co.tracesource.sdk.tracesight/TraceSightClient.hint|hint(co.tracesource.sdk.tracesight.picture.Pixels;co.tracesource.sdk.tracesight.SightCamera){}[0]
+    final suspend fun camera(kotlin/String): co.tracesource.sdk.tracesight/SightCamera // co.tracesource.sdk.tracesight/TraceSightClient.camera|camera(kotlin.String){}[0]
+    final suspend fun check(kotlin/String, co.tracesource.sdk.tracesight/ReadyPhoto, kotlin/String? = ..., kotlin/String? = ...): co.tracesource.sdk.tracesight/CheckDelivery // co.tracesource.sdk.tracesight/TraceSightClient.check|check(kotlin.String;co.tracesource.sdk.tracesight.ReadyPhoto;kotlin.String?;kotlin.String?){}[0]
+    final suspend fun decide(kotlin/String, kotlin/String, co.tracesource.sdk.tracesight/Decision, kotlin/String? = ..., co.tracesource.sdk/IdempotencyKey = ...): co.tracesource.sdk.tracesight/Check // co.tracesource.sdk.tracesight/TraceSightClient.decide|decide(kotlin.String;kotlin.String;co.tracesource.sdk.tracesight.Decision;kotlin.String?;co.tracesource.sdk.IdempotencyKey){}[0]
+    final suspend fun deleteExpired() // co.tracesource.sdk.tracesight/TraceSightClient.deleteExpired|deleteExpired(){}[0]
+    final suspend fun dismissExpired() // co.tracesource.sdk.tracesight/TraceSightClient.dismissExpired|dismissExpired(){}[0]
+    final suspend fun outline(co.tracesource.sdk.tracesight/SightCamera): co.tracesource.sdk.tracesight.picture/Outline? // co.tracesource.sdk.tracesight/TraceSightClient.outline|outline(co.tracesource.sdk.tracesight.SightCamera){}[0]
+    final suspend fun photoOf(co.tracesource.sdk.tracesight/Check): kotlin/ByteArray? // co.tracesource.sdk.tracesight/TraceSightClient.photoOf|photoOf(co.tracesource.sdk.tracesight.Check){}[0]
+    final suspend fun prepare(co.tracesource.sdk.tracesight.picture/RawPhoto, co.tracesource.sdk.tracesight/SightCamera): co.tracesource.sdk.tracesight/Prepared // co.tracesource.sdk.tracesight/TraceSightClient.prepare|prepare(co.tracesource.sdk.tracesight.picture.RawPhoto;co.tracesource.sdk.tracesight.SightCamera){}[0]
+    final suspend fun read(kotlin/String, kotlin/String): co.tracesource.sdk.tracesight/Check // co.tracesource.sdk.tracesight/TraceSightClient.read|read(kotlin.String;kotlin.String){}[0]
+    final suspend fun sendWaiting(): co.tracesource.sdk.tracesight/SentPhotos // co.tracesource.sdk.tracesight/TraceSightClient.sendWaiting|sendWaiting(){}[0]
+    final suspend fun waitingForPerson(kotlin/String, kotlin/String? = ...): co.tracesource.sdk/Page<co.tracesource.sdk.tracesight/CheckSummary> // co.tracesource.sdk.tracesight/TraceSightClient.waitingForPerson|waitingForPerson(kotlin.String;kotlin.String?){}[0]
+
+    final object Companion { // co.tracesource.sdk.tracesight/TraceSightClient.Companion|null[0]
+        final const val DAYS_KEPT // co.tracesource.sdk.tracesight/TraceSightClient.Companion.DAYS_KEPT|{}DAYS_KEPT[0]
+            final fun <get-DAYS_KEPT>(): kotlin/Int // co.tracesource.sdk.tracesight/TraceSightClient.Companion.DAYS_KEPT.<get-DAYS_KEPT>|<get-DAYS_KEPT>(){}[0]
+    }
+}
+
+final val co.tracesource.sdk.tracesight/tracesight // co.tracesource.sdk.tracesight/tracesight|@co.tracesource.sdk.Session{}tracesight[0]
+    final fun (co.tracesource.sdk/Session).<get-tracesight>(): co.tracesource.sdk.tracesight/TraceSightClient // co.tracesource.sdk.tracesight/tracesight.<get-tracesight>|<get-tracesight>@co.tracesource.sdk.Session(){}[0]

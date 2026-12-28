@@ -7,6 +7,8 @@
 	objects = {
 		A10000000000000000000001 /* TraceSourceSchedulingUI in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000002; };
 		A10000000000000000000003 /* TraceSourceScheduling in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000004; };
+		A10000000000000000000015 /* TraceSightUI in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000016; };
+		A10000000000000000000017 /* TraceSight in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000018; };
 		A10000000000000000000005 /* ShiftsSample.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ShiftsSample.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000006 /* ShiftsSample */ = {isa = PBXFileSystemSynchronizedRootGroup; path = ShiftsSample; sourceTree = "<group>"; };
 		A10000000000000000000007 /* Frameworks */ = {
@@ -15,6 +17,8 @@
 			files = (
 				A10000000000000000000001 /* TraceSourceSchedulingUI in Frameworks */,
 				A10000000000000000000003 /* TraceSourceScheduling in Frameworks */,
+				A10000000000000000000015 /* TraceSightUI in Frameworks */,
+				A10000000000000000000017 /* TraceSight in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -53,6 +57,8 @@
 			packageProductDependencies = (
 				A10000000000000000000002 /* TraceSourceSchedulingUI */,
 				A10000000000000000000004 /* TraceSourceScheduling */,
+				A10000000000000000000016 /* TraceSightUI */,
+				A10000000000000000000018 /* TraceSight */,
 			);
 			productName = ShiftsSample;
 			productReference = A10000000000000000000005 /* ShiftsSample.app */;
@@ -127,6 +133,8 @@
 		A10000000000000000000010 /* XCLocalSwiftPackageReference "../.." */ = {isa = XCLocalSwiftPackageReference; relativePath = ../..; };
 		A10000000000000000000002 /* TraceSourceSchedulingUI */ = {isa = XCSwiftPackageProductDependency; productName = TraceSourceSchedulingUI; };
 		A10000000000000000000004 /* TraceSourceScheduling */ = {isa = XCSwiftPackageProductDependency; productName = TraceSourceScheduling; };
+		A10000000000000000000016 /* TraceSightUI */ = {isa = XCSwiftPackageProductDependency; productName = TraceSightUI; };
+		A10000000000000000000018 /* TraceSight */ = {isa = XCSwiftPackageProductDependency; productName = TraceSight; };
 	};
 	rootObject = A1000000000000000000000E /* Project object */;
 }

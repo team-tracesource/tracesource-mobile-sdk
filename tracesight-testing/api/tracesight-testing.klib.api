@@ -1,0 +1,124 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, macosArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <co.tracesource.sdk:tracesight-testing>
+final class co.tracesource.sdk.tracesight.testing/DrawnItem { // co.tracesource.sdk.tracesight.testing/DrawnItem|null[0]
+    constructor <init>(kotlin/Double = ..., kotlin/Double = ..., kotlin/Double = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ...) // co.tracesource.sdk.tracesight.testing/DrawnItem.<init>|<init>(kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
+
+    final val down // co.tracesource.sdk.tracesight.testing/DrawnItem.down|{}down[0]
+        final fun <get-down>(): kotlin/Double // co.tracesource.sdk.tracesight.testing/DrawnItem.down.<get-down>|<get-down>(){}[0]
+    final val hasLabel // co.tracesource.sdk.tracesight.testing/DrawnItem.hasLabel|{}hasLabel[0]
+        final fun <get-hasLabel>(): kotlin/Boolean // co.tracesource.sdk.tracesight.testing/DrawnItem.hasLabel.<get-hasLabel>|<get-hasLabel>(){}[0]
+    final val hasShine // co.tracesource.sdk.tracesight.testing/DrawnItem.hasShine|{}hasShine[0]
+        final fun <get-hasShine>(): kotlin/Boolean // co.tracesource.sdk.tracesight.testing/DrawnItem.hasShine.<get-hasShine>|<get-hasShine>(){}[0]
+    final val isBlurred // co.tracesource.sdk.tracesight.testing/DrawnItem.isBlurred|{}isBlurred[0]
+        final fun <get-isBlurred>(): kotlin/Boolean // co.tracesource.sdk.tracesight.testing/DrawnItem.isBlurred.<get-isBlurred>|<get-isBlurred>(){}[0]
+    final val light // co.tracesource.sdk.tracesight.testing/DrawnItem.light|{}light[0]
+        final fun <get-light>(): kotlin/Double // co.tracesource.sdk.tracesight.testing/DrawnItem.light.<get-light>|<get-light>(){}[0]
+    final val right // co.tracesource.sdk.tracesight.testing/DrawnItem.right|{}right[0]
+        final fun <get-right>(): kotlin/Double // co.tracesource.sdk.tracesight.testing/DrawnItem.right.<get-right>|<get-right>(){}[0]
+
+    final fun component1(): kotlin/Double // co.tracesource.sdk.tracesight.testing/DrawnItem.component1|component1(){}[0]
+    final fun component2(): kotlin/Double // co.tracesource.sdk.tracesight.testing/DrawnItem.component2|component2(){}[0]
+    final fun component3(): kotlin/Double // co.tracesource.sdk.tracesight.testing/DrawnItem.component3|component3(){}[0]
+    final fun component4(): kotlin/Boolean // co.tracesource.sdk.tracesight.testing/DrawnItem.component4|component4(){}[0]
+    final fun component5(): kotlin/Boolean // co.tracesource.sdk.tracesight.testing/DrawnItem.component5|component5(){}[0]
+    final fun component6(): kotlin/Boolean // co.tracesource.sdk.tracesight.testing/DrawnItem.component6|component6(){}[0]
+    final fun copy(kotlin/Double = ..., kotlin/Double = ..., kotlin/Double = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ...): co.tracesource.sdk.tracesight.testing/DrawnItem // co.tracesource.sdk.tracesight.testing/DrawnItem.copy|copy(kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
+    final fun draw(co.tracesource.sdk.tracesight.picture/PhotoSize): co.tracesource.sdk.tracesight.picture/Pixels // co.tracesource.sdk.tracesight.testing/DrawnItem.draw|draw(co.tracesource.sdk.tracesight.picture.PhotoSize){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.tracesight.testing/DrawnItem.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.tracesight.testing/DrawnItem.hashCode|hashCode(){}[0]
+    final fun jpeg(co.tracesource.sdk.tracesight.picture/PhotoSize = ...): kotlin/ByteArray // co.tracesource.sdk.tracesight.testing/DrawnItem.jpeg|jpeg(co.tracesource.sdk.tracesight.picture.PhotoSize){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.tracesight.testing/DrawnItem.toString|toString(){}[0]
+
+    final object Companion { // co.tracesource.sdk.tracesight.testing/DrawnItem.Companion|null[0]
+        final val BODY // co.tracesource.sdk.tracesight.testing/DrawnItem.Companion.BODY|{}BODY[0]
+            final fun <get-BODY>(): co.tracesource.sdk.tracesight.picture/Box // co.tracesource.sdk.tracesight.testing/DrawnItem.Companion.BODY.<get-BODY>|<get-BODY>(){}[0]
+        final val LABEL // co.tracesource.sdk.tracesight.testing/DrawnItem.Companion.LABEL|{}LABEL[0]
+            final fun <get-LABEL>(): co.tracesource.sdk.tracesight.picture/Box // co.tracesource.sdk.tracesight.testing/DrawnItem.Companion.LABEL.<get-LABEL>|<get-LABEL>(){}[0]
+        final val LEFT_CLIP // co.tracesource.sdk.tracesight.testing/DrawnItem.Companion.LEFT_CLIP|{}LEFT_CLIP[0]
+            final fun <get-LEFT_CLIP>(): co.tracesource.sdk.tracesight.picture/Box // co.tracesource.sdk.tracesight.testing/DrawnItem.Companion.LEFT_CLIP.<get-LEFT_CLIP>|<get-LEFT_CLIP>(){}[0]
+        final val LID // co.tracesource.sdk.tracesight.testing/DrawnItem.Companion.LID|{}LID[0]
+            final fun <get-LID>(): co.tracesource.sdk.tracesight.picture/Box // co.tracesource.sdk.tracesight.testing/DrawnItem.Companion.LID.<get-LID>|<get-LID>(){}[0]
+        final val LIMITS // co.tracesource.sdk.tracesight.testing/DrawnItem.Companion.LIMITS|{}LIMITS[0]
+            final fun <get-LIMITS>(): co.tracesource.sdk.tracesight.picture/CameraLimits // co.tracesource.sdk.tracesight.testing/DrawnItem.Companion.LIMITS.<get-LIMITS>|<get-LIMITS>(){}[0]
+        final val RIGHT_CLIP // co.tracesource.sdk.tracesight.testing/DrawnItem.Companion.RIGHT_CLIP|{}RIGHT_CLIP[0]
+            final fun <get-RIGHT_CLIP>(): co.tracesource.sdk.tracesight.picture/Box // co.tracesource.sdk.tracesight.testing/DrawnItem.Companion.RIGHT_CLIP.<get-RIGHT_CLIP>|<get-RIGHT_CLIP>(){}[0]
+        final val SIZE // co.tracesource.sdk.tracesight.testing/DrawnItem.Companion.SIZE|{}SIZE[0]
+            final fun <get-SIZE>(): co.tracesource.sdk.tracesight.picture/PhotoSize // co.tracesource.sdk.tracesight.testing/DrawnItem.Companion.SIZE.<get-SIZE>|<get-SIZE>(){}[0]
+    }
+}
+
+final class co.tracesource.sdk.tracesight.testing/FakeAnswer { // co.tracesource.sdk.tracesight.testing/FakeAnswer|null[0]
+    constructor <init>(kotlin/Int, kotlinx.serialization.json/JsonObject) // co.tracesource.sdk.tracesight.testing/FakeAnswer.<init>|<init>(kotlin.Int;kotlinx.serialization.json.JsonObject){}[0]
+
+    final val data // co.tracesource.sdk.tracesight.testing/FakeAnswer.data|{}data[0]
+        final fun <get-data>(): kotlinx.serialization.json/JsonObject // co.tracesource.sdk.tracesight.testing/FakeAnswer.data.<get-data>|<get-data>(){}[0]
+    final val status // co.tracesource.sdk.tracesight.testing/FakeAnswer.status|{}status[0]
+        final fun <get-status>(): kotlin/Int // co.tracesource.sdk.tracesight.testing/FakeAnswer.status.<get-status>|<get-status>(){}[0]
+}
+
+final class co.tracesource.sdk.tracesight.testing/FakeCamera : co.tracesource.sdk.tracesight.flow/CameraSource { // co.tracesource.sdk.tracesight.testing/FakeCamera|null[0]
+    constructor <init>(co.tracesource.sdk.tracesight.testing/DrawnItem = ...) // co.tracesource.sdk.tracesight.testing/FakeCamera.<init>|<init>(co.tracesource.sdk.tracesight.testing.DrawnItem){}[0]
+
+    final var canLock // co.tracesource.sdk.tracesight.testing/FakeCamera.canLock|{}canLock[0]
+        final fun <get-canLock>(): kotlin/Boolean // co.tracesource.sdk.tracesight.testing/FakeCamera.canLock.<get-canLock>|<get-canLock>(){}[0]
+        final fun <set-canLock>(kotlin/Boolean) // co.tracesource.sdk.tracesight.testing/FakeCamera.canLock.<set-canLock>|<set-canLock>(kotlin.Boolean){}[0]
+    final var isLocked // co.tracesource.sdk.tracesight.testing/FakeCamera.isLocked|{}isLocked[0]
+        final fun <get-isLocked>(): kotlin/Boolean // co.tracesource.sdk.tracesight.testing/FakeCamera.isLocked.<get-isLocked>|<get-isLocked>(){}[0]
+    final var isOpen // co.tracesource.sdk.tracesight.testing/FakeCamera.isOpen|{}isOpen[0]
+        final fun <get-isOpen>(): kotlin/Boolean // co.tracesource.sdk.tracesight.testing/FakeCamera.isOpen.<get-isOpen>|<get-isOpen>(){}[0]
+    final var item // co.tracesource.sdk.tracesight.testing/FakeCamera.item|{}item[0]
+        final fun <get-item>(): co.tracesource.sdk.tracesight.testing/DrawnItem // co.tracesource.sdk.tracesight.testing/FakeCamera.item.<get-item>|<get-item>(){}[0]
+        final fun <set-item>(co.tracesource.sdk.tracesight.testing/DrawnItem) // co.tracesource.sdk.tracesight.testing/FakeCamera.item.<set-item>|<set-item>(co.tracesource.sdk.tracesight.testing.DrawnItem){}[0]
+    final var opening // co.tracesource.sdk.tracesight.testing/FakeCamera.opening|{}opening[0]
+        final fun <get-opening>(): co.tracesource.sdk.tracesight.flow/CameraOpening // co.tracesource.sdk.tracesight.testing/FakeCamera.opening.<get-opening>|<get-opening>(){}[0]
+        final fun <set-opening>(co.tracesource.sdk.tracesight.flow/CameraOpening) // co.tracesource.sdk.tracesight.testing/FakeCamera.opening.<set-opening>|<set-opening>(co.tracesource.sdk.tracesight.flow.CameraOpening){}[0]
+
+    final fun close() // co.tracesource.sdk.tracesight.testing/FakeCamera.close|close(){}[0]
+    final fun preview(): kotlin/ByteArray // co.tracesource.sdk.tracesight.testing/FakeCamera.preview|preview(){}[0]
+    final suspend fun lock(): kotlin/Boolean // co.tracesource.sdk.tracesight.testing/FakeCamera.lock|lock(){}[0]
+    final suspend fun look(co.tracesource.sdk.tracesight.picture/PhotoSize): co.tracesource.sdk.tracesight.picture/Pixels? // co.tracesource.sdk.tracesight.testing/FakeCamera.look|look(co.tracesource.sdk.tracesight.picture.PhotoSize){}[0]
+    final suspend fun open(): co.tracesource.sdk.tracesight.flow/CameraOpening // co.tracesource.sdk.tracesight.testing/FakeCamera.open|open(){}[0]
+    final suspend fun take(): co.tracesource.sdk.tracesight.picture/RawPhoto? // co.tracesource.sdk.tracesight.testing/FakeCamera.take|take(){}[0]
+    final suspend fun unlock() // co.tracesource.sdk.tracesight.testing/FakeCamera.unlock|unlock(){}[0]
+}
+
+final class co.tracesource.sdk.tracesight.testing/FakeRefusal : kotlin/Exception { // co.tracesource.sdk.tracesight.testing/FakeRefusal|null[0]
+    constructor <init>(kotlin/Int, kotlin/String, kotlin/Pair<kotlin/String, kotlin/String>? = ...) // co.tracesource.sdk.tracesight.testing/FakeRefusal.<init>|<init>(kotlin.Int;kotlin.String;kotlin.Pair<kotlin.String,kotlin.String>?){}[0]
+
+    final val code // co.tracesource.sdk.tracesight.testing/FakeRefusal.code|{}code[0]
+        final fun <get-code>(): kotlin/String // co.tracesource.sdk.tracesight.testing/FakeRefusal.code.<get-code>|<get-code>(){}[0]
+    final val field // co.tracesource.sdk.tracesight.testing/FakeRefusal.field|{}field[0]
+        final fun <get-field>(): kotlin/Pair<kotlin/String, kotlin/String>? // co.tracesource.sdk.tracesight.testing/FakeRefusal.field.<get-field>|<get-field>(){}[0]
+    final val status // co.tracesource.sdk.tracesight.testing/FakeRefusal.status|{}status[0]
+        final fun <get-status>(): kotlin/Int // co.tracesource.sdk.tracesight.testing/FakeRefusal.status.<get-status>|<get-status>(){}[0]
+}
+
+final class co.tracesource.sdk.tracesight.testing/FakeTraceSight { // co.tracesource.sdk.tracesight.testing/FakeTraceSight|null[0]
+    constructor <init>(kotlin/Function0<kotlin/String>, kotlin.time/Clock = ...) // co.tracesource.sdk.tracesight.testing/FakeTraceSight.<init>|<init>(kotlin.Function0<kotlin.String>;kotlin.time.Clock){}[0]
+
+    final val checksMade // co.tracesource.sdk.tracesight.testing/FakeTraceSight.checksMade|{}checksMade[0]
+        final fun <get-checksMade>(): kotlin/Int // co.tracesource.sdk.tracesight.testing/FakeTraceSight.checksMade.<get-checksMade>|<get-checksMade>(){}[0]
+
+    final var looksBeforeResult // co.tracesource.sdk.tracesight.testing/FakeTraceSight.looksBeforeResult|{}looksBeforeResult[0]
+        final fun <get-looksBeforeResult>(): kotlin/Int // co.tracesource.sdk.tracesight.testing/FakeTraceSight.looksBeforeResult.<get-looksBeforeResult>|<get-looksBeforeResult>(){}[0]
+        final fun <set-looksBeforeResult>(kotlin/Int) // co.tracesource.sdk.tracesight.testing/FakeTraceSight.looksBeforeResult.<set-looksBeforeResult>|<set-looksBeforeResult>(kotlin.Int){}[0]
+    final var newestPhoto // co.tracesource.sdk.tracesight.testing/FakeTraceSight.newestPhoto|{}newestPhoto[0]
+        final fun <get-newestPhoto>(): kotlin/ByteArray? // co.tracesource.sdk.tracesight.testing/FakeTraceSight.newestPhoto.<get-newestPhoto>|<get-newestPhoto>(){}[0]
+    final var nextLinkIsTooOld // co.tracesource.sdk.tracesight.testing/FakeTraceSight.nextLinkIsTooOld|{}nextLinkIsTooOld[0]
+        final fun <get-nextLinkIsTooOld>(): kotlin/Boolean // co.tracesource.sdk.tracesight.testing/FakeTraceSight.nextLinkIsTooOld.<get-nextLinkIsTooOld>|<get-nextLinkIsTooOld>(){}[0]
+        final fun <set-nextLinkIsTooOld>(kotlin/Boolean) // co.tracesource.sdk.tracesight.testing/FakeTraceSight.nextLinkIsTooOld.<set-nextLinkIsTooOld>|<set-nextLinkIsTooOld>(kotlin.Boolean){}[0]
+    final var sendsGoodPhoto // co.tracesource.sdk.tracesight.testing/FakeTraceSight.sendsGoodPhoto|{}sendsGoodPhoto[0]
+        final fun <get-sendsGoodPhoto>(): kotlin/Boolean // co.tracesource.sdk.tracesight.testing/FakeTraceSight.sendsGoodPhoto.<get-sendsGoodPhoto>|<get-sendsGoodPhoto>(){}[0]
+        final fun <set-sendsGoodPhoto>(kotlin/Boolean) // co.tracesource.sdk.tracesight.testing/FakeTraceSight.sendsGoodPhoto.<set-sendsGoodPhoto>|<set-sendsGoodPhoto>(kotlin.Boolean){}[0]
+
+    final fun addProduct(kotlin/String, kotlin/String, kotlin/Boolean = ...) // co.tracesource.sdk.tracesight.testing/FakeTraceSight.addProduct|addProduct(kotlin.String;kotlin.String;kotlin.Boolean){}[0]
+    final fun get(kotlin/String): kotlin/ByteArray? // co.tracesource.sdk.tracesight.testing/FakeTraceSight.get|get(kotlin.String){}[0]
+    final fun put(kotlin/String, kotlin/String?, kotlin/ByteArray): kotlin/Int // co.tracesource.sdk.tracesight.testing/FakeTraceSight.put|put(kotlin.String;kotlin.String?;kotlin.ByteArray){}[0]
+    final fun run(kotlin/String, kotlin/String, kotlin/String, kotlin.collections/Map<kotlin/String, kotlin/String>, kotlinx.serialization.json/JsonObject): co.tracesource.sdk.tracesight.testing/FakeAnswer // co.tracesource.sdk.tracesight.testing/FakeTraceSight.run|run(kotlin.String;kotlin.String;kotlin.String;kotlin.collections.Map<kotlin.String,kotlin.String>;kotlinx.serialization.json.JsonObject){}[0]
+}

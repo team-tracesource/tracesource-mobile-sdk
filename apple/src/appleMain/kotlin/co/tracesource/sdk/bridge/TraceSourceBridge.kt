@@ -42,12 +42,15 @@ public class TraceSourceBridge private constructor(private val sdk: TraceSource)
             val tokens = TokenProvider { person ->
                 BridgeTokenReply().also { fetchToken(person.customerId, person.userId, it) }.token.await()
             }
-            TraceSourceBridge(TraceSource(config, folder?.let(::StorageFolder) ?: appStorageFolder(), tokens))
+            TraceSourceBridge(TraceSource(config, appStorageFolder(folder), tokens))
         }
     }
 }
 
 public class SessionBridge internal constructor(internal val session: Session) {
+    /** Different for each sign-in: see [Session.id]. */
+    public val id: String get() = session.id
+
     public fun signOut(done: (BridgeResult<Any>) -> Unit): BridgeTask = answer(done) {
         session.signOut()
         null

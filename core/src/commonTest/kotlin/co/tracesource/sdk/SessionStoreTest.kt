@@ -65,6 +65,21 @@ class SessionStoreTest {
     }
 
     @Test
+    fun cleansEveryonesFoldersButNotTheAppsOwn() = runTest {
+        val path = Path(SystemTemporaryDirectory, "sdk-${IdempotencyKey.random()}")
+        fun session(person: Person) = TraceSource(TraceSourceConfig("https://a.example.com", DataMode.Test), StorageFolder("$path")) { error("no call here") }.session(person)
+        session(ANNA).store.saveBytes("old", ByteArray(3))
+        session(ANNA).store.saveBytes("new", ByteArray(3))
+        val own = Path(Path(path, "app-files"), "old")
+        SystemFileSystem.createDirectories(own.parent!!)
+        SystemFileSystem.sink(own).close()
+        session(NOOR).store.deleteEveryonesFiles { it == "old" }
+        assertNull(session(ANNA).store.readBytes("old"))
+        assertEquals(3, session(ANNA).store.readBytes("new")?.size)
+        assertTrue(SystemFileSystem.exists(own))
+    }
+
+    @Test
     fun aFileThatCannotBeReadCountsAsNothing() = runTest {
         val store = open(ANNA).store
         store.update("x", type) { "text" }

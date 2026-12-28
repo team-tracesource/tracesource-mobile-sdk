@@ -17,10 +17,6 @@ import co.tracesource.sdk.scheduling.myshifts.MyShiftsState
 import co.tracesource.sdk.scheduling.scheduling
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.offsetAt
@@ -104,11 +100,13 @@ public class SchedulingBridge(session: SessionBridge) {
         answer(done) { client.timeEntries(cursor) }
 
     public fun watchClockStatus(each: (ClockStatus) -> Unit): BridgeTask =
-        BridgeTask(client.clockStatus.watchIn(bridgeScope, each))
+        client.clockStatus.watchIn(bridgeScope, each)
 
     public fun myShifts(clockInOpensSeconds: Double, showClock: Boolean): MyShiftsBridge {
         val scope = newBridgeScope()
-        val options = MyShiftsOptions(clockInOpensSeconds.seconds, showClock)
+        // Kotlin refuses a time that is not a number, and nothing here may throw.
+        val opens = if (clockInOpensSeconds.isNaN()) 0.0 else clockInOpensSeconds
+        val options = MyShiftsOptions(opens.seconds, showClock)
         return MyShiftsBridge(MyShiftsPresenter(client, scope, options), scope)
     }
 }
@@ -118,7 +116,7 @@ public class MyShiftsBridge internal constructor(
     private val presenter: MyShiftsPresenter,
     private val scope: CoroutineScope,
 ) {
-    public fun watch(each: (MyShiftsState) -> Unit): BridgeTask = BridgeTask(presenter.state.watchIn(scope, each))
+    public fun watch(each: (MyShiftsState) -> Unit): BridgeTask = presenter.state.watchIn(scope, each)
     public fun refresh(): Unit = presenter.refresh()
     public fun loadMore(): Unit = presenter.loadMore()
     public fun tapClock(): Unit = presenter.tapClock()
@@ -128,7 +126,3 @@ public class MyShiftsBridge internal constructor(
 
 /** For a zone that iOS does not know by name. */
 public fun utcOffsetSeconds(shift: Shift): Int = shift.timeZone.offsetAt(shift.startsAt).totalSeconds
-
-/** A flow that fails ends quietly: an exception here would end the app. */
-private fun <T> Flow<T>.watchIn(scope: CoroutineScope, each: (T) -> Unit) =
-    onEach { each(it) }.catch { }.launchIn(scope)

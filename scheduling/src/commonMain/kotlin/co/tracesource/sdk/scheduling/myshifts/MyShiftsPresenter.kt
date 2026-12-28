@@ -38,6 +38,7 @@ public class MyShiftsPresenter(
         val isLoadingMore: Boolean = false,
         val isClocking: Boolean = false,
         val problem: MyShiftsProblem? = null,
+        val isSignedOut: Boolean = false,
     )
 
     private val data = MutableStateFlow(Data())
@@ -54,9 +55,17 @@ public class MyShiftsPresenter(
     public val state: StateFlow<MyShiftsState> = combine(data, client.clockStatus, now, ::stateOf)
         .stateIn(scope, SharingStarted.WhileSubscribed(), stateOf(Data(), null, client.clock.now()))
 
+    init {
+        scope.launch {
+            client.awaitSignOut()
+            // The next person must not see it.
+            data.value = Data(isLoading = false, problem = MyShiftsProblem.SignInNeeded, isSignedOut = true)
+        }
+    }
+
     /** Call it when the screen opens and each time it comes back to the front. */
     public fun refresh() {
-        if (refreshing?.isActive == true) return
+        if (refreshing?.isActive == true || data.value.isSignedOut) return
         refreshing = scope.launch {
             val from = firstMoment()
             data.update { it.copy(problem = null) }
@@ -165,7 +174,8 @@ public class MyShiftsPresenter(
         return Instant.fromEpochSeconds((client.clock.now().epochSeconds / day - 1) * day)
     }
 
-    private fun stateOf(data: Data, clock: ClockStatus?, now: Instant): MyShiftsState {
+    private fun stateOf(data: Data, saved: ClockStatus?, now: Instant): MyShiftsState {
+        val clock = saved.takeUnless { data.isSignedOut }
         val ahead = data.shifts.filter { it.endsAt > now }
         val refused = clock?.unsent.orEmpty().any { it.isRefused }
         return MyShiftsState(

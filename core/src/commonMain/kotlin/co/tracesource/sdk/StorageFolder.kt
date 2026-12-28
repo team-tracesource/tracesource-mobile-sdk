@@ -16,8 +16,11 @@ public class StorageFolder(private val path: String) {
         return Path(path, *folders.toTypedArray())
     }
 
-    private companion object {
-        const val MAX_NAME = 200
-        const val SEPARATOR = "_"
+    internal companion object {
+        private const val MAX_NAME = 200
+        private const val SEPARATOR = "_"
+        private val NAME = Regex("_|([0-9a-f]{2})+")
+
+        internal fun isOurs(folder: String) = NAME.matches(folder)
     }
 }

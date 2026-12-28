@@ -28,6 +28,8 @@ android {
 
 dependencies {
     implementation(project(":scheduling-ui"))
+    implementation(project(":tracesight-ui"))
+    implementation(project(":tracesight-testing")) // the drawn camera for emulators; leave it out of a real app
     implementation(libs.activity.compose)
     coreLibraryDesugaring(libs.desugar)
 }

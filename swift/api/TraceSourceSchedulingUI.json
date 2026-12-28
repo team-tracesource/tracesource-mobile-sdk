@@ -34,6 +34,16 @@
       },
       {
         "kind": "Import",
+        "name": "TraceSourceUI",
+        "printedName": "TraceSourceUI",
+        "declKind": "Import",
+        "moduleName": "TraceSourceSchedulingUI",
+        "declAttributes": [
+          "Exported"
+        ]
+      },
+      {
+        "kind": "Import",
         "name": "_Concurrency",
         "printedName": "_Concurrency",
         "declKind": "Import",
@@ -55,762 +65,106 @@
       },
       {
         "kind": "TypeDecl",
-        "name": "MyShiftsTheme",
-        "printedName": "MyShiftsTheme",
+        "name": "MyShiftsView",
+        "printedName": "MyShiftsView",
         "children": [
           {
-            "kind": "Var",
-            "name": "background",
-            "printedName": "background",
+            "kind": "Constructor",
+            "name": "init",
+            "printedName": "init(scheduling:theme:names:texts:clockInOpens:showClock:)",
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Color",
-                "printedName": "SwiftUI.Color",
-                "usr": "s:7SwiftUI5ColorV"
-              }
-            ],
-            "declKind": "Var",
-            "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV10background05SwiftD05ColorVvp",
-            "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV10background05SwiftD05ColorVvp",
-            "moduleName": "TraceSourceSchedulingUI",
-            "declAttributes": [
-              "HasStorage"
-            ],
-            "hasStorage": true,
-            "accessors": [
-              {
-                "kind": "Accessor",
-                "name": "Get",
-                "printedName": "Get()",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Color",
-                    "printedName": "SwiftUI.Color",
-                    "usr": "s:7SwiftUI5ColorV"
-                  }
-                ],
-                "declKind": "Accessor",
-                "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV10background05SwiftD05ColorVvg",
-                "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV10background05SwiftD05ColorVvg",
-                "moduleName": "TraceSourceSchedulingUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
-                "accessorKind": "get"
+                "name": "MyShiftsView",
+                "printedName": "TraceSourceSchedulingUI.MyShiftsView",
+                "usr": "s:23TraceSourceSchedulingUI12MyShiftsViewV"
               },
               {
-                "kind": "Accessor",
-                "name": "Set",
-                "printedName": "Set()",
+                "kind": "TypeNominal",
+                "name": "SchedulingClient",
+                "printedName": "TraceSourceScheduling.SchedulingClient",
+                "usr": "s:21TraceSourceScheduling0C6ClientC"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "TraceSourceTheme",
+                "printedName": "TraceSourceUI.TraceSourceTheme",
+                "hasDefaultArg": true,
+                "usr": "s:13TraceSourceUI0aB5ThemeV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "ShiftNames",
+                "printedName": "TraceSourceSchedulingUI.ShiftNames",
+                "hasDefaultArg": true,
+                "usr": "s:23TraceSourceSchedulingUI10ShiftNamesV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "MyShiftsTexts",
+                "printedName": "TraceSourceSchedulingUI.MyShiftsTexts",
+                "hasDefaultArg": true,
+                "usr": "s:23TraceSourceSchedulingUI13MyShiftsTextsV"
+              },
+              {
+                "kind": "TypeNameAlias",
+                "name": "TimeInterval",
+                "printedName": "Foundation.TimeInterval",
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "Void",
-                    "printedName": "()"
-                  },
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Color",
-                    "printedName": "SwiftUI.Color",
-                    "usr": "s:7SwiftUI5ColorV"
+                    "name": "Double",
+                    "printedName": "Swift.Double",
+                    "usr": "s:Sd"
                   }
                 ],
-                "declKind": "Accessor",
-                "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV10background05SwiftD05ColorVvs",
-                "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV10background05SwiftD05ColorVvs",
-                "moduleName": "TraceSourceSchedulingUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
-                "accessorKind": "set"
+                "hasDefaultArg": true
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "hasDefaultArg": true,
+                "usr": "s:Sb"
               }
-            ]
+            ],
+            "declKind": "Constructor",
+            "usr": "s:23TraceSourceSchedulingUI12MyShiftsViewV10scheduling5theme5names5texts12clockInOpens9showClockAC0abC00C6ClientC_0abD00aB5ThemeVAA10ShiftNamesVAA0eF5TextsVSdSbtcfc",
+            "mangledName": "$s23TraceSourceSchedulingUI12MyShiftsViewV10scheduling5theme5names5texts12clockInOpens9showClockAC0abC00C6ClientC_0abD00aB5ThemeVAA10ShiftNamesVAA0eF5TextsVSdSbtcfc",
+            "moduleName": "TraceSourceSchedulingUI",
+            "declAttributes": [
+              "Preconcurrency",
+              "Custom"
+            ],
+            "init_kind": "Designated"
           },
           {
             "kind": "Var",
-            "name": "card",
-            "printedName": "card",
+            "name": "body",
+            "printedName": "body",
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "Color",
-                "printedName": "SwiftUI.Color",
-                "usr": "s:7SwiftUI5ColorV"
-              }
-            ],
-            "declKind": "Var",
-            "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV4card05SwiftD05ColorVvp",
-            "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV4card05SwiftD05ColorVvp",
-            "moduleName": "TraceSourceSchedulingUI",
-            "declAttributes": [
-              "HasStorage"
-            ],
-            "hasStorage": true,
-            "accessors": [
-              {
-                "kind": "Accessor",
-                "name": "Get",
-                "printedName": "Get()",
+                "name": "OpaqueTypeArchetype",
+                "printedName": "some SwiftUI.View",
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "Color",
-                    "printedName": "SwiftUI.Color",
-                    "usr": "s:7SwiftUI5ColorV"
-                  }
-                ],
-                "declKind": "Accessor",
-                "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV4card05SwiftD05ColorVvg",
-                "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV4card05SwiftD05ColorVvg",
-                "moduleName": "TraceSourceSchedulingUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
-                "accessorKind": "get"
-              },
-              {
-                "kind": "Accessor",
-                "name": "Set",
-                "printedName": "Set()",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Void",
-                    "printedName": "()"
-                  },
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Color",
-                    "printedName": "SwiftUI.Color",
-                    "usr": "s:7SwiftUI5ColorV"
-                  }
-                ],
-                "declKind": "Accessor",
-                "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV4card05SwiftD05ColorVvs",
-                "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV4card05SwiftD05ColorVvs",
-                "moduleName": "TraceSourceSchedulingUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
-                "accessorKind": "set"
-              }
-            ]
-          },
-          {
-            "kind": "Var",
-            "name": "text",
-            "printedName": "text",
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "Color",
-                "printedName": "SwiftUI.Color",
-                "usr": "s:7SwiftUI5ColorV"
-              }
-            ],
-            "declKind": "Var",
-            "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV4text05SwiftD05ColorVvp",
-            "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV4text05SwiftD05ColorVvp",
-            "moduleName": "TraceSourceSchedulingUI",
-            "declAttributes": [
-              "HasStorage"
-            ],
-            "hasStorage": true,
-            "accessors": [
-              {
-                "kind": "Accessor",
-                "name": "Get",
-                "printedName": "Get()",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Color",
-                    "printedName": "SwiftUI.Color",
-                    "usr": "s:7SwiftUI5ColorV"
-                  }
-                ],
-                "declKind": "Accessor",
-                "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV4text05SwiftD05ColorVvg",
-                "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV4text05SwiftD05ColorVvg",
-                "moduleName": "TraceSourceSchedulingUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
-                "accessorKind": "get"
-              },
-              {
-                "kind": "Accessor",
-                "name": "Set",
-                "printedName": "Set()",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Void",
-                    "printedName": "()"
-                  },
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Color",
-                    "printedName": "SwiftUI.Color",
-                    "usr": "s:7SwiftUI5ColorV"
-                  }
-                ],
-                "declKind": "Accessor",
-                "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV4text05SwiftD05ColorVvs",
-                "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV4text05SwiftD05ColorVvs",
-                "moduleName": "TraceSourceSchedulingUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
-                "accessorKind": "set"
-              }
-            ]
-          },
-          {
-            "kind": "Var",
-            "name": "quietText",
-            "printedName": "quietText",
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "Color",
-                "printedName": "SwiftUI.Color",
-                "usr": "s:7SwiftUI5ColorV"
-              }
-            ],
-            "declKind": "Var",
-            "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV9quietText05SwiftD05ColorVvp",
-            "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV9quietText05SwiftD05ColorVvp",
-            "moduleName": "TraceSourceSchedulingUI",
-            "declAttributes": [
-              "HasStorage"
-            ],
-            "hasStorage": true,
-            "accessors": [
-              {
-                "kind": "Accessor",
-                "name": "Get",
-                "printedName": "Get()",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Color",
-                    "printedName": "SwiftUI.Color",
-                    "usr": "s:7SwiftUI5ColorV"
-                  }
-                ],
-                "declKind": "Accessor",
-                "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV9quietText05SwiftD05ColorVvg",
-                "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV9quietText05SwiftD05ColorVvg",
-                "moduleName": "TraceSourceSchedulingUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
-                "accessorKind": "get"
-              },
-              {
-                "kind": "Accessor",
-                "name": "Set",
-                "printedName": "Set()",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Void",
-                    "printedName": "()"
-                  },
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Color",
-                    "printedName": "SwiftUI.Color",
-                    "usr": "s:7SwiftUI5ColorV"
-                  }
-                ],
-                "declKind": "Accessor",
-                "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV9quietText05SwiftD05ColorVvs",
-                "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV9quietText05SwiftD05ColorVvs",
-                "moduleName": "TraceSourceSchedulingUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
-                "accessorKind": "set"
-              }
-            ]
-          },
-          {
-            "kind": "Var",
-            "name": "accent",
-            "printedName": "accent",
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "Color",
-                "printedName": "SwiftUI.Color",
-                "usr": "s:7SwiftUI5ColorV"
-              }
-            ],
-            "declKind": "Var",
-            "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV6accent05SwiftD05ColorVvp",
-            "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV6accent05SwiftD05ColorVvp",
-            "moduleName": "TraceSourceSchedulingUI",
-            "declAttributes": [
-              "HasStorage"
-            ],
-            "hasStorage": true,
-            "accessors": [
-              {
-                "kind": "Accessor",
-                "name": "Get",
-                "printedName": "Get()",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Color",
-                    "printedName": "SwiftUI.Color",
-                    "usr": "s:7SwiftUI5ColorV"
-                  }
-                ],
-                "declKind": "Accessor",
-                "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV6accent05SwiftD05ColorVvg",
-                "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV6accent05SwiftD05ColorVvg",
-                "moduleName": "TraceSourceSchedulingUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
-                "accessorKind": "get"
-              },
-              {
-                "kind": "Accessor",
-                "name": "Set",
-                "printedName": "Set()",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Void",
-                    "printedName": "()"
-                  },
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Color",
-                    "printedName": "SwiftUI.Color",
-                    "usr": "s:7SwiftUI5ColorV"
-                  }
-                ],
-                "declKind": "Accessor",
-                "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV6accent05SwiftD05ColorVvs",
-                "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV6accent05SwiftD05ColorVvs",
-                "moduleName": "TraceSourceSchedulingUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
-                "accessorKind": "set"
-              }
-            ]
-          },
-          {
-            "kind": "Var",
-            "name": "onAccent",
-            "printedName": "onAccent",
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "Color",
-                "printedName": "SwiftUI.Color",
-                "usr": "s:7SwiftUI5ColorV"
-              }
-            ],
-            "declKind": "Var",
-            "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV8onAccent05SwiftD05ColorVvp",
-            "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV8onAccent05SwiftD05ColorVvp",
-            "moduleName": "TraceSourceSchedulingUI",
-            "declAttributes": [
-              "HasStorage"
-            ],
-            "hasStorage": true,
-            "accessors": [
-              {
-                "kind": "Accessor",
-                "name": "Get",
-                "printedName": "Get()",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Color",
-                    "printedName": "SwiftUI.Color",
-                    "usr": "s:7SwiftUI5ColorV"
-                  }
-                ],
-                "declKind": "Accessor",
-                "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV8onAccent05SwiftD05ColorVvg",
-                "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV8onAccent05SwiftD05ColorVvg",
-                "moduleName": "TraceSourceSchedulingUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
-                "accessorKind": "get"
-              },
-              {
-                "kind": "Accessor",
-                "name": "Set",
-                "printedName": "Set()",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Void",
-                    "printedName": "()"
-                  },
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Color",
-                    "printedName": "SwiftUI.Color",
-                    "usr": "s:7SwiftUI5ColorV"
-                  }
-                ],
-                "declKind": "Accessor",
-                "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV8onAccent05SwiftD05ColorVvs",
-                "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV8onAccent05SwiftD05ColorVvs",
-                "moduleName": "TraceSourceSchedulingUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
-                "accessorKind": "set"
-              }
-            ]
-          },
-          {
-            "kind": "Var",
-            "name": "notice",
-            "printedName": "notice",
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "Color",
-                "printedName": "SwiftUI.Color",
-                "usr": "s:7SwiftUI5ColorV"
-              }
-            ],
-            "declKind": "Var",
-            "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV6notice05SwiftD05ColorVvp",
-            "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV6notice05SwiftD05ColorVvp",
-            "moduleName": "TraceSourceSchedulingUI",
-            "declAttributes": [
-              "HasStorage"
-            ],
-            "hasStorage": true,
-            "accessors": [
-              {
-                "kind": "Accessor",
-                "name": "Get",
-                "printedName": "Get()",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Color",
-                    "printedName": "SwiftUI.Color",
-                    "usr": "s:7SwiftUI5ColorV"
-                  }
-                ],
-                "declKind": "Accessor",
-                "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV6notice05SwiftD05ColorVvg",
-                "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV6notice05SwiftD05ColorVvg",
-                "moduleName": "TraceSourceSchedulingUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
-                "accessorKind": "get"
-              },
-              {
-                "kind": "Accessor",
-                "name": "Set",
-                "printedName": "Set()",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Void",
-                    "printedName": "()"
-                  },
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Color",
-                    "printedName": "SwiftUI.Color",
-                    "usr": "s:7SwiftUI5ColorV"
-                  }
-                ],
-                "declKind": "Accessor",
-                "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV6notice05SwiftD05ColorVvs",
-                "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV6notice05SwiftD05ColorVvs",
-                "moduleName": "TraceSourceSchedulingUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
-                "accessorKind": "set"
-              }
-            ]
-          },
-          {
-            "kind": "Var",
-            "name": "onNotice",
-            "printedName": "onNotice",
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "Color",
-                "printedName": "SwiftUI.Color",
-                "usr": "s:7SwiftUI5ColorV"
-              }
-            ],
-            "declKind": "Var",
-            "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV8onNotice05SwiftD05ColorVvp",
-            "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV8onNotice05SwiftD05ColorVvp",
-            "moduleName": "TraceSourceSchedulingUI",
-            "declAttributes": [
-              "HasStorage"
-            ],
-            "hasStorage": true,
-            "accessors": [
-              {
-                "kind": "Accessor",
-                "name": "Get",
-                "printedName": "Get()",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Color",
-                    "printedName": "SwiftUI.Color",
-                    "usr": "s:7SwiftUI5ColorV"
-                  }
-                ],
-                "declKind": "Accessor",
-                "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV8onNotice05SwiftD05ColorVvg",
-                "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV8onNotice05SwiftD05ColorVvg",
-                "moduleName": "TraceSourceSchedulingUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
-                "accessorKind": "get"
-              },
-              {
-                "kind": "Accessor",
-                "name": "Set",
-                "printedName": "Set()",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Void",
-                    "printedName": "()"
-                  },
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Color",
-                    "printedName": "SwiftUI.Color",
-                    "usr": "s:7SwiftUI5ColorV"
-                  }
-                ],
-                "declKind": "Accessor",
-                "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV8onNotice05SwiftD05ColorVvs",
-                "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV8onNotice05SwiftD05ColorVvs",
-                "moduleName": "TraceSourceSchedulingUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
-                "accessorKind": "set"
-              }
-            ]
-          },
-          {
-            "kind": "Var",
-            "name": "cardRadius",
-            "printedName": "cardRadius",
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "CGFloat",
-                "printedName": "CoreGraphics.CGFloat",
-                "usr": "s:14CoreFoundation7CGFloatV"
-              }
-            ],
-            "declKind": "Var",
-            "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV10cardRadius14CoreFoundation7CGFloatVvp",
-            "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV10cardRadius12CoreGraphics7CGFloatVvp",
-            "moduleName": "TraceSourceSchedulingUI",
-            "declAttributes": [
-              "HasStorage"
-            ],
-            "hasStorage": true,
-            "accessors": [
-              {
-                "kind": "Accessor",
-                "name": "Get",
-                "printedName": "Get()",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "CGFloat",
-                    "printedName": "CoreGraphics.CGFloat",
-                    "usr": "s:14CoreFoundation7CGFloatV"
-                  }
-                ],
-                "declKind": "Accessor",
-                "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV10cardRadius14CoreFoundation7CGFloatVvg",
-                "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV10cardRadius12CoreGraphics7CGFloatVvg",
-                "moduleName": "TraceSourceSchedulingUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
-                "accessorKind": "get"
-              },
-              {
-                "kind": "Accessor",
-                "name": "Set",
-                "printedName": "Set()",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Void",
-                    "printedName": "()"
-                  },
-                  {
-                    "kind": "TypeNominal",
-                    "name": "CGFloat",
-                    "printedName": "CoreGraphics.CGFloat",
-                    "usr": "s:14CoreFoundation7CGFloatV"
-                  }
-                ],
-                "declKind": "Accessor",
-                "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV10cardRadius14CoreFoundation7CGFloatVvs",
-                "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV10cardRadius12CoreGraphics7CGFloatVvs",
-                "moduleName": "TraceSourceSchedulingUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
-                "accessorKind": "set"
-              }
-            ]
-          },
-          {
-            "kind": "Var",
-            "name": "buttonRadius",
-            "printedName": "buttonRadius",
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "CGFloat",
-                "printedName": "CoreGraphics.CGFloat",
-                "usr": "s:14CoreFoundation7CGFloatV"
-              }
-            ],
-            "declKind": "Var",
-            "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV12buttonRadius14CoreFoundation7CGFloatVvp",
-            "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV12buttonRadius12CoreGraphics7CGFloatVvp",
-            "moduleName": "TraceSourceSchedulingUI",
-            "declAttributes": [
-              "HasStorage"
-            ],
-            "hasStorage": true,
-            "accessors": [
-              {
-                "kind": "Accessor",
-                "name": "Get",
-                "printedName": "Get()",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "CGFloat",
-                    "printedName": "CoreGraphics.CGFloat",
-                    "usr": "s:14CoreFoundation7CGFloatV"
-                  }
-                ],
-                "declKind": "Accessor",
-                "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV12buttonRadius14CoreFoundation7CGFloatVvg",
-                "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV12buttonRadius12CoreGraphics7CGFloatVvg",
-                "moduleName": "TraceSourceSchedulingUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
-                "accessorKind": "get"
-              },
-              {
-                "kind": "Accessor",
-                "name": "Set",
-                "printedName": "Set()",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Void",
-                    "printedName": "()"
-                  },
-                  {
-                    "kind": "TypeNominal",
-                    "name": "CGFloat",
-                    "printedName": "CoreGraphics.CGFloat",
-                    "usr": "s:14CoreFoundation7CGFloatV"
-                  }
-                ],
-                "declKind": "Accessor",
-                "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV12buttonRadius14CoreFoundation7CGFloatVvs",
-                "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV12buttonRadius12CoreGraphics7CGFloatVvs",
-                "moduleName": "TraceSourceSchedulingUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
-                "accessorKind": "set"
-              }
-            ]
-          },
-          {
-            "kind": "Var",
-            "name": "font",
-            "printedName": "font",
-            "children": [
-              {
-                "kind": "TypeFunc",
-                "name": "Function",
-                "printedName": "(SwiftUI.Font.TextStyle) -> SwiftUI.Font",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Font",
-                    "printedName": "SwiftUI.Font",
-                    "usr": "s:7SwiftUI4FontV"
-                  },
-                  {
-                    "kind": "TypeNominal",
-                    "name": "TextStyle",
-                    "printedName": "SwiftUI.Font.TextStyle",
-                    "usr": "s:7SwiftUI4FontV9TextStyleO"
+                    "name": "View",
+                    "printedName": "SwiftUI.View",
+                    "usr": "s:7SwiftUI4ViewP"
                   }
                 ]
               }
             ],
             "declKind": "Var",
-            "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV4fonty05SwiftD04FontVAG9TextStyleOYbcvp",
-            "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV4fonty05SwiftD04FontVAG9TextStyleOYbcvp",
+            "usr": "s:23TraceSourceSchedulingUI12MyShiftsViewV4bodyQrvp",
+            "mangledName": "$s23TraceSourceSchedulingUI12MyShiftsViewV4bodyQrvp",
             "moduleName": "TraceSourceSchedulingUI",
             "declAttributes": [
-              "HasStorage"
+              "Preconcurrency",
+              "Custom"
             ],
-            "hasStorage": true,
             "accessors": [
               {
                 "kind": "Accessor",
@@ -818,220 +172,97 @@
                 "printedName": "Get()",
                 "children": [
                   {
-                    "kind": "TypeFunc",
-                    "name": "Function",
-                    "printedName": "(SwiftUI.Font.TextStyle) -> SwiftUI.Font",
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "Font",
-                        "printedName": "SwiftUI.Font",
-                        "usr": "s:7SwiftUI4FontV"
-                      },
-                      {
-                        "kind": "TypeNominal",
-                        "name": "TextStyle",
-                        "printedName": "SwiftUI.Font.TextStyle",
-                        "usr": "s:7SwiftUI4FontV9TextStyleO"
-                      }
-                    ]
-                  }
-                ],
-                "declKind": "Accessor",
-                "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV4fonty05SwiftD04FontVAG9TextStyleOYbcvg",
-                "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV4fonty05SwiftD04FontVAG9TextStyleOYbcvg",
-                "moduleName": "TraceSourceSchedulingUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
-                "accessorKind": "get"
-              },
-              {
-                "kind": "Accessor",
-                "name": "Set",
-                "printedName": "Set()",
-                "children": [
-                  {
                     "kind": "TypeNominal",
-                    "name": "Void",
-                    "printedName": "()"
-                  },
-                  {
-                    "kind": "TypeFunc",
-                    "name": "Function",
-                    "printedName": "(SwiftUI.Font.TextStyle) -> SwiftUI.Font",
+                    "name": "OpaqueTypeArchetype",
+                    "printedName": "some SwiftUI.View",
                     "children": [
                       {
                         "kind": "TypeNominal",
-                        "name": "Font",
-                        "printedName": "SwiftUI.Font",
-                        "usr": "s:7SwiftUI4FontV"
-                      },
-                      {
-                        "kind": "TypeNominal",
-                        "name": "TextStyle",
-                        "printedName": "SwiftUI.Font.TextStyle",
-                        "usr": "s:7SwiftUI4FontV9TextStyleO"
+                        "name": "View",
+                        "printedName": "SwiftUI.View",
+                        "usr": "s:7SwiftUI4ViewP"
                       }
                     ]
                   }
                 ],
                 "declKind": "Accessor",
-                "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV4fonty05SwiftD04FontVAG9TextStyleOYbcvs",
-                "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV4fonty05SwiftD04FontVAG9TextStyleOYbcvs",
+                "usr": "s:23TraceSourceSchedulingUI12MyShiftsViewV4bodyQrvg",
+                "mangledName": "$s23TraceSourceSchedulingUI12MyShiftsViewV4bodyQrvg",
                 "moduleName": "TraceSourceSchedulingUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
-                "accessorKind": "set"
+                "accessorKind": "get"
               }
             ]
           },
           {
-            "kind": "Constructor",
-            "name": "init",
-            "printedName": "init(background:card:text:quietText:accent:onAccent:notice:onNotice:cardRadius:buttonRadius:font:)",
+            "kind": "TypeAlias",
+            "name": "Body",
+            "printedName": "Body",
             "children": [
               {
                 "kind": "TypeNominal",
-                "name": "MyShiftsTheme",
-                "printedName": "TraceSourceSchedulingUI.MyShiftsTheme",
-                "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "Optional",
-                "printedName": "SwiftUI.Color?",
+                "name": "OpaqueTypeArchetype",
+                "printedName": "some SwiftUI.View",
                 "children": [
                   {
                     "kind": "TypeNominal",
-                    "name": "Color",
-                    "printedName": "SwiftUI.Color",
-                    "usr": "s:7SwiftUI5ColorV"
+                    "name": "View",
+                    "printedName": "SwiftUI.View",
+                    "usr": "s:7SwiftUI4ViewP"
                   }
-                ],
-                "hasDefaultArg": true,
-                "usr": "s:Sq"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "Optional",
-                "printedName": "SwiftUI.Color?",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Color",
-                    "printedName": "SwiftUI.Color",
-                    "usr": "s:7SwiftUI5ColorV"
-                  }
-                ],
-                "hasDefaultArg": true,
-                "usr": "s:Sq"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "Color",
-                "printedName": "SwiftUI.Color",
-                "hasDefaultArg": true,
-                "usr": "s:7SwiftUI5ColorV"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "Color",
-                "printedName": "SwiftUI.Color",
-                "hasDefaultArg": true,
-                "usr": "s:7SwiftUI5ColorV"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "Color",
-                "printedName": "SwiftUI.Color",
-                "hasDefaultArg": true,
-                "usr": "s:7SwiftUI5ColorV"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "Color",
-                "printedName": "SwiftUI.Color",
-                "hasDefaultArg": true,
-                "usr": "s:7SwiftUI5ColorV"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "Color",
-                "printedName": "SwiftUI.Color",
-                "hasDefaultArg": true,
-                "usr": "s:7SwiftUI5ColorV"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "Color",
-                "printedName": "SwiftUI.Color",
-                "hasDefaultArg": true,
-                "usr": "s:7SwiftUI5ColorV"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "CGFloat",
-                "printedName": "CoreGraphics.CGFloat",
-                "hasDefaultArg": true,
-                "usr": "s:14CoreFoundation7CGFloatV"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "CGFloat",
-                "printedName": "CoreGraphics.CGFloat",
-                "hasDefaultArg": true,
-                "usr": "s:14CoreFoundation7CGFloatV"
-              },
-              {
-                "kind": "TypeFunc",
-                "name": "Function",
-                "printedName": "(SwiftUI.Font.TextStyle) -> SwiftUI.Font",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Font",
-                    "printedName": "SwiftUI.Font",
-                    "usr": "s:7SwiftUI4FontV"
-                  },
-                  {
-                    "kind": "TypeNominal",
-                    "name": "TextStyle",
-                    "printedName": "SwiftUI.Font.TextStyle",
-                    "usr": "s:7SwiftUI4FontV9TextStyleO"
-                  }
-                ],
-                "hasDefaultArg": true
+                ]
               }
             ],
-            "declKind": "Constructor",
-            "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV10background4card4text9quietText6accent8onAccent6notice0N6Notice0I6Radius06buttonR04fontAC05SwiftD05ColorVSg_Ar6Q14CoreFoundation7CGFloatVAuO4FontVAW0L5StyleOYbctcfc",
-            "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV10background4card4text9quietText6accent8onAccent6notice0N6Notice0I6Radius06buttonR04fontAC05SwiftD05ColorVSg_Ar6Q12CoreGraphics7CGFloatVAuO4FontVAW0L5StyleOYbctcfc",
+            "declKind": "TypeAlias",
+            "usr": "s:23TraceSourceSchedulingUI12MyShiftsViewV4Bodya",
+            "mangledName": "$s23TraceSourceSchedulingUI12MyShiftsViewV4Bodya",
             "moduleName": "TraceSourceSchedulingUI",
-            "init_kind": "Designated"
+            "implicit": true
           }
         ],
         "declKind": "Struct",
-        "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV",
-        "mangledName": "$s23TraceSourceSchedulingUI13MyShiftsThemeV",
+        "usr": "s:23TraceSourceSchedulingUI12MyShiftsViewV",
+        "mangledName": "$s23TraceSourceSchedulingUI12MyShiftsViewV",
         "moduleName": "TraceSourceSchedulingUI",
+        "declAttributes": [
+          "Preconcurrency",
+          "Custom"
+        ],
         "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "View",
+            "printedName": "View",
+            "children": [
+              {
+                "kind": "TypeWitness",
+                "name": "Body",
+                "printedName": "Body",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "OpaqueTypeArchetype",
+                    "printedName": "some SwiftUI.View",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "View",
+                        "printedName": "SwiftUI.View",
+                        "usr": "s:7SwiftUI4ViewP"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "usr": "s:7SwiftUI4ViewP",
+            "mangledName": "$s7SwiftUI4ViewP"
+          },
           {
             "kind": "Conformance",
             "name": "Sendable",
             "printedName": "Sendable",
             "usr": "s:s8SendableP",
             "mangledName": "$ss8SendableP"
-          },
-          {
-            "kind": "Conformance",
-            "name": "SendableMetatype",
-            "printedName": "SendableMetatype",
-            "usr": "s:s16SendableMetatypeP",
-            "mangledName": "$ss16SendableMetatypeP"
           },
           {
             "kind": "Conformance",
@@ -1046,6 +277,13 @@
             "printedName": "Escapable",
             "usr": "s:s9EscapableP",
             "mangledName": "$ss9EscapableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "SendableMetatype",
+            "printedName": "SendableMetatype",
+            "usr": "s:s16SendableMetatypeP",
+            "mangledName": "$ss16SendableMetatypeP"
           }
         ]
       },
@@ -3042,230 +2280,6 @@
             "printedName": "Escapable",
             "usr": "s:s9EscapableP",
             "mangledName": "$ss9EscapableP"
-          }
-        ]
-      },
-      {
-        "kind": "TypeDecl",
-        "name": "MyShiftsView",
-        "printedName": "MyShiftsView",
-        "children": [
-          {
-            "kind": "Constructor",
-            "name": "init",
-            "printedName": "init(scheduling:theme:names:texts:clockInOpens:showClock:)",
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "MyShiftsView",
-                "printedName": "TraceSourceSchedulingUI.MyShiftsView",
-                "usr": "s:23TraceSourceSchedulingUI12MyShiftsViewV"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "SchedulingClient",
-                "printedName": "TraceSourceScheduling.SchedulingClient",
-                "usr": "s:21TraceSourceScheduling0C6ClientC"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "MyShiftsTheme",
-                "printedName": "TraceSourceSchedulingUI.MyShiftsTheme",
-                "hasDefaultArg": true,
-                "usr": "s:23TraceSourceSchedulingUI13MyShiftsThemeV"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "ShiftNames",
-                "printedName": "TraceSourceSchedulingUI.ShiftNames",
-                "hasDefaultArg": true,
-                "usr": "s:23TraceSourceSchedulingUI10ShiftNamesV"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "MyShiftsTexts",
-                "printedName": "TraceSourceSchedulingUI.MyShiftsTexts",
-                "hasDefaultArg": true,
-                "usr": "s:23TraceSourceSchedulingUI13MyShiftsTextsV"
-              },
-              {
-                "kind": "TypeNameAlias",
-                "name": "TimeInterval",
-                "printedName": "Foundation.TimeInterval",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "Double",
-                    "printedName": "Swift.Double",
-                    "usr": "s:Sd"
-                  }
-                ],
-                "hasDefaultArg": true
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "Bool",
-                "printedName": "Swift.Bool",
-                "hasDefaultArg": true,
-                "usr": "s:Sb"
-              }
-            ],
-            "declKind": "Constructor",
-            "usr": "s:23TraceSourceSchedulingUI12MyShiftsViewV10scheduling5theme5names5texts12clockInOpens9showClockAC0abC00C6ClientC_AA0eF5ThemeVAA10ShiftNamesVAA0eF5TextsVSdSbtcfc",
-            "mangledName": "$s23TraceSourceSchedulingUI12MyShiftsViewV10scheduling5theme5names5texts12clockInOpens9showClockAC0abC00C6ClientC_AA0eF5ThemeVAA10ShiftNamesVAA0eF5TextsVSdSbtcfc",
-            "moduleName": "TraceSourceSchedulingUI",
-            "declAttributes": [
-              "Preconcurrency",
-              "Custom"
-            ],
-            "init_kind": "Designated"
-          },
-          {
-            "kind": "Var",
-            "name": "body",
-            "printedName": "body",
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "OpaqueTypeArchetype",
-                "printedName": "some SwiftUI.View",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "View",
-                    "printedName": "SwiftUI.View",
-                    "usr": "s:7SwiftUI4ViewP"
-                  }
-                ]
-              }
-            ],
-            "declKind": "Var",
-            "usr": "s:23TraceSourceSchedulingUI12MyShiftsViewV4bodyQrvp",
-            "mangledName": "$s23TraceSourceSchedulingUI12MyShiftsViewV4bodyQrvp",
-            "moduleName": "TraceSourceSchedulingUI",
-            "declAttributes": [
-              "Preconcurrency",
-              "Custom"
-            ],
-            "accessors": [
-              {
-                "kind": "Accessor",
-                "name": "Get",
-                "printedName": "Get()",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "OpaqueTypeArchetype",
-                    "printedName": "some SwiftUI.View",
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "View",
-                        "printedName": "SwiftUI.View",
-                        "usr": "s:7SwiftUI4ViewP"
-                      }
-                    ]
-                  }
-                ],
-                "declKind": "Accessor",
-                "usr": "s:23TraceSourceSchedulingUI12MyShiftsViewV4bodyQrvg",
-                "mangledName": "$s23TraceSourceSchedulingUI12MyShiftsViewV4bodyQrvg",
-                "moduleName": "TraceSourceSchedulingUI",
-                "accessorKind": "get"
-              }
-            ]
-          },
-          {
-            "kind": "TypeAlias",
-            "name": "Body",
-            "printedName": "Body",
-            "children": [
-              {
-                "kind": "TypeNominal",
-                "name": "OpaqueTypeArchetype",
-                "printedName": "some SwiftUI.View",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "View",
-                    "printedName": "SwiftUI.View",
-                    "usr": "s:7SwiftUI4ViewP"
-                  }
-                ]
-              }
-            ],
-            "declKind": "TypeAlias",
-            "usr": "s:23TraceSourceSchedulingUI12MyShiftsViewV4Bodya",
-            "mangledName": "$s23TraceSourceSchedulingUI12MyShiftsViewV4Bodya",
-            "moduleName": "TraceSourceSchedulingUI",
-            "implicit": true
-          }
-        ],
-        "declKind": "Struct",
-        "usr": "s:23TraceSourceSchedulingUI12MyShiftsViewV",
-        "mangledName": "$s23TraceSourceSchedulingUI12MyShiftsViewV",
-        "moduleName": "TraceSourceSchedulingUI",
-        "declAttributes": [
-          "Preconcurrency",
-          "Custom"
-        ],
-        "conformances": [
-          {
-            "kind": "Conformance",
-            "name": "View",
-            "printedName": "View",
-            "children": [
-              {
-                "kind": "TypeWitness",
-                "name": "Body",
-                "printedName": "Body",
-                "children": [
-                  {
-                    "kind": "TypeNominal",
-                    "name": "OpaqueTypeArchetype",
-                    "printedName": "some SwiftUI.View",
-                    "children": [
-                      {
-                        "kind": "TypeNominal",
-                        "name": "View",
-                        "printedName": "SwiftUI.View",
-                        "usr": "s:7SwiftUI4ViewP"
-                      }
-                    ]
-                  }
-                ]
-              }
-            ],
-            "usr": "s:7SwiftUI4ViewP",
-            "mangledName": "$s7SwiftUI4ViewP"
-          },
-          {
-            "kind": "Conformance",
-            "name": "Sendable",
-            "printedName": "Sendable",
-            "usr": "s:s8SendableP",
-            "mangledName": "$ss8SendableP"
-          },
-          {
-            "kind": "Conformance",
-            "name": "Copyable",
-            "printedName": "Copyable",
-            "usr": "s:s8CopyableP",
-            "mangledName": "$ss8CopyableP"
-          },
-          {
-            "kind": "Conformance",
-            "name": "Escapable",
-            "printedName": "Escapable",
-            "usr": "s:s9EscapableP",
-            "mangledName": "$ss9EscapableP"
-          },
-          {
-            "kind": "Conformance",
-            "name": "SendableMetatype",
-            "printedName": "SendableMetatype",
-            "usr": "s:s16SendableMetatypeP",
-            "mangledName": "$ss16SendableMetatypeP"
           }
         ]
       }

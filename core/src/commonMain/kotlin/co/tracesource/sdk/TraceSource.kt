@@ -5,6 +5,7 @@ import co.tracesource.sdk.internal.SessionStore
 import co.tracesource.sdk.internal.TokenSource
 import co.tracesource.sdk.internal.newHttpClient
 import io.ktor.client.HttpClient
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -60,19 +61,30 @@ public class Session internal constructor(
     @property:InternalTraceSourceApi public val clock: Clock,
     @property:InternalTraceSourceApi public val store: SessionStore,
     @property:InternalTraceSourceApi public val api: ApiClient,
-    private val scope: CoroutineScope,
+    /** Ends when the person signs out. */
+    @property:InternalTraceSourceApi public val scope: CoroutineScope,
     private val onSignedOut: (Session) -> Unit,
 ) {
     private val parts = MutableStateFlow<Map<String, Any>>(emptyMap())
+    private val signedOut = CompletableDeferred<Unit>()
+
+    /** Different for each sign-in, so a screen can tell that it is for someone else now. It names nobody. */
+    @InternalTraceSourceApi
+    public val id: String = IdempotencyKey.random().value
+
+    /** Returns when the person signs out, so an open screen can let go of what it shows. */
+    @InternalTraceSourceApi
+    public suspend fun awaitSignOut(): Unit = signedOut.await()
 
     /**
-     * Forgets the token and deletes this person's offline copy, including clock-ins that were not
-     * sent yet. Calls still running end with [TraceSourceException.SignedOut].
+     * Forgets the token and deletes this person's offline copy, including clock-ins and photos that
+     * were not sent yet. Calls still running end with [TraceSourceException.SignedOut].
      */
     public suspend fun signOut() {
         api.close()
         scope.cancel()
         onSignedOut(this)
+        signedOut.complete(Unit)
         store.closeAndDelete()
     }
 

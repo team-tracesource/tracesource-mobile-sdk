@@ -15,7 +15,10 @@ dependencyResolutionManagement {
     }
 }
 
-include(":core", ":scheduling", ":scheduling-ui")
+include(":core", ":ui")
+include(":scheduling", ":scheduling-ui")
+include(":tracesight", ":tracesight-camera", ":tracesight-ui")
+include(":tracesight-testing") // made-up items and answers, never published
 include(":apple") // the one XCFramework
 include(":mock-server")
 include(":sample-android")

@@ -3,39 +3,8 @@ import XCTest
 @testable import TraceSourceSchedulingUI
 import TraceSourceScheduling
 
-/// The Swift package on the real Kotlin binary and the mock server. Run it with
-/// scripts/test-swift.sh, which starts the mock. Each test proves the app stays alive as well.
-final class SwiftPackageTests: XCTestCase {
-    private var mock = URL(string: "http://127.0.0.1")!
-    private var folder = FileManager.default.temporaryDirectory
-
-    override func setUpWithError() throws {
-        let address = try XCTUnwrap(ProcessInfo.processInfo.environment["TRACESOURCE_MOCK"], "Run scripts/test-swift.sh")
-        mock = try XCTUnwrap(URL(string: address))
-        folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-    }
-
-    override func tearDown() { try? FileManager.default.removeItem(at: folder) }
-
-    private struct Token: Decodable {
-        let token, expiresAt, customerId, userId: String
-    }
-
-    private func session(_ user: String, at address: URL? = nil) throws -> Session {
-        let mock = mock
-        let sdk = try TraceSource(
-            baseURL: (address ?? mock).appendingPathComponent("api/v1").absoluteString, mode: .test, storage: folder
-        ) { person in
-            let url = URL(string: "\(mock)/partner/token?customerId=\(person.customerID)&userId=\(person.userID)")!
-            let token = try JSONDecoder().decode(Token.self, from: try await URLSession.shared.data(from: url).0)
-            return EndUserToken(
-                token: token.token, expiresAt: try XCTUnwrap(ISO8601DateFormatter().date(from: token.expiresAt)),
-                customerID: token.customerId, userID: token.userId
-            )
-        }
-        return try sdk.session(for: Person(customerID: "hotel-12", userID: user))
-    }
-
+/// Scheduling, and what every product shares. Each test proves the app stays alive as well.
+final class SwiftPackageTests: MockTestCase {
     /// Someone nobody else in this run uses, with no shifts.
     private func newPerson() -> String { "emp-\(UUID().uuidString)" }
 
@@ -166,48 +135,60 @@ final class SwiftPackageTests: XCTestCase {
         XCTAssertFalse(MyShiftsModel(session.scheduling).state.isClocking)
     }
 
+    /// The same place in the app, now for someone else: SwiftUI keeps a model unless it is told not to.
+    @MainActor
+    func testTheNextPersonNeverSeesTheLastOnesShifts() async throws {
+        func screen(_ user: String) throws -> MyShiftsView { MyShiftsView(scheduling: try session(user).scheduling, showClock: false) }
+        let next = newPerson()
+        let empty = NSHostingView(rootView: try screen(next))
+        let shared = NSHostingView(rootView: try screen("emp-101"))
+        let windows = [window(with: empty), window(with: shared)]
+        defer { windows.forEach { $0.contentView = nil } }
+        try await Task.sleep(nanoseconds: 2_000_000_000)
+        XCTAssertNotEqual(try picture(of: shared), try picture(of: empty))
+        shared.rootView = try screen(next)
+        for _ in 0..<100 where try picture(of: shared) != picture(of: empty) { try await Task.sleep(nanoseconds: 50_000_000) }
+        XCTAssertEqual(try picture(of: shared), try picture(of: empty))
+    }
+
     @MainActor
     func testTheScreenDrawsEveryState() async throws {
         let online = MyShiftsModel(try session("emp-101").scheduling)
         online.refresh()
         try await wait(for: online) { !$0.isLoading && $0.clockAction != nil }
-        try draw(online.state, "shifts")
+        try await draw(online.state, "shifts")
 
-        let offline = MyShiftsModel(try sameFolderOffline("emp-101"))
+        let offline = MyShiftsModel(try await sameFolderOffline("emp-101"))
         offline.refresh()
         try await wait(for: offline) { $0.savedAt != nil && !$0.isLoading }
         offline.tapClock()
         try await wait(for: offline) { !$0.isClocking && $0.clock?.unsent.isEmpty == false }
-        try draw(offline.state, "offline")
-        let own = MyShiftsTheme(
+        try await draw(offline.state, "offline")
+        let own = TraceSourceTheme(
             background: .white, card: Color(red: 0.94, green: 0.96, blue: 0.93),
             accent: Color(red: 0.04, green: 0.36, blue: 0.23), cardRadius: 6, buttonRadius: 6,
             font: { .system($0, design: .rounded) }
         )
-        try draw(online.state, "own-theme", own)
+        try await draw(online.state, "own-theme", own)
 
         let empty = MyShiftsModel(try session(newPerson()).scheduling)
         empty.refresh()
         try await wait(for: empty) { !$0.isLoading }
         XCTAssertNil(empty.state.problem)
-        try draw(empty.state, "empty")
+        try await draw(empty.state, "empty")
 
         let nothing = MyShiftsModel(try session(newPerson(), at: nobodyThere).scheduling)
         nothing.refresh()
         try await wait(for: nothing) { !$0.isLoading }
         XCTAssertEqual(nothing.state.problem, .offline)
-        try draw(nothing.state, "offline-nothing-saved")
+        try await draw(nothing.state, "offline-nothing-saved")
     }
 
     /// The saved copy belongs to one address, so the mock itself must stop answering.
-    private func sameFolderOffline(_ user: String) throws -> SchedulingClient {
+    @MainActor
+    private func sameFolderOffline(_ user: String) async throws -> SchedulingClient {
         for operation in ["listMyShifts", "listMyTimeEntries", "clockIn"] {
-            var request = URLRequest(url: mock.appendingPathComponent("mock/faults"))
-            request.httpMethod = "POST"
-            request.httpBody = Data(#"{"operationId":"\#(operation)","status":503,"retryAfter":60,"times":1}"#.utf8)
-            let done = expectation(description: operation)
-            URLSession.shared.dataTask(with: request) { _, _, _ in done.fulfill() }.resume()
-            wait(for: [done], timeout: 5)
+            try await mock.tell("faults", #"{"operationId":"\#(operation)","status":503,"retryAfter":60,"times":1}"#)
         }
         return try session(user).scheduling
     }
@@ -220,7 +201,7 @@ final class SwiftPackageTests: XCTestCase {
 
     /// Drawn by SwiftUI on the Mac at the size of an iPhone. It cannot draw the loading spinner. Set SDK_SHOTS to a folder to keep them.
     @MainActor
-    private func draw(_ state: MyShiftsState, _ name: String, _ theme: MyShiftsTheme = MyShiftsTheme()) throws {
+    private func draw(_ state: MyShiftsState, _ name: String, _ theme: TraceSourceTheme = TraceSourceTheme()) async throws {
         let names = ShiftNames { $0.replacingOccurrences(of: "-", with: " ").capitalizedFirst } site: {
             $0.replacingOccurrences(of: "-", with: " ").capitalized
         }
@@ -235,25 +216,10 @@ final class SwiftPackageTests: XCTestCase {
         .clipped()
         .background(theme.background)
         .environment(\.colorScheme, .light)
-        let renderer = ImageRenderer(content: view)
-        renderer.scale = 3
-        let image = try XCTUnwrap(renderer.cgImage)
-        guard let shots = ProcessInfo.processInfo.environment["SDK_SHOTS"] else { return }
-        let png = try XCTUnwrap(NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]))
-        try FileManager.default.createDirectory(atPath: shots, withIntermediateDirectories: true)
-        try png.write(to: URL(fileURLWithPath: shots).appendingPathComponent("swiftui-\(name).png"))
+        try await save(view, "swiftui-\(name)")
     }
 }
 
 private extension String {
     var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
-}
-
-private func kind(of work: @Sendable () async throws -> Void) async -> TraceSourceError.Kind? {
-    do {
-        try await work()
-        return nil
-    } catch {
-        return (error as? TraceSourceError)?.kind
-    }
 }

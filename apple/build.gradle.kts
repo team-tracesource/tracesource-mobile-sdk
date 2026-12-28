@@ -1,13 +1,13 @@
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
 
-// The one framework for every TraceSource product on iPhone. When TraceSight joins, add it to
-// `products` here. A second framework would ship the Kotlin runtime twice.
+// The one framework for every TraceSource product on iPhone. A new product joins `products` here:
+// a second framework would ship the Kotlin runtime twice.
 plugins { id("org.jetbrains.kotlin.multiplatform") }
 
 kotlin {
     explicitApi()
 
-    val products = listOf(":core", ":scheduling")
+    val products = listOf(":core", ":scheduling", ":tracesight")
     val framework = XCFramework("TraceSourceKit")
     listOf(iosArm64(), iosSimulatorArm64(), macosArm64()).forEach { target ->
         target.binaries.framework {
