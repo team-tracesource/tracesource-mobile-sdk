@@ -49,7 +49,7 @@ publishing {
     publications.withType<MavenPublication>().configureEach {
         pom {
             name.set("TraceSource mobile SDK: ${project.name}")
-            description.set("TraceSource scheduling for Android and iPhone apps.")
+            description.set("TraceSource scheduling and photo checks for Android and iPhone apps.")
             url.set("https://tracesource.co")
         }
     }

@@ -6,16 +6,19 @@ import co.tracesource.sdk.IdempotencyKey
 import co.tracesource.sdk.InternalTraceSourceApi
 import co.tracesource.sdk.TraceSourceException
 import io.ktor.client.HttpClient
+import io.ktor.client.plugins.timeout
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.header
 import io.ktor.client.request.request
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsBytes
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.appendPathSegments
+import io.ktor.http.content.ByteArrayContent
 import io.ktor.http.content.TextContent
 import io.ktor.http.fromHttpToGmtDate
 import io.ktor.http.takeFrom
@@ -33,6 +36,7 @@ import kotlin.random.Random
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 @InternalTraceSourceApi
@@ -54,6 +58,9 @@ public class ApiRequest(
         require(path.none { it.isEmpty() || it == "." || it == ".." }) { "This id cannot be used in an address." }
     }
 }
+
+@InternalTraceSourceApi
+public class FileAnswer internal constructor(public val status: Int, public val bytes: ByteArray)
 
 /** The only place that talks to the API: tokens, retries and errors live here once. */
 @InternalTraceSourceApi
@@ -87,6 +94,25 @@ public class ApiClient internal constructor(
     /** For calls that answer with nothing. */
     public suspend fun call(request: ApiRequest) {
         send(request)
+    }
+
+    /**
+     * Sends [bytes] to a signed address from the API, or reads one when there are none. The address is
+     * the permission, so the token never goes with it.
+     */
+    public suspend fun file(url: String, headers: Map<String, String> = emptyMap(), bytes: ByteArray? = null): FileAnswer {
+        ensureOpen()
+        val answer = connecting {
+            val reply = http.request(url) {
+                method = if (bytes == null) HttpMethod.Get else HttpMethod.Put
+                timeout { requestTimeoutMillis = FILE_WAIT.inWholeMilliseconds }
+                headers.forEach { (name, value) -> if (name != HttpHeaders.ContentType) header(name, value) }
+                if (bytes != null) setBody(ByteArrayContent(bytes, headers[HttpHeaders.ContentType]?.let(ContentType::parse)))
+            }
+            FileAnswer(reply.status.value, reply.bodyAsBytes())
+        }
+        ensureOpen()
+        return answer
     }
 
     private suspend fun send(request: ApiRequest): HttpResponse {
@@ -197,6 +223,7 @@ public class ApiClient internal constructor(
         private const val MAX_ATTEMPTS = 3
         private val FIRST_WAIT = 500.milliseconds
         private val LONGEST_WAIT = 20.seconds
+        private val FILE_WAIT = 2.minutes // 10 MB on a slow connection
         private val BUSY = setOf(429, 502, 503, 504)
         private val USER_AGENT = "TraceSourceSDK/$SDK_VERSION ($PLATFORM_NAME)"
     }

@@ -60,14 +60,15 @@ public class Session internal constructor(
     @property:InternalTraceSourceApi public val clock: Clock,
     @property:InternalTraceSourceApi public val store: SessionStore,
     @property:InternalTraceSourceApi public val api: ApiClient,
-    private val scope: CoroutineScope,
+    /** Ends when the person signs out. */
+    @property:InternalTraceSourceApi public val scope: CoroutineScope,
     private val onSignedOut: (Session) -> Unit,
 ) {
     private val parts = MutableStateFlow<Map<String, Any>>(emptyMap())
 
     /**
-     * Forgets the token and deletes this person's offline copy, including clock-ins that were not
-     * sent yet. Calls still running end with [TraceSourceException.SignedOut].
+     * Forgets the token and deletes this person's offline copy, including clock-ins and photos that
+     * were not sent yet. Calls still running end with [TraceSourceException.SignedOut].
      */
     public suspend fun signOut() {
         api.close()

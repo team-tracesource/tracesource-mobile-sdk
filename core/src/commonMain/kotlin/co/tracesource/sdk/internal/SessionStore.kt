@@ -7,14 +7,16 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.io.IOException
+import kotlinx.io.Sink
 import kotlinx.io.buffered
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
+import kotlinx.io.readByteArray
 import kotlinx.io.readString
 import kotlinx.io.writeString
 import kotlinx.serialization.KSerializer
 
-/** Small JSON files for one person at one customer. */
+/** Small JSON files, and photos, for one person at one customer. */
 @InternalTraceSourceApi
 public class SessionStore internal constructor(private val folder: Path) {
     private var closed = false
@@ -28,9 +30,26 @@ public class SessionStore internal constructor(private val folder: Path) {
         val new = change(old)
         when {
             new == null -> SystemFileSystem.delete(file(name), mustExist = false)
-            new != old -> save(name, ApiClient.json.encodeToString(type, new))
+            new != old -> write("$name.json") { it.writeString(ApiClient.json.encodeToString(type, new)) }
         }
         new
+    }
+
+    public suspend fun readBytes(name: String): ByteArray? = locked {
+        try {
+            SystemFileSystem.source(Path(folder, name)).buffered().use { it.readByteArray() }
+        } catch (_: IOException) {
+            null
+        }
+    }
+
+    public suspend fun saveBytes(name: String, bytes: ByteArray): Unit = locked { write(name) { it.write(bytes) } }
+
+    /** Also sees files that a crash left half written. */
+    public suspend fun deleteFiles(which: (name: String) -> Boolean): Unit = locked {
+        if (SystemFileSystem.exists(folder)) {
+            SystemFileSystem.list(folder).filter { which(it.name) }.forEach { SystemFileSystem.delete(it, mustExist = false) }
+        }
     }
 
     internal suspend fun closeAndDelete() = locked(evenIfClosed = true) {
@@ -53,11 +72,11 @@ public class SessionStore internal constructor(private val folder: Path) {
     }
 
     /** Writes beside the old file and swaps, so a crash half-way keeps the old one. */
-    private fun save(name: String, text: String) {
+    private fun write(name: String, content: (Sink) -> Unit) {
         SystemFileSystem.createDirectories(folder)
         val draft = Path(folder, "$name.new")
-        SystemFileSystem.sink(draft).buffered().use { it.writeString(text) }
-        SystemFileSystem.atomicMove(draft, file(name))
+        SystemFileSystem.sink(draft).buffered().use(content)
+        SystemFileSystem.atomicMove(draft, Path(folder, name))
     }
 
     private fun deleteTree(path: Path) {
