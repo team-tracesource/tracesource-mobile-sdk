@@ -114,7 +114,7 @@ public final class SchedulingClient: @unchecked Sendable {
     }
 
     /// Sends taps that wait, oldest first. Call it when your app opens or the connection returns.
-    /// The server refuses times older than 72 hours. If taps still wait afterwards, it throws why.
+    /// The server refuses times older than the customer allows, 72 hours unless they chose something else. If taps still wait afterwards, it throws why.
     public func sendWaitingClocks() async throws {
         try await finish { self.bridge.sendWaitingClocks(done: $0) }
     }

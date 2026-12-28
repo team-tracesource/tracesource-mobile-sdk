@@ -84,13 +84,18 @@ public class Session internal constructor(
      * person is **still signed in**. Send them and sign out again, or pass [deleteUnsent] to drop them.
      */
     public suspend fun signOut(deleteUnsent: Boolean = false): SignOut {
-        store.close(deleteUnsent)?.let { return it }
+        try {
+            return store.close(deleteUnsent) ?: SignOut.Done
+        } finally {
+            if (store.isClosed) end() // also when a file could not be deleted
+        }
+    }
+
+    private fun end() {
         api.close()
         scope.cancel()
         onSignedOut(this)
         signedOut.complete(Unit)
-        store.delete()
-        return SignOut.Done
     }
 
     /** One instance of each product per session, so two screens share one clock-in queue. */

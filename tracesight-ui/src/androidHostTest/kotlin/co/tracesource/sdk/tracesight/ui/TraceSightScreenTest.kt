@@ -22,6 +22,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -89,6 +90,7 @@ class TraceSightScreenTest {
     private var hasOwnTheme by mutableStateOf(false)
     private var canDecide by mutableStateOf(true)
     private var textSize by mutableStateOf(1f)
+    private var userId by mutableStateOf("emp-101")
 
     /** Robolectric can lock up for ever when two threads draw for the first time at once. A phone does not. */
     @Before
@@ -106,14 +108,14 @@ class TraceSightScreenTest {
         // The usual start of the SDK has no clock to set.
         val http = HttpClient(OkHttp) { install(HttpTimeout) }
         val sdk = TraceSource(TraceSourceConfig(mock.apiAddress, DataMode.Test), tokens, folder, clock, http)
-        return sdk.session(Person(Staff.HOTEL, "emp-101")).tracesight
+        return sdk.session(Person(Staff.HOTEL, userId)).tracesight
     }
 
     private fun show(productId: String = Sight.PRODUCT) {
-        sight = newClient()
         compose.setContent {
             val scope = rememberCoroutineScope()
-            flow = remember { CheckFlow(sight, camera, productId, scope).also { it.itemId = "test-pass" } }
+            sight = remember(userId) { newClient() }
+            flow = remember(sight) { CheckFlow(sight, camera, productId, scope).also { it.itemId = "test-pass" } }
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, textSize)) {
                 MaterialTheme(if (isDark) darkColorScheme() else lightColorScheme()) { Screen() }
             }
@@ -185,6 +187,21 @@ class TraceSightScreenTest {
         picture("05-passed-dark")
         compose.onNodeWithText("Next item").performClick()
         waitForState<CheckState.Aiming>()
+    }
+
+    /** The same place in the app, now for someone else. */
+    @Test
+    fun theNextPersonNeverSeesTheLastOnesPhoto() {
+        show()
+        start()
+        photograph("test-fail")
+        waitFor("Not found")
+        val before = flow
+        compose.mainClock.autoAdvance = false
+        compose.runOnUiThread { userId = "emp-102" }
+        while (flow === before) compose.mainClock.advanceTimeByFrame()
+        assertTrue(compose.onAllNodesWithText("Not found").fetchSemanticsNodes().isEmpty())
+        assertTrue(compose.onAllNodesWithContentDescription("The photo", substring = true).fetchSemanticsNodes().isEmpty())
     }
 
     @Test

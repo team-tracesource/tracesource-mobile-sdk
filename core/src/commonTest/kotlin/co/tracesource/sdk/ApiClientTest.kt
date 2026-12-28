@@ -148,6 +148,29 @@ class ApiClientTest {
         assertEquals("IDEMPOTENCY_KEY_IN_USE", assertFailsWith<TraceSourceException.Busy> { slow.get(post) }.code)
     }
 
+    /** Only the code says it, also when something in between drops the wait. */
+    @Test
+    fun theFirstTryStillRunsAlsoWithoutAWait() = runTest {
+        var calls = 0
+        val sdk = sdk { if (++calls < 3) error(409, "IDEMPOTENCY_KEY_IN_USE") else json(ok) }
+        assertEquals("yes", sdk.get(post))
+        val taken = sdk { calls++; error(409, "ALREADY_CLOCKED_IN", retryAfter = "1") }
+        calls = 0
+        assertFailsWith<TraceSourceException.Conflict> { taken.get(post) }
+        assertEquals(1, calls)
+    }
+
+    /** A hotel's Wi-Fi page or a proxy must not look like a "no" from the API: work would be thrown away. */
+    @Test
+    fun anAnswerFromSomethingElseIsNeverARefusal() = runTest {
+        listOf(400, 403, 404, 409, 413, 422).forEach { status ->
+            val failure = assertFailsWith<TraceSourceException>("$status") { sdk { json("<html>", status) }.get(post) }
+            assertEquals(status, assertIs<TraceSourceException.UnexpectedAnswer>(failure).status)
+        }
+        assertFailsWith<TraceSourceException.NotSignedIn> { sdk { json("<html>", 401) }.get() }
+        assertFailsWith<TraceSourceException.Busy> { sdk { json("<html>", 502) }.get() }
+    }
+
     @Test
     fun neverWaitsLongerThanTwentySecondsByItself() = runTest {
         val sdk = sdk { error(429, "TOO_MANY", retryAfter = "600") }
@@ -186,7 +209,6 @@ class ApiClientTest {
         val invalid = assertIs<TraceSourceException.Invalid>(failure(422))
         assertEquals(listOf("at", "CODE_A", "r1"), listOf(invalid.fields.single().path, invalid.code, invalid.requestId))
         assertEquals("Anna Svensson", invalid.serverMessage)
-        assertIs<TraceSourceException.NotFound>(failure(404, "<html>"))
         val broken = failure(200, """{"data":{"name":"Anna Svensson"}}""")
         assertIs<TraceSourceException.UnexpectedAnswer>(broken)
         assertIs<TraceSourceException.UnexpectedAnswer>(failure(200, "not json"))

@@ -140,13 +140,14 @@ public class ApiClient internal constructor(
                 reply == null -> delay(backoff(attempt++))
                 status!! in 200..299 -> return reply
                 status == 401 && refused == null -> refused = token
-                reply.isBusy() -> {
-                    val wait = reply.retryAfter()
-                    if (attempt >= MAX_ATTEMPTS || (wait != null && wait > LONGEST_WAIT)) throw problem(reply)
+                else -> {
+                    val problem = problem(reply)
+                    val wait = (problem as? TraceSourceException.Busy)?.retryAfter
+                    val canRetry = problem is TraceSourceException.Busy && status in RETRIED && attempt < MAX_ATTEMPTS
+                    if (!canRetry || (wait != null && wait > LONGEST_WAIT)) throw problem
                     delay(wait ?: backoff(attempt))
                     attempt++
                 }
-                else -> throw problem(reply)
             }
         }
     }
@@ -189,23 +190,22 @@ public class ApiClient internal constructor(
         val code = error?.code
         val id = error?.requestId
         val text = error?.message
-        if (reply.isBusy()) return TraceSourceException.Busy(status, code, id, text, reply.retryAfter())
-        return when (status) {
-            400, 413, 422 -> TraceSourceException.Invalid(
+        return when {
+            status == 401 -> TraceSourceException.NotSignedIn(code, id, text)
+            status == 429 || status in 500..599 || (status == 409 && code == STILL_RUNNING) ->
+                TraceSourceException.Busy(status, code, id, text, reply.retryAfter())
+            // The API always gives a code. This came from something in between, such as a hotel's Wi-Fi page.
+            code == null -> TraceSourceException.UnexpectedAnswer(status, id)
+            status == 400 || status == 413 || status == 422 -> TraceSourceException.Invalid(
                 status, code, id, text,
-                error?.errors.orEmpty().map { FieldProblem(it.path, it.code, it.message) },
+                error.errors.map { FieldProblem(it.path, it.code, it.message) },
             )
-            401 -> TraceSourceException.NotSignedIn(code, id, text)
-            403 -> TraceSourceException.NotAllowed(code, id, text)
-            404 -> TraceSourceException.NotFound(code, id, text)
-            409 -> TraceSourceException.Conflict(code, id, text)
-            in 500..599 -> TraceSourceException.Busy(status, code, id, text, reply.retryAfter())
+            status == 403 -> TraceSourceException.NotAllowed(code, id, text)
+            status == 404 -> TraceSourceException.NotFound(code, id, text)
+            status == 409 -> TraceSourceException.Conflict(code, id, text)
             else -> TraceSourceException.UnexpectedAnswer(status, id)
         }
     }
-
-    /** A 409 with a wait means the first try with this key still runs. Its answer comes later. */
-    private fun HttpResponse.isBusy() = status.value in BUSY || (status.value == 409 && retryAfter() != null)
 
     private fun HttpResponse.retryAfter(): Duration? {
         val value = headers[HttpHeaders.RetryAfter]?.trim() ?: return null
@@ -235,7 +235,10 @@ public class ApiClient internal constructor(
         private val FIRST_WAIT = 500.milliseconds
         private val LONGEST_WAIT = 20.seconds
         private val FILE_WAIT = 2.minutes // 10 MB on a slow connection
-        private val BUSY = setOf(429, 502, 503, 504)
+        /** Of the busy ones. A 409 is busy only while [STILL_RUNNING]. */
+        private val RETRIED = setOf(409, 429, 502, 503, 504)
+        /** The first try with this key is not finished. Its answer comes later. */
+        private const val STILL_RUNNING = "IDEMPOTENCY_KEY_IN_USE"
         private val USER_AGENT = "TraceSourceSDK/$SDK_VERSION ($PLATFORM_NAME)"
     }
 }

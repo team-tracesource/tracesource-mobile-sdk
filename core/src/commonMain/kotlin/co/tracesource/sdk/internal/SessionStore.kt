@@ -21,19 +21,30 @@ import kotlinx.serialization.KSerializer
 /** Small JSON files, and photos, for one person at one customer. */
 @InternalTraceSourceApi
 public class SessionStore internal constructor(private val folder: Path, private val root: Path) {
-    private var closed = false
+    internal var isClosed = false
+        private set
+    private var isEmptied = false
 
-    /** A file that is missing or cannot be read counts as nothing saved, never as a crash. */
+    /**
+     * A file that is missing or makes no sense counts as nothing saved. One that the phone will not open now is an
+     * error: taken for nothing, it would be written over.
+     */
     public suspend fun <T : Any> read(name: String, type: KSerializer<T>): T? = locked { load(name, type) }
 
-    /** Reads, changes and writes in one step. Returning `null` from [change] deletes the file. */
-    public suspend fun <T : Any> update(name: String, type: KSerializer<T>, change: (T?) -> T?): T? = locked {
+    /**
+     * Reads, changes and writes in one step. Returning `null` from [change] deletes the file. [onSaved] is called
+     * inside that step, so whoever follows the file sees the changes in order.
+     */
+    public suspend fun <T : Any> update(
+        name: String, type: KSerializer<T>, onSaved: (T?) -> Unit = {}, change: (T?) -> T?,
+    ): T? = locked {
         val old = load(name, type)
         val new = change(old)
         when {
             new == null -> SystemFileSystem.delete(file(name), mustExist = false)
             new != old -> write("$name.json") { it.writeString(ApiClient.json.encodeToString(type, new)) }
         }
+        onSaved(new)
         new
     }
 
@@ -68,10 +79,17 @@ public class SessionStore internal constructor(private val folder: Path, private
         }
     }
 
-    /** Closes for good, unless something was not sent. One step, so no tap can slip in between. */
+    /**
+     * Closes for good and deletes everything, unless something was not sent. One step, so no tap can slip in between.
+     * It deletes only once: the same person may have signed in again since.
+     */
     internal suspend fun close(evenIfUnsent: Boolean): SignOut.Waiting? = locked(evenIfClosed = true) {
-        val waiting = if (closed || evenIfUnsent) null else waiting()
-        if (waiting == null) closed = true
+        val waiting = if (isClosed || evenIfUnsent) null else waiting()
+        if (waiting == null) {
+            isClosed = true
+            if (!isEmptied) deleteAll()
+            isEmptied = true
+        }
         waiting
     }
 
@@ -80,7 +98,7 @@ public class SessionStore internal constructor(private val folder: Path, private
         return if (clock == Unsent() && photos == Unsent()) null else SignOut.Waiting(clock.waiting, clock.refused, photos.waiting)
     }
 
-    internal suspend fun delete() = locked(evenIfClosed = true) {
+    private fun deleteAll() {
         deleteTree(folder)
         // The folders above are named after the person's id, so they go too, unless someone else is in them.
         var above = folder.parent
@@ -90,11 +108,7 @@ public class SessionStore internal constructor(private val folder: Path, private
         }
     }
 
-    private fun <T : Any> load(name: String, type: KSerializer<T>): T? = try {
-        parse(readText(name), type)
-    } catch (_: IOException) {
-        null
-    }
+    private fun <T : Any> load(name: String, type: KSerializer<T>): T? = parse(readText(name), type)
 
     private fun readText(name: String): String? =
         if (SystemFileSystem.exists(file(name))) SystemFileSystem.source(file(name)).buffered().use { it.readString() } else null
@@ -127,7 +141,7 @@ public class SessionStore internal constructor(private val folder: Path, private
     private suspend fun <T> locked(evenIfClosed: Boolean = false, block: () -> T): T =
         withContext(NonCancellable + fileDispatcher) {
             LOCK.withLock {
-                if (closed && !evenIfClosed) throw TraceSourceException.SignedOut()
+                if (isClosed && !evenIfClosed) throw TraceSourceException.SignedOut()
                 try {
                     block()
                 } catch (_: IOException) {

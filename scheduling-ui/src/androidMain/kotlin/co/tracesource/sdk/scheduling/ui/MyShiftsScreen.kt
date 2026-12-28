@@ -20,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -71,7 +72,8 @@ public fun MyShiftsScreen(
 ) {
     val scope = rememberCoroutineScope()
     val presenter = remember(scheduling, options) { MyShiftsPresenter(scheduling, scope, options) }
-    val state by presenter.state.collectAsStateWithLifecycle()
+    // Without the key, the next person's first frame still shows the last one's shifts.
+    val state by key(presenter) { presenter.state.collectAsStateWithLifecycle() }
     LifecycleResumeEffect(presenter) {
         presenter.refresh()
         onPauseOrDispose {}

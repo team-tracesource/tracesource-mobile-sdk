@@ -60,7 +60,7 @@ public final class TraceSightClient: @unchecked Sendable {
     /// the phone for ``sendWaiting()``. It never makes a second check.
     ///
     /// - Parameters:
-    ///   - itemID: your id for the item, such as a serial number. Never a person.
+    ///   - itemID: your id for the item, such as a serial number. Never a person. At most 100 letters (A to Z), digits and `. _ : -`; the server refuses others.
     ///   - replaces: the check this one replaces, after a repair or a retake.
     public func check(productID: String, photo: ReadyPhoto, itemID: String? = nil, replaces: String? = nil) async throws -> CheckDelivery {
         CheckDelivery(try await answer {

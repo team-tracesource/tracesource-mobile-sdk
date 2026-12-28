@@ -2,10 +2,14 @@ package co.tracesource.sdk.scheduling
 
 import co.tracesource.sdk.SignOut
 import co.tracesource.sdk.TraceSourceException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -118,6 +122,33 @@ class ClockQueueTest {
         answerAll()
         client.sendWaitingClocks()
         assertTrue(client.clockStatus.first().unsent.isEmpty())
+    }
+
+    /** A Wi-Fi sign-in page, a proxy, or a busy answer that lost its wait on the way. */
+    @Test
+    fun anAnswerFromSomethingElseNeverRefusesATap() = runTest {
+        val client = api.open()
+        client.clockIn("a")
+        val key = api.sent.single().key
+        listOf(404 to "<html>", 409 to "", 422 to "{}", 413 to "no", 200 to "<html>", refusal(409, "IDEMPOTENCY_KEY_IN_USE")).forEach { odd ->
+            api.answer = { odd }
+            assertFailsWith<TraceSourceException>("$odd") { client.sendWaitingClocks() }
+            assertFalse(client.clockStatus.first().unsent.single().isRefused, "$odd")
+        }
+        answerAll()
+        client.sendWaitingClocks()
+        assertTrue(client.clockStatus.first().unsent.isEmpty())
+        assertEquals(setOf(key), api.sent.map { it.key }.toSet())
+    }
+
+    /** On real threads, where two changes can cross. A tap that is missing here invites a second tap. */
+    @Test
+    fun theStatusNeverMissesATap() = runTest {
+        repeat(5) {
+            val client = FakeApi().open()
+            withContext(Dispatchers.Default) { List(60) { launch { client.clockIn() } }.joinAll() }
+            assertEquals(60, client.clockStatus.first().unsent.size)
+        }
     }
 
     @Test

@@ -4,10 +4,12 @@ import co.tracesource.sdk.TraceSourceException
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import kotlinx.io.files.SystemFileSystem
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
@@ -92,6 +94,38 @@ class ShiftsTest {
         api.answer = { page(shiftJson("b", "2027-03-03T07:00:00+01:00", "2027-03-03T15:00:00+01:00")) }
         api.open().shifts(from, from + 5.days)
         assertEquals(LocalDate(2027, 3, 3), api.open().savedShifts(from, from + 28.days)?.shifts?.single()?.day)
+    }
+
+    /** An app that asks from now on, week by week, still knows the shift that began last night. */
+    @Test
+    fun readingLaterWeeksKeepsTheShiftThatIsRunning() = runTest {
+        val night = shiftJson("n", "2027-02-28T22:00:00+01:00", "2027-03-01T08:00:00+01:00")
+        val now = api.clock.time
+        api.answer = { page(night, day) }
+        api.open().shifts(now, now + 7.days)
+        api.answer = { page(later) }
+        api.open().shifts(now + 7.days, now + 14.days)
+        assertEquals(listOf("n", "a", "b"), api.open().savedShifts(now, now + 14.days)?.shifts?.map { it.id })
+        // It is gone once the server no longer has it.
+        api.answer = { page() }
+        api.open().shifts(now, now + 1.days)
+        assertEquals(listOf("a", "b"), api.open().savedShifts(now, now + 14.days)?.shifts?.map { it.id })
+    }
+
+    @Test
+    fun aFullPhoneStillShowsWhatTheServerSaid() = runTest {
+        SystemFileSystem.sink(api.path).close() // a file where the folder should be, so nothing can be saved
+        api.answer = { page(day) }
+        assertEquals(listOf("a"), api.open().shifts(from, from + 28.days).shifts.map { it.id })
+    }
+
+    @Test
+    fun aTimeNoCalendarHasIsABrokenAnswer() = runTest {
+        listOf("+999999999-12-31T23:59:59Z", "-999999999-01-01T00:00:00Z", "2027-03-02T25:00:00Z", "").forEach { odd ->
+            api.answer = { page(shiftJson("x", "2027-03-02T07:00:00+01:00", odd, zone = "Pacific/Kiritimati")) }
+            val shown = runCatching { api.open().shifts(from, from + 28.days).shifts.map { listOf(it.day, it.localEnd, it.endsOnLaterDay) } }
+            shown.exceptionOrNull()?.let { assertIs<TraceSourceException>(it, odd) }
+        }
     }
 
     @Test

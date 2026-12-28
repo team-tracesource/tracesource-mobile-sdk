@@ -8,6 +8,7 @@ import co.tracesource.sdk.scheduling.Shift
 import co.tracesource.sdk.scheduling.ShiftList
 import co.tracesource.sdk.scheduling.internal.exactCode
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -108,7 +109,8 @@ public class MyShiftsPresenter(
         if (data.value.isClocking) return
         val at = client.clock.now()
         data.update { it.copy(isClocking = true, problem = null, clockRefusal = null) }
-        scope.launch {
+        // At once, so the tap is saved also when the screen closes in the same moment.
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
             attempt(refused = MyShiftsProblem.ClockRefused) {
                 when (action) {
                     is ClockAction.ClockIn -> client.clockIn(action.shift.id, at)

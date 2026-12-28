@@ -58,7 +58,11 @@ public class SchedulingClient internal constructor(private val session: Session)
             val query = mapOf("from" to from.toString(), "to" to to.toString())
             val rows = readAllPages { cursor -> page("shifts", WireShift.serializer(), cursor, query) { it } }
             val shifts = answered { rows.toShifts(from, to) }
-            copy.save(SavedStretch(from, to, askedAt, rows))
+            try {
+                copy.save(SavedStretch(from, to, askedAt, rows))
+            } catch (_: TraceSourceException.StorageFailed) {
+                // A full phone can still show what the server said.
+            }
             ShiftList(shifts, askedAt, isOfflineCopy = false, knownUntil = to)
         } catch (failure: TraceSourceException) {
             when (failure) {
@@ -194,10 +198,10 @@ public class SchedulingClient internal constructor(private val session: Session)
 
     private fun me(vararg path: String) = listOf("scheduling", "me", *path)
 
-    /** A time that cannot be read is a broken answer, not a crash in the app. */
+    /** A time that cannot be read, or that no calendar has, is a broken answer and not a crash in the app. */
     private fun <T> answered(read: () -> T): T = try {
         read()
-    } catch (_: IllegalArgumentException) {
+    } catch (_: RuntimeException) {
         throw TraceSourceException.UnexpectedAnswer(200, null)
     }
 

@@ -50,7 +50,7 @@ internal data class WireShift(
         startsAt = Instant.parse(startsAt),
         endsAt = Instant.parse(endsAt),
         updatedAt = updatedAt,
-    )
+    ).also { it.localEnd } // throws here, not later on a screen
 }
 
 /** An old phone may not know a new zone. The offset sent with the time is then still right. */

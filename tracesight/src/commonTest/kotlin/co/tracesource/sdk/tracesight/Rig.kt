@@ -61,6 +61,9 @@ class Rig(private val work: CoroutineDispatcher) {
     /** The next checks are made, but the phone is told these instead. */
     val nextCheckRefusals = mutableListOf<HttpStatusCode>()
 
+    /** The next checks never reach the server: something in between answers with this status and no words of ours. */
+    val nextStrangers = mutableListOf<HttpStatusCode>()
+
     /** Seconds, on the answer that a check still runs. */
     var retryAfter: Int? = null
     val filesWithToken = mutableListOf<String>()
@@ -104,6 +107,7 @@ class Rig(private val work: CoroutineDispatcher) {
             }
         }
         if (isBusy) return respond("", HttpStatusCode.ServiceUnavailable)
+        if (url.endsWith("/checks")) nextStrangers.removeFirstOrNull()?.let { return respond("<html>", it) }
         val (customerId, userId) = token!!.split("|")
         val parts = url.removePrefix("$API/tracesight/").substringBefore('?').split("/")
         val path = buildMap { parts.getOrNull(1)?.let { put("productId", it) }; parts.getOrNull(3)?.let { put("checkId", it) } }

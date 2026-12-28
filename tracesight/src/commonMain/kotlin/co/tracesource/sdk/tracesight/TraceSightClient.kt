@@ -101,7 +101,7 @@ public class TraceSightClient internal constructor(private val session: Session,
      * Saves the photo on this phone, sends it and waits for the result. When it does not get through, it stays on the
      * phone for [sendWaiting]. It never makes a second check.
      *
-     * @param itemId your id for the item, such as a serial number. Never a person.
+     * @param itemId your id for the item, such as a serial number. Never a person. At most 100 letters (A to Z), digits and `. _ : -`; the server refuses others.
      * @param replaces the check this one replaces, after a repair or a retake.
      */
     public suspend fun check(productId: String, photo: ReadyPhoto, itemId: String? = null, replaces: String? = null): CheckDelivery =

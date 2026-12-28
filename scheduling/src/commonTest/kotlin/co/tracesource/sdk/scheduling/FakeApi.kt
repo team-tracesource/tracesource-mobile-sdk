@@ -36,7 +36,8 @@ class FakeApi(now: String = "2027-03-01T06:00:00Z") {
     val sent = mutableListOf<Sent>()
     var retryAfter: String? = null
     var answer: (Sent) -> Pair<Int, String>? = { null }
-    private val folder = StorageFolder(Path(SystemTemporaryDirectory, "sdk-${IdempotencyKey.random()}").toString())
+    val path = Path(SystemTemporaryDirectory, "sdk-${IdempotencyKey.random()}")
+    private val folder = StorageFolder(path.toString())
 
     /** A new one each time, as after the app was closed and opened. */
     fun open(): SchedulingClient = session().scheduling

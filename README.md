@@ -97,7 +97,7 @@ import TraceSightUI
 TraceSightView(sight: session.tracesight, productID: "test-product", title: "Test product", nextItemID: readSerialNumber)
 ```
 
-`test-product` is there for every customer with a test key. The item ids `test-pass`, `test-fail`, `test-review` and `test-retake` give that answer, and any other gives a review.
+`test-product` is there for every customer with a test key. The item ids `test-pass`, `test-fail`, `test-review` and `test-retake` give that answer, and any other gives a review. An item id is at most 100 letters (A to Z), digits and `. _ : -`; the server refuses others.
 
 On iPhone, add `NSCameraUsageDescription` to your app. On both phones the ready screen asks for the permission.
 

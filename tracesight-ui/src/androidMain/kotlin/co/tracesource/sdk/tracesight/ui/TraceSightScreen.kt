@@ -105,8 +105,9 @@ public fun TraceSightContent(
     theme: TraceSourceTheme = TraceSourceTheme.fromMaterial(),
     camera: @Composable (Modifier) -> Unit,
 ) {
-    val state by flow.state.collectAsStateWithLifecycle()
-    val photos by flow.photoStatus.collectAsStateWithLifecycle(initialValue = null)
+    // Without the key, the next person's first frame still shows the last one's photo.
+    val state by key(flow) { flow.state.collectAsStateWithLifecycle() }
+    val photos by key(flow) { flow.photoStatus.collectAsStateWithLifecycle(initialValue = null) }
     val expired = photos?.expired?.takeIf { it > 0 }?.let { ExpiredNotice(it, flow::dismissExpired) }
     CompositionLocalProvider(LocalTheme provides theme) {
         Box(modifier.fillMaxSize()) { Current(state, flow, options, expired, camera) }

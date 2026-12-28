@@ -6,6 +6,10 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
@@ -24,10 +28,12 @@ import co.tracesource.sdk.TraceSource
 import co.tracesource.sdk.TraceSourceConfig
 import co.tracesource.sdk.mock.Fault
 import co.tracesource.sdk.mock.MockServer
+import co.tracesource.sdk.scheduling.SchedulingClient
 import co.tracesource.sdk.scheduling.scheduling
 import co.tracesource.sdk.ui.TraceSourceTheme
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -61,17 +67,21 @@ class MyShiftsScreenTest {
         mock.close()
     }
 
+    private var person by mutableStateOf("emp-101")
+    private var shown: SchedulingClient? = null
+
     private fun show(userId: String = "emp-101", theme: Boolean = false) {
+        person = userId
         val sdk = TraceSource(compose.activity, TraceSourceConfig(mock.apiAddress, DataMode.Test)) { person ->
             val token = mock.issueToken(person.customerId, person.userId)
             EndUserToken(token.token, Instant.parse(token.expiresAt), DataMode.Test, token.customerId, token.userId)
         }
-        val scheduling = sdk.session(Person("hotel-12", userId)).scheduling
         val names = ShiftNames(
             role = { id -> id.replace('-', ' ').replaceFirstChar { it.uppercase() } },
             site = { id -> id.split('-').joinToString(" ") { part -> part.replaceFirstChar { it.uppercase() } } },
         )
         compose.setContent {
+            val scheduling = remember(person) { sdk.session(Person("hotel-12", person)).scheduling.also { shown = it } }
             MaterialTheme(lightColorScheme()) {
                 if (theme) {
                     val own = TraceSourceTheme.fromMaterial(
@@ -123,6 +133,21 @@ class MyShiftsScreenTest {
         show("emp-900")
         waitFor("No shifts")
         picture("empty")
+    }
+
+    /** The same place in the app, now for someone else. */
+    @Test
+    fun theNextPersonNeverSeesTheLastOnesShifts() {
+        show()
+        waitFor("Clock in")
+        val before = shown
+        compose.mainClock.autoAdvance = false
+        compose.runOnUiThread { person = "emp-900" }
+        while (shown === before) compose.mainClock.advanceTimeByFrame()
+        assertTrue(compose.onAllNodesWithText("Today").fetchSemanticsNodes().isEmpty())
+        assertTrue(compose.onAllNodesWithText("Clock in").fetchSemanticsNodes().isEmpty())
+        compose.mainClock.autoAdvance = true
+        waitFor("No shifts")
     }
 
     @Test

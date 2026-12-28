@@ -93,14 +93,12 @@ internal class ClockQueue(private val store: SessionStore, private val api: ApiC
 
     val status: Flow<ClockStatus> = flow {
         try {
-            read()
-        } catch (_: TraceSourceException.SignedOut) {
+            store.update(NAME, SavedClocks.serializer(), ::publish) { it }
+        } catch (_: TraceSourceException) {
             publish(null) // a screen that is still open must not crash after signing out
         }
         emitAll(latest.filterNotNull())
     }
-
-    suspend fun read(): ClockStatus = publish(store.read(NAME, SavedClocks.serializer()))
 
     /** @throws TraceSourceException when the server refused this very tap. */
     suspend fun add(tap: SavedClock): ClockDelivery {
@@ -129,7 +127,7 @@ internal class ClockQueue(private val store: SessionStore, private val api: ApiC
     suspend fun refresh(read: suspend () -> WireTimeEntry?): ClockStatus = sending.withLock {
         drain()
         val open = read()
-        change { it.copy(open = open) }
+        change { it.copy(open = open) }.toStatus()
     }
 
     suspend fun dismiss(key: String) {
@@ -174,11 +172,10 @@ internal class ClockQueue(private val store: SessionStore, private val api: ApiC
 
     private suspend fun saved() = store.read(NAME, SavedClocks.serializer()) ?: SavedClocks()
 
-    private suspend fun change(edit: (SavedClocks) -> SavedClocks): ClockStatus =
-        publish(store.update(NAME, SavedClocks.serializer()) { edit(it ?: SavedClocks()) })
+    private suspend fun change(edit: (SavedClocks) -> SavedClocks): SavedClocks =
+        store.update(NAME, SavedClocks.serializer(), ::publish) { edit(it ?: SavedClocks()) } ?: SavedClocks()
 
-    private fun publish(saved: SavedClocks?): ClockStatus =
-        (saved ?: SavedClocks()).toStatus().also { latest.value = it }
+    private fun publish(saved: SavedClocks?) { latest.value = (saved ?: SavedClocks()).toStatus() }
 
     private companion object {
         val NAME = UnsentFile.Clock.title

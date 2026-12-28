@@ -149,6 +149,17 @@ class TraceSightClientTest : PictureTest() {
         assertEquals(1, rig.server.checksMade)
     }
 
+    /** Such as a hotel's Wi-Fi page: nobody at TraceSight said no. */
+    @Test
+    fun anAnswerFromSomethingElseNeverDeletesAPhoto() = runTest(time) {
+        listOf(400, 403, 404, 409, 413, 422).forEach { rig.nextStrangers += HttpStatusCode.fromValue(it) }
+        check("test-pass").assertWaitsFor<TraceSourceException.UnexpectedAnswer>()
+        repeat(5) { assertTrue(sight.sendWaiting().let { it.refused.isEmpty() && it.checks.isEmpty() }) }
+        assertEquals(1, rig.photosOnDisk)
+        assertEquals(CheckResult.Pass, sight.sendWaiting().checks.single().result)
+        assertEquals(1, rig.server.checksMade)
+    }
+
     @Test
     fun asksForANewAddressWhenTheOldOneRanOut() = runTest(time) {
         val photo = sight.goodPhoto(sight.camera(PRODUCT))

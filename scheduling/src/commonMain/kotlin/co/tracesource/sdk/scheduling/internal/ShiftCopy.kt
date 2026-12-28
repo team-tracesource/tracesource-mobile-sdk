@@ -24,7 +24,8 @@ internal data class SavedShifts(val stretches: List<SavedStretch>) {
         fun SavedStretch.cut(from: Instant, to: Instant) = copy(
             from = from,
             to = to,
-            shifts = shifts.filter { it.shiftId !in freshIds && Instant.parse(it.startsAt) in from..<to },
+            // The fresh answer has every shift that touches its time, so one that is not in it is gone.
+            shifts = shifts.filter { it.shiftId !in freshIds && it.touches(from, to) && !it.touches(fresh.from, fresh.to) },
         ).takeIf { from < to }
 
         val rest = stretches.filter { it.to > fresh.savedAt - KEEP }.flatMap { old ->
@@ -57,6 +58,8 @@ internal data class SavedShifts(val stretches: List<SavedStretch>) {
 }
 
 private val KEEP = 31.days
+
+private fun WireShift.touches(from: Instant, to: Instant) = Instant.parse(endsAt) > from && Instant.parse(startsAt) < to
 
 /** A night shift that started before [from] still counts while it runs. */
 internal fun List<WireShift>.toShifts(from: Instant, to: Instant) =

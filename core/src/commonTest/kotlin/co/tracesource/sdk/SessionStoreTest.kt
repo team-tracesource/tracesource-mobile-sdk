@@ -78,6 +78,17 @@ class SessionStoreTest {
         assertEquals(emptyList(), foldersNamedLike("emp-"))
     }
 
+    /** Two quick taps on "Sign out", or an old session that is kept too long. */
+    @Test
+    fun signingOutAgainLeavesTheNextSignInAlone() = runTest {
+        val old = open(ANNA)
+        assertEquals(SignOut.Done, old.signOut())
+        val next = open(ANNA)
+        next.store.update("x", type) { "new" }
+        assertEquals(SignOut.Done, old.signOut(deleteUnsent = true))
+        assertEquals("new", next.store.read("x", type))
+    }
+
     @Serializable
     private class Saved(val unsent: Unsent)
 
@@ -107,6 +118,27 @@ class SessionStoreTest {
         val store = open(ANNA).store
         store.update("x", type) { "text" }
         assertNull(store.read("x", Int.serializer()))
+    }
+
+    /** Counting it as nothing would write over clock times that are only here. */
+    @Test
+    fun aFileThePhoneWillNotOpenIsAnErrorAndStays() = runTest {
+        val store = open(ANNA).store
+        store.update("y", type) { "text" }
+        // A folder in its place, as the plainest thing that cannot be read.
+        SystemFileSystem.createDirectories(Path(fileOf("y.json").parent!!, "x.json"))
+        assertFailsWith<TraceSourceException.StorageFailed> { store.read("x", type) }
+        var asked = false
+        assertFailsWith<TraceSourceException.StorageFailed> { store.update("x", type) { asked = true; "new" } }
+        assertTrue(!asked)
+    }
+
+    private fun fileOf(name: String, at: Path = path): Path = SystemFileSystem.list(at).firstNotNullOf {
+        when {
+            it.name == name -> it
+            SystemFileSystem.metadataOrNull(it)?.isDirectory == true -> runCatching { fileOf(name, it) }.getOrNull()
+            else -> null
+        }
     }
 
     @Test

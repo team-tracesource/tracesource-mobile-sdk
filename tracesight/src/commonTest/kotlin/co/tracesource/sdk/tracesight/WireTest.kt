@@ -10,10 +10,10 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class WireTest {
-    private fun check(result: String, region: String) = ApiClient.json.decodeFromString<WireCheck>(
+    private fun check(result: String, region: String, x: String = "0.2") = ApiClient.json.decodeFromString<WireCheck>(
         """{"checkId":"chk_8Ka1","productId":"p","version":1,"itemId":null,"status":"completed","result":"$result","finalResult":null,
         "mode":"live","createdAt":"2027-02-03T09:11:02Z","finishedAt":"2027-02-03T09:11:03Z","addedLater":{"a":1},"regions":[
-        {"regionId":"a","name":"A","result":"$region","reason":"new_reason","message":"","box":{"x":0.2,"y":0.5,"width":0.1,"height":0.2},
+        {"regionId":"a","name":"A","result":"$region","reason":"new_reason","message":"","box":{"x":$x,"y":0.5,"width":0.1,"height":0.2},
         "expected":["brown",null],"seen":"1"}],"retake":null,"decision":null,"replaces":null,"photo":null,"failure":null}""",
     ).read()
 
@@ -49,6 +49,13 @@ class WireTest {
             "exposureMin":25,"exposureMax":230,"framingContrast":25,"framingMinMargin":0.01,"framingMinIou":0.5,"guide":null}}""",
         )
         assertEquals(1600, camera(1600).photoSize.width)
-        assertFailsWith<IllegalArgumentException> { camera(0) }
+        listOf(0, 2049, Int.MAX_VALUE).forEach { assertFailsWith<IllegalArgumentException>("$it") { camera(it) } }
+    }
+
+    /** A frame far outside the photo could keep a phone drawing for ever. */
+    @Test
+    fun aRegionStaysInsideThePhoto() = listOf("-3", "1e300").forEach {
+        val box = check("fail", "fail", x = it).regions.single().box
+        assertTrue(box.x in 0.0..1.0 && box.x + box.width <= 1.0, "$box")
     }
 }

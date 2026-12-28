@@ -30,15 +30,19 @@ import kotlinx.serialization.json.contentOrNull
 @Serializable internal class WireUpload(val uploadId: String, val url: String, val headers: Map<String, String>)
 
 @Serializable internal class WireBox(val x: Double, val y: Double, val width: Double, val height: Double) {
-    fun read() = Box(x, y, width, height)
+    /** Kept inside the photo. */
+    fun read(): Box {
+        val (left, top) = x.coerceIn(0.0, 1.0) to y.coerceIn(0.0, 1.0)
+        return Box(left, top, width.coerceIn(0.0, 1 - left), height.coerceIn(0.0, 1 - top))
+    }
 }
 /** Not trusted for longer than it works: a refusal, not the phone's own clock, says that it has run out. */
 @Serializable internal class WireLink(val url: String, val expiresAt: Instant)
 
 @Serializable internal class WireCamera(val version: Int, val photoSize: Size, val limits: Limits, val goodPhoto: WireLink? = null) {
     @Serializable class Size(val width: Int, val height: Int) {
-        // As in the contract. A smaller one is a broken answer, and must not reach the picture code.
-        init { require(width >= Pixels.MIN_SIDE && height >= Pixels.MIN_SIDE) }
+        // As in the contract. Any other is a broken answer, and must not reach the picture code.
+        init { require(width in SIDES && height in SIDES) }
     }
     @Serializable class Limits(
         val blurMinVariance: Double, val glareLevel: Int, val glareMaxShare: Double, val exposureMin: Int, val exposureMax: Int,
@@ -91,6 +95,8 @@ private fun readingOf(value: JsonElement): List<String?> = when (value) {
     is JsonPrimitive -> listOfNotNull(value.contentOrNull)
     else -> emptyList()
 }
+
+private val SIDES = Pixels.MIN_SIDE..2048
 
 internal val DECISIONS = mapOf("pass" to Decision.Pass, "fail" to Decision.Fail)
 internal val Decision.word get() = DECISIONS.entries.first { it.value == this }.key

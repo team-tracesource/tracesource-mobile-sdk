@@ -78,9 +78,9 @@ internal class PhotoQueue(private val store: SessionStore, private val api: ApiC
 
     val status: Flow<PhotoStatus> = flow {
         try {
-            publish(saved())
-        } catch (_: TraceSourceException.SignedOut) {
-            publish(SavedPhotos()) // a screen that is still open must not crash after signing out
+            store.update(NAME, SavedPhotos.serializer(), ::publish) { it }
+        } catch (_: TraceSourceException) {
+            publish(null) // a screen that is still open must not crash after signing out
         }
         emitAll(latest.filterNotNull())
     }
@@ -270,10 +270,11 @@ internal class PhotoQueue(private val store: SessionStore, private val api: ApiC
     private suspend fun saved() = store.read(NAME, SavedPhotos.serializer()) ?: SavedPhotos()
     private suspend fun save(photo: SavedPhoto) = change { it.with(photo) }
 
-    private suspend fun change(edit: (SavedPhotos) -> SavedPhotos) =
-        publish(store.update(NAME, SavedPhotos.serializer()) { edit(it ?: SavedPhotos()) } ?: SavedPhotos())
+    private suspend fun change(edit: (SavedPhotos) -> SavedPhotos) {
+        store.update(NAME, SavedPhotos.serializer(), ::publish) { edit(it ?: SavedPhotos()) }
+    }
 
-    private fun publish(saved: SavedPhotos) { latest.value = saved.toStatus() }
+    private fun publish(saved: SavedPhotos?) { latest.value = (saved ?: SavedPhotos()).toStatus() }
 
     private companion object {
         val NAME = UnsentFile.Photos.title
