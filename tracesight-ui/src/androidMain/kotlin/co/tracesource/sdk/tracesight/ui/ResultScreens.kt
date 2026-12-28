@@ -39,6 +39,7 @@ import co.tracesource.sdk.tracesight.flow.CheckState
 import co.tracesource.sdk.tracesight.flow.SightProblem
 import co.tracesource.sdk.tracesight.internal.Drawing
 import co.tracesource.sdk.tracesight.internal.drawing
+import co.tracesource.sdk.ui.internal.isTight
 
 /** What the buttons do. Leave one out and its button goes. */
 internal class ResultActions(
@@ -138,14 +139,16 @@ private fun Regions(state: CheckState.Finished, title: String) {
 
 @Composable
 private fun RegionLine(name: String, said: String, ink: Color, tint: Color, reading: String? = null) {
+    val tight = isTight
     Column(Modifier.semantics(mergeDescendants = true) {}) {
         HorizontalDivider(color = theme.line)
         Row(Modifier.fillMaxWidth().heightIn(min = TOUCH), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
             Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
                 Text(name, color = theme.text, style = type.titleMedium)
                 if (reading != null) Text(reading, color = theme.quietText, style = type.bodyMedium)
+                if (tight) Tag(said, ink, tint, Modifier.padding(top = 4.dp))
             }
-            Tag(said, ink, tint)
+            if (!tight) Tag(said, ink, tint)
         }
     }
 }

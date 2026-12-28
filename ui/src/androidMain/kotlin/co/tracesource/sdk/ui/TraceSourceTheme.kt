@@ -30,7 +30,7 @@ public class TraceSourceTheme(
     public val buttonShape: Shape,
 ) {
     public companion object {
-        /** Your [MaterialTheme], with anything you want different. Fonts always come from it. */
+        /** Your [MaterialTheme], with anything you want different, also in dark mode. Fonts always come from it. */
         @Composable
         public fun fromMaterial(
             background: Color = MaterialTheme.colorScheme.background,

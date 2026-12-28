@@ -21,7 +21,10 @@ struct GuideScreen<Camera: View>: View {
             if whole.size.width > whole.size.height {
                 HStack(spacing: 0) {
                     view.frame(maxWidth: .infinity, maxHeight: .infinity)
-                    VStack { bar; Spacer(); said; Spacer(); shutter; Spacer(); focus }.frame(width: 260)
+                    ScrollView {
+                        VStack { bar; Spacer(); said; Spacer(); shutter; Spacer(); focus }.frame(minHeight: whole.size.height)
+                    }
+                    .frame(width: 260)
                 }
             } else {
                 VStack(spacing: 0) {

@@ -129,6 +129,14 @@ class MyShiftsScreenTest {
     }
 
     @Test
+    @Config(sdk = [35], qualifiers = "w290dp-h640dp-xxhdpi")
+    fun aTightLineBecomesTwo() {
+        show()
+        waitFor("8 h · next day")
+        picture("shifts-tight")
+    }
+
+    @Test
     fun saysWhenThereIsNothing() {
         show("emp-900")
         waitFor("No shifts")

@@ -14,12 +14,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import co.tracesource.sdk.InternalTraceSourceApi
 import co.tracesource.sdk.ui.TraceSourceTheme
+
+/** True when large text or a small phone leaves no room for two things on one line. */
+@InternalTraceSourceApi
+public val isTight: Boolean
+    @Composable get() = LocalConfiguration.current.screenWidthDp / LocalDensity.current.fontScale < 300
 
 /** One line about something that happened, and one thing to do about it. It is read out when it appears. */
 @InternalTraceSourceApi

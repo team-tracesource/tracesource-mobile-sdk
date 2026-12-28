@@ -49,6 +49,7 @@ import co.tracesource.sdk.scheduling.myshifts.ShiftDay
 import co.tracesource.sdk.ui.TraceSourceTheme
 import co.tracesource.sdk.ui.internal.Notice
 import co.tracesource.sdk.ui.internal.TextOnlyButton
+import co.tracesource.sdk.ui.internal.isTight
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -190,10 +191,12 @@ private fun LazyListScope.dayItems(
 
 @Composable
 private fun ShiftCard(shift: Shift, theme: TraceSourceTheme, names: ShiftNames, format: ShiftFormat) {
-    val note = listOfNotNull(
+    val hours = stringResource(R.string.tracesource_hours, format.hours(shift.duration))
+    val notes = listOfNotNull(
         stringResource(R.string.tracesource_next_day).takeIf { shift.endsOnLaterDay },
         format.otherZone(shift)?.let { stringResource(R.string.tracesource_local_time, it) },
-    ).joinToString(" · ")
+    )
+    val tight = isTight
     Column(
         Modifier.fillMaxWidth().clip(theme.cardShape).background(theme.card).padding(16.dp)
             .semantics(mergeDescendants = true) {},
@@ -207,19 +210,17 @@ private fun ShiftCard(shift: Shift, theme: TraceSourceTheme, names: ShiftNames, 
                 fontWeight = FontWeight.SemiBold,
                 style = MaterialTheme.typography.titleMedium,
             )
-            Text(
-                note,
-                Modifier.weight(1f).alignByBaseline(),
-                color = theme.quietText,
-                style = MaterialTheme.typography.bodySmall,
-            )
-            Text(
-                stringResource(R.string.tracesource_hours, format.hours(shift.duration)),
-                Modifier.alignByBaseline(),
-                color = theme.quietText,
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            if (!tight) {
+                Text(
+                    notes.joinToString(" · "),
+                    Modifier.weight(1f).alignByBaseline(),
+                    color = theme.quietText,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                Text(hours, Modifier.alignByBaseline(), color = theme.quietText, style = MaterialTheme.typography.bodyMedium)
+            }
         }
+        if (tight) Text((listOf(hours) + notes).joinToString(" · "), color = theme.quietText, style = MaterialTheme.typography.bodyMedium)
         Text(shift.place(names), color = theme.quietText, style = MaterialTheme.typography.bodyMedium)
     }
 }

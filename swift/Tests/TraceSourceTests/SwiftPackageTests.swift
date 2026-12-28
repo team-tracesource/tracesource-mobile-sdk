@@ -192,6 +192,7 @@ final class SwiftPackageTests: MockTestCase {
         online.refresh()
         try await wait(for: online) { !$0.isLoading && $0.clockAction != nil }
         try await draw(online.state, "shifts")
+        try await draw(online.state, "shifts-large-text", TraceSourceTheme().large, .accessibility2)
 
         let offline = MyShiftsModel(try await sameFolderOffline("emp-101"))
         offline.refresh()
@@ -236,7 +237,7 @@ final class SwiftPackageTests: MockTestCase {
 
     /// Drawn by SwiftUI on the Mac at the size of an iPhone. It cannot draw the loading spinner. Set SDK_SHOTS to a folder to keep them.
     @MainActor
-    private func draw(_ state: MyShiftsState, _ name: String, _ theme: TraceSourceTheme = TraceSourceTheme()) async throws {
+    private func draw(_ state: MyShiftsState, _ name: String, _ theme: TraceSourceTheme = TraceSourceTheme(), _ text: DynamicTypeSize = .large) async throws {
         let names = ShiftNames { $0.replacingOccurrences(of: "-", with: " ").capitalizedFirst } site: {
             $0.replacingOccurrences(of: "-", with: " ").capitalized
         }
@@ -250,6 +251,7 @@ final class SwiftPackageTests: MockTestCase {
         .frame(width: size.width, height: size.height, alignment: .top)
         .clipped()
         .background(theme.background)
+        .dynamicTypeSize(text)
         .environment(\.colorScheme, .light)
         try await save(view, "swiftui-\(name)")
     }

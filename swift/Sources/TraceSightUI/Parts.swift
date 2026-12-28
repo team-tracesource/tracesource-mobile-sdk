@@ -71,7 +71,7 @@ struct Tag: View {
     let tint: Color
 
     var body: some View {
-        Words(text: text, kind: .small, ink: ink).padding(.horizontal, 10).padding(.vertical, 5).background(Capsule().fill(tint))
+        Words(text: text, kind: .small, ink: ink).multilineTextAlignment(.center).padding(.horizontal, 10).padding(.vertical, 5).background(Capsule().fill(tint))
     }
 }
 
@@ -92,7 +92,7 @@ struct TopBar: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(look.texts.close)
             }
-            Words(text: title, kind: .name, ink: ink).lineLimit(1).padding(.leading, onClose == nil ? 20 : 0)
+            Words(text: title, kind: .name, ink: ink).lineLimit(2).padding(.leading, onClose == nil ? 20 : 0)
             Spacer()
             if isTest { Tag(text: look.texts.test, ink: look.theme.states.unsure, tint: look.theme.states.unsureTint) }
         }

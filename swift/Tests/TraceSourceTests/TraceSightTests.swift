@@ -285,7 +285,7 @@ final class TraceSightTests: MockTestCase {
     ) async throws {
         let options = TraceSightOptions(title: "Box A", canDecide: canDecide, onNext: {}, onClose: {})
         let picture = try XCTUnwrap(NSImage(data: item))
-        let view = TraceSightContent(model: model, options: options, theme: theme) { Image(nsImage: picture).resizable().scaledToFill() }
+        let view = TraceSightContent(model: model, options: options, theme: text.isAccessibilitySize ? theme.large : theme) { Image(nsImage: picture).resizable().scaledToFill() }
             .dynamicTypeSize(text)
             .environment(\.colorScheme, dark ? .dark : .light)
         try await save(view, "swiftui-sight-\(name)", size: size)

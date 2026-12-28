@@ -90,6 +90,7 @@ struct ResultScreen: View {
 
 private struct RegionLine: View {
     @Environment(\.look) private var look
+    @Environment(\.isTight) private var isTight
     let name: String
     let said: String
     let result: RegionResult
@@ -102,15 +103,18 @@ private struct RegionLine: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Words(text: name, kind: .name)
                     if let reading { Words(text: reading, kind: .small, ink: look.theme.quietText) }
+                    if isTight { tag }
                 }
                 Spacer()
-                Tag(text: said, ink: look.theme.states.strong(result), tint: look.theme.states.tint(result))
+                if !isTight { tag }
             }
             .padding(.vertical, 8)
             .frame(minHeight: touch)
         }
         .accessibilityElement(children: .combine)
     }
+
+    private var tag: some View { Tag(text: said, ink: look.theme.states.strong(result), tint: look.theme.states.tint(result)) }
 }
 
 /// On its way. It cannot be closed: the photo is safe either way, but the person would not know what came of it.

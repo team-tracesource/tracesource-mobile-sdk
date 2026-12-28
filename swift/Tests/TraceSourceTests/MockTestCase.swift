@@ -1,5 +1,6 @@
 import SwiftUI
 import TraceSourceCore
+import TraceSourceUI
 import XCTest
 
 /// The Swift package on the real Kotlin binary and the mock server. Run it with
@@ -101,5 +102,14 @@ func kind(of work: @Sendable () async throws -> Void) async -> TraceSourceError.
         return nil
     } catch {
         return (error as? TraceSourceError)?.kind
+    }
+}
+
+extension TraceSourceTheme {
+    /// The font sizes an iPhone uses at `.accessibility2`. A Mac never scales its fonts, so a large picture must set them.
+    var large: TraceSourceTheme {
+        var theme = self
+        theme.font = { .system(size: [.title2: 39, .headline: 33, .body: 33, .subheadline: 30, .caption: 27][$0] ?? 33, weight: $0 == .headline ? .semibold : .regular) }
+        return theme
     }
 }

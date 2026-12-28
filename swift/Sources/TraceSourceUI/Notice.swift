@@ -1,5 +1,10 @@
 import SwiftUI
 
+package extension EnvironmentValues {
+    /// True when large text leaves no room for two things on one line.
+    var isTight: Bool { dynamicTypeSize >= .xxLarge }
+}
+
 /// One line about something that happened, and one thing to do about it.
 package struct Notice: View {
     private let text: String
@@ -16,7 +21,7 @@ package struct Notice: View {
 
     package var body: some View {
         HStack {
-            Text(text).font(theme.font(.subheadline)).foregroundColor(theme.onNotice)
+            Text(text).font(theme.font(.subheadline)).foregroundColor(theme.onNotice).padding(.vertical, 8)
             Spacer(minLength: 8)
             TextOnlyButton(text: action, color: theme.onNotice, theme: theme, action: onAction)
         }

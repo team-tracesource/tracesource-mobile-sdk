@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The look of every TraceSource screen. The defaults follow the system, light and dark.
+/// The look of every TraceSource screen. The defaults follow the system, light and dark. A colour you set is used in both.
 public struct TraceSourceTheme: Sendable {
     public var background: Color
     public var card: Color

@@ -86,6 +86,7 @@ struct Look {
 
 /// Only the drawing.
 struct MyShiftsContent: View {
+    @Environment(\.isTight) private var isTight
     let state: MyShiftsState
     let look: Look
     let height: CGFloat
@@ -141,18 +142,18 @@ struct MyShiftsContent: View {
     }
 
     private func card(_ shift: Shift) -> some View {
-        let notes = [shift.endsOnLaterDay ? texts.nextDay : nil, look.format.otherZone(shift).map(texts.localTime)]
+        let notes = [shift.endsOnLaterDay ? texts.nextDay : nil, look.format.otherZone(shift).map(texts.localTime)].compactMap { $0 }
+        let hours = texts.hours(look.format.hours(shift.duration))
         return VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(look.format.range(shift))
                     .font(theme.font(.headline))
                     .foregroundColor(theme.text)
-                Text(notes.compactMap { $0 }.joined(separator: " · "))
-                    .font(theme.font(.caption))
+                if !isTight { Text(notes.joined(separator: " · ")).font(theme.font(.caption)) }
                 Spacer(minLength: 0)
-                Text(texts.hours(look.format.hours(shift.duration)))
-                    .font(theme.font(.subheadline))
+                if !isTight { Text(hours).font(theme.font(.subheadline)) }
             }
+            if isTight { Text(([hours] + notes).joined(separator: " · ")).font(theme.font(.subheadline)) }
             Text(look.place(shift)).font(theme.font(.subheadline))
         }
         .foregroundColor(theme.quietText)

@@ -102,7 +102,7 @@ internal fun QuietButton(text: String, isOn: Boolean = true, onClick: () -> Unit
 
 @Composable
 internal fun Tag(text: String, ink: Color, tint: Color, modifier: Modifier = Modifier) {
-    Text(text, modifier.background(tint, CircleShape).padding(horizontal = 12.dp, vertical = 6.dp), ink, style = type.labelLarge)
+    Text(text, modifier.background(tint, CircleShape).padding(horizontal = 12.dp, vertical = 6.dp), ink, textAlign = TextAlign.Center, style = type.labelLarge)
 }
 
 /** The bar on top: close, the name, and "Test" for test data. */
@@ -115,7 +115,7 @@ internal fun TopBar(title: String, isTest: Boolean, ink: Color, onClose: (() -> 
         }
         Text(
             title, Modifier.weight(1f).padding(start = if (onClose == null) 20.dp else 0.dp), ink,
-            maxLines = 1, overflow = TextOverflow.Ellipsis, style = type.titleMedium,
+            maxLines = 2, overflow = TextOverflow.Ellipsis, style = type.titleMedium,
         )
         if (isTest) Tag(stringResource(R.string.tracesource_sight_test), theme.states.unsure, theme.states.unsureTint)
     }

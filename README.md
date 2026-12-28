@@ -19,7 +19,7 @@ It needs Android 7 (API 24) or iOS 15. The logic is written once, in Kotlin. Swi
 
 ## Keys and tokens
 
-**Never put a `ts_sk_…` server key in an app.** Your app asks your own server, your server asks TraceSource for a 15-minute token for the person who is signed in, and your app hands that token to the SDK. Your server must decide who the person is from its own sign-in, never from what the phone says.
+**Never put a `ts_sk_…` server key in an app.** Your app asks your own server, your server asks TraceSource for a 15-minute token for the person who is signed in, and your app hands that token to the SDK as an `EndUserToken`, with all five values of the answer: the token, when it ends, `test` or `live`, the customer and the person. Your server must decide who the person is from its own sign-in, never from what the phone says.
 
 The call from your app to your server carries only your own sign-in. **Send no person or customer id with it**: your server knows both. The SDK never sends a customer id to the API either, because the token names it.
 
