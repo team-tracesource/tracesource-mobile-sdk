@@ -6,7 +6,6 @@ import co.tracesource.sdk.tracesight.picture.RawPhoto
 import co.tracesource.sdk.tracesight.picture.RetakeReason
 import co.tracesource.sdk.tracesight.picture.readUpright
 import co.tracesource.sdk.tracesight.picture.retakeReason
-import co.tracesource.sdk.tracesight.picture.writeJpeg
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
@@ -62,7 +61,7 @@ public class FakeTraceSight(private val address: () -> String, private val clock
     private val links = mutableMapOf<String, Link>()
     private var numbers = 0
 
-    private val goodPhoto by lazy { writeJpeg(DrawnItem().draw(DrawnItem.SIZE), QUALITY) }
+    private val goodPhoto by lazy { DrawnItem().jpeg() }
 
     public fun addProduct(customerId: String, productId: String, hasVersionInUse: Boolean = true) {
         products[Product(customerId, productId)] = hasVersionInUse
@@ -203,7 +202,6 @@ public class FakeTraceSight(private val address: () -> String, private val clock
 
     private companion object {
         const val JPEG = "image/jpeg"
-        const val QUALITY = 92
         val LINK_WORKS = 5.minutes
         val FIXED = setOf("test-pass", "test-fail", "test-review", "test-retake")
     }

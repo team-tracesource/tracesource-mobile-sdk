@@ -4,6 +4,7 @@ import co.tracesource.sdk.tracesight.picture.Box
 import co.tracesource.sdk.tracesight.picture.CameraLimits
 import co.tracesource.sdk.tracesight.picture.PhotoSize
 import co.tracesource.sdk.tracesight.picture.Pixels
+import co.tracesource.sdk.tracesight.picture.writeJpeg
 import kotlin.math.abs
 import kotlin.math.hypot
 
@@ -31,6 +32,9 @@ public data class DrawnItem(
         }
         return Pixels(if (isBlurred) soften(data, size) else data, size.width, size.height)
     }
+
+    /** As a camera would give it. */
+    public fun jpeg(size: PhotoSize = SIZE): ByteArray = writeJpeg(draw(size), quality = 92)
 
     private fun inkAt(x: Double, y: Double): Int = when {
         hasShine && hypot(x - 0.5, y - 0.5) < 0.12 -> SHINE

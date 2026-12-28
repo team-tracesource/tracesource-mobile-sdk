@@ -9,7 +9,6 @@ import co.tracesource.sdk.StorageFolder
 import co.tracesource.sdk.TraceSource
 import co.tracesource.sdk.TraceSourceConfig
 import co.tracesource.sdk.tracesight.picture.RawPhoto
-import co.tracesource.sdk.tracesight.picture.writeJpeg
 import co.tracesource.sdk.tracesight.testing.DrawnItem
 import co.tracesource.sdk.tracesight.testing.FakeAnswer
 import co.tracesource.sdk.tracesight.testing.FakeRefusal
@@ -135,7 +134,7 @@ class Rig(private val work: CoroutineDispatcher) {
     }
 }
 
-val GOOD_JPEG: ByteArray by lazy { writeJpeg(DrawnItem().draw(DrawnItem.SIZE), 92) }
+val GOOD_JPEG: ByteArray by lazy { DrawnItem().jpeg() }
 
 fun CheckDelivery.check(): Check = (this as? CheckDelivery.Done)?.check ?: fail("Not done: $this")
 suspend fun TraceSightClient.status(): PhotoStatus = photoStatus.first()

@@ -4,7 +4,6 @@ import co.tracesource.sdk.IdempotencyKey
 import co.tracesource.sdk.TraceSourceException
 import co.tracesource.sdk.tracesight.picture.RawPhoto
 import co.tracesource.sdk.tracesight.picture.RetakeReason
-import co.tracesource.sdk.tracesight.picture.writeJpeg
 import co.tracesource.sdk.tracesight.testing.DrawnItem
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -71,7 +70,7 @@ class TraceSightClientTest : PictureTest() {
             DrawnItem(light = 0.05) to RetakeReason.Exposure, DrawnItem(hasShine = true) to RetakeReason.Glare,
             DrawnItem(right = 0.35) to RetakeReason.Framing, DrawnItem(isBlurred = true) to RetakeReason.Blur,
         ).forEach { (item, reason) ->
-            val prepared = sight.prepare(RawPhoto(writeJpeg(item.draw(DrawnItem.SIZE), 92), turn = 0), camera)
+            val prepared = sight.prepare(RawPhoto(item.jpeg(), turn = 0), camera)
             assertEquals(reason, assertIs<Prepared.Retake>(prepared, "$item").reason)
         }
         assertEquals(RetakeReason.Unreadable, assertIs<Prepared.Retake>(sight.prepare(RawPhoto(ByteArray(9)), camera)).reason)
