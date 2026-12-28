@@ -29,6 +29,7 @@ class Fault(
     val operationId: String,
     /** Answer this status instead of doing the call. */
     val status: Int? = null,
+    /** With a 409 it means the first try still runs, as in the contract. */
     val retryAfter: Int? = null,
     /** Do the call, then drop the connection without an answer. */
     val loseAnswer: Boolean = false,
@@ -159,7 +160,8 @@ class MockServer(
         if (fault?.status != null) {
             fault.retryAfter?.let { exchange.responseHeaders.add("Retry-After", it.toString()) }
             log(fault.status)
-            throw Refusal(fault.status, "MOCK_FAULT", "The mock was asked to fail.")
+            val stillRuns = fault.status == 409 && fault.retryAfter != null
+            throw Refusal(fault.status, if (stillRuns) "IDEMPOTENCY_KEY_IN_USE" else "MOCK_FAULT", "The mock was asked to fail.")
         }
         if (fault?.oldLink == true) sight.fake.nextLinkIsTooOld = true
         val (status, answer) = try {
