@@ -1,0 +1,259 @@
+import SwiftUI
+import XCTest
+@testable import TraceSourceSchedulingUI
+import TraceSourceScheduling
+
+/// The Swift package on the real Kotlin binary and the mock server. Run it with
+/// scripts/test-swift.sh, which starts the mock. Each test proves the app stays alive as well.
+final class SwiftPackageTests: XCTestCase {
+    private var mock = URL(string: "http://127.0.0.1")!
+    private var folder = FileManager.default.temporaryDirectory
+
+    override func setUpWithError() throws {
+        let address = try XCTUnwrap(ProcessInfo.processInfo.environment["TRACESOURCE_MOCK"], "Run scripts/test-swift.sh")
+        mock = try XCTUnwrap(URL(string: address))
+        folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    }
+
+    override func tearDown() { try? FileManager.default.removeItem(at: folder) }
+
+    private struct Token: Decodable {
+        let token, expiresAt, customerId, userId: String
+    }
+
+    private func session(_ user: String, at address: URL? = nil) throws -> Session {
+        let mock = mock
+        let sdk = try TraceSource(
+            baseURL: (address ?? mock).appendingPathComponent("api/v1").absoluteString, mode: .test, storage: folder
+        ) { person in
+            let url = URL(string: "\(mock)/partner/token?customerId=\(person.customerID)&userId=\(person.userID)")!
+            let token = try JSONDecoder().decode(Token.self, from: try await URLSession.shared.data(from: url).0)
+            return EndUserToken(
+                token: token.token, expiresAt: Date().addingTimeInterval(900),
+                customerID: token.customerId, userID: token.userId
+            )
+        }
+        return try sdk.session(for: Person(customerID: "hotel-12", userID: user))
+    }
+
+    /// Someone nobody else in this run uses, with no shifts.
+    private func newPerson() -> String { "emp-\(UUID().uuidString)" }
+
+    private let nobodyThere = URL(string: "http://127.0.0.1:9")!
+
+    func testShiftsBecomeSwiftValues() async throws {
+        let list = try await session("emp-101").scheduling.shifts(from: Date(), to: Date().addingTimeInterval(28 * 86400))
+        let night = try XCTUnwrap(list.shifts.first { $0.roleID == "night-porter" })
+        XCTAssertEqual(night.timeZone.identifier, "Europe/Stockholm")
+        XCTAssertTrue(night.endsOnLaterDay)
+        XCTAssertEqual(CalendarDay(night.startsAt, in: night.timeZone), night.day)
+        XCTAssertFalse(list.isOfflineCopy)
+    }
+
+    func testDaysLeaveAndSwaps() async throws {
+        let client = try session(newPerson()).scheduling
+        let day = CalendarDay(Date().addingTimeInterval(20 * 86400), in: .current)
+        let hours = UnavailableHours(start: WallTime(hour: 8, minute: 0), end: WallTime(hour: 12, minute: 30))
+        let marked = try await client.markUnavailable(day, hours: hours)
+        XCTAssertEqual(marked.days.map(\.date), [day])
+        XCTAssertEqual(marked.days.first?.hours, hours)
+        try await client.clearUnavailable(day)
+
+        let key = IdempotencyKey()
+        let leave = try await client.requestLeave(firstDay: day, lastDay: day, key: key)
+        let again = try await client.requestLeave(firstDay: day, lastDay: day, key: key)
+        XCTAssertEqual(leave, again)
+        XCTAssertEqual(leave.kind, .leave(firstDay: day, lastDay: day, clashingShiftIDs: []))
+        XCTAssertEqual(leave.status, .waiting)
+        try await client.withdrawRequest(id: leave.id)
+
+        let offers = try await client.swapOffers().items
+        let taken = try await client.takeSwapOffer(id: try XCTUnwrap(offers.first).id)
+        XCTAssertEqual(taken.status, .waiting)
+        do {
+            try await client.takeSwapOffer(id: taken.id)
+            XCTFail("Taking it twice should fail")
+        } catch let error as TraceSourceError {
+            XCTAssertEqual(error.kind, .conflict)
+            XCTAssertEqual(error.code, "OFFER_GONE")
+            XCTAssertNotNil(error.requestID)
+        }
+    }
+
+    func testClockingInAndOut() async throws {
+        let client = try session(newPerson()).scheduling
+        let at = Date().addingTimeInterval(-7200)
+        let sent = try await client.clockIn(at: at)
+        XCTAssertEqual(sent, .sent)
+        let atWork = await client.clockStatus.first { $0.isAtWork }
+        XCTAssertEqual(try XCTUnwrap(atWork?.clockedInAt).timeIntervalSince(at), 0, accuracy: 0.01)
+        try await client.clockOut()
+        let entries = try await client.timeEntries().items
+        XCTAssertEqual(entries.count, 1)
+        XCTAssertNotNil(entries.first?.clockedOutAt)
+    }
+
+    func testOfflineTapWaits() async throws {
+        let client = try session(newPerson(), at: nobodyThere).scheduling
+        let delivery = try await client.clockIn()
+        XCTAssertEqual(delivery, .waiting)
+        let failure = await kind { try await client.sendWaitingClocks() }
+        XCTAssertEqual(failure, .connectionFailed)
+    }
+
+    func testWrongInputThrowsInsteadOfEndingTheApp() async throws {
+        for address in ["", "http://example.com", "not an address"] {
+            XCTAssertThrowsError(try TraceSource(baseURL: address, mode: .live) { _ in throw CancellationError() }) {
+                XCTAssertEqual(($0 as? TraceSourceError)?.kind, .badSetup)
+            }
+        }
+        let session = try session("emp-101")
+        let badDay = await kind { try await session.scheduling.clearUnavailable(CalendarDay(year: 2027, month: 2, day: 31)) }
+        XCTAssertEqual(badDay, .badSetup)
+        let badKey = await kind { try await session.scheduling.offerShift(id: "x", key: IdempotencyKey("")) }
+        XCTAssertEqual(badKey, .badSetup)
+        let sdk = try TraceSource(baseURL: "https://api.example.com", mode: .live, storage: folder) { _ in throw CancellationError() }
+        XCTAssertThrowsError(try sdk.session(for: Person(customerID: "a b", userID: "")))
+        let refused = await kind {
+            _ = try await sdk.session(for: Person(customerID: "a", userID: "b")).scheduling.availability()
+        }
+        XCTAssertEqual(refused, .tokenUnavailable)
+    }
+
+    func testATokenForSomeoneElseIsRefused() async throws {
+        let sdk = try TraceSource(baseURL: "https://api.example.com", mode: .test, storage: folder) { _ in
+            EndUserToken(token: "t", expiresAt: .distantFuture, customerID: "hotel-12", userID: "someone-else")
+        }
+        let session = try sdk.session(for: Person(customerID: "hotel-12", userID: "emp-101"))
+        let failure = await kind { _ = try await session.scheduling.availability() }
+        XCTAssertEqual(failure, .wrongPerson)
+    }
+
+    func testCancelling() async throws {
+        let sdk = try TraceSource(baseURL: "https://api.example.com", mode: .test, storage: folder) { _ in
+            try await Task.sleep(nanoseconds: 5_000_000_000)
+            throw CancellationError()
+        }
+        let client = try sdk.session(for: Person(customerID: "a", userID: "b")).scheduling
+        for wait in [0, 1_000_000, 50_000_000] as [UInt64] {
+            let work = Task { try await client.availability() }
+            try await Task.sleep(nanoseconds: wait)
+            work.cancel()
+            let result = await work.result
+            XCTAssertThrowsError(try result.get()) { XCTAssertTrue($0 is CancellationError, "\($0)") }
+        }
+    }
+
+    func testManyCallsAtOnce() async throws {
+        let client = try session(newPerson()).scheduling
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            for _ in 0..<50 { group.addTask { _ = try await client.availability() } }
+            try await group.waitForAll()
+        }
+    }
+
+    @MainActor
+    func testAScreenLeftOpenAfterSigningOut() async throws {
+        let session = try session("emp-101")
+        let model = MyShiftsModel(session.scheduling)
+        model.refresh()
+        try await wait(for: model) { !$0.days.isEmpty }
+        try await session.signOut()
+        model.refresh()
+        try await wait(for: model) { $0.problem == .signInNeeded && $0.days.isEmpty }
+        let failure = await kind { _ = try await session.scheduling.availability() }
+        XCTAssertEqual(failure, .signedOut)
+        XCTAssertFalse(MyShiftsModel(session.scheduling).state.isClocking)
+    }
+
+    @MainActor
+    func testTheScreenDrawsEveryState() async throws {
+        let online = MyShiftsModel(try session("emp-101").scheduling)
+        online.refresh()
+        try await wait(for: online) { !$0.isLoading && $0.clockAction != nil }
+        try draw(online.state, "shifts")
+
+        let offline = MyShiftsModel(try sameFolderOffline("emp-101"))
+        offline.refresh()
+        try await wait(for: offline) { $0.savedAt != nil && !$0.isLoading }
+        offline.tapClock()
+        try await wait(for: offline) { !$0.isClocking && $0.clock?.unsent.isEmpty == false }
+        try draw(offline.state, "offline")
+        let own = MyShiftsTheme(
+            background: .white, card: Color(red: 0.94, green: 0.96, blue: 0.93),
+            accent: Color(red: 0.04, green: 0.36, blue: 0.23), cardRadius: 6, buttonRadius: 6,
+            font: { .system($0, design: .rounded) }
+        )
+        try draw(online.state, "own-theme", own)
+
+        let empty = MyShiftsModel(try session(newPerson()).scheduling)
+        empty.refresh()
+        try await wait(for: empty) { !$0.isLoading }
+        XCTAssertNil(empty.state.problem)
+        try draw(empty.state, "empty")
+
+        let nothing = MyShiftsModel(try session(newPerson(), at: nobodyThere).scheduling)
+        nothing.refresh()
+        try await wait(for: nothing) { !$0.isLoading }
+        XCTAssertEqual(nothing.state.problem, .offline)
+        try draw(nothing.state, "offline-nothing-saved")
+    }
+
+    /// The saved copy belongs to one address, so the mock itself must stop answering.
+    private func sameFolderOffline(_ user: String) throws -> SchedulingClient {
+        for operation in ["listMyShifts", "listMyTimeEntries", "clockIn"] {
+            var request = URLRequest(url: mock.appendingPathComponent("mock/faults"))
+            request.httpMethod = "POST"
+            request.httpBody = Data(#"{"operationId":"\#(operation)","status":503,"retryAfter":60,"times":1}"#.utf8)
+            let done = expectation(description: operation)
+            URLSession.shared.dataTask(with: request) { _, _, _ in done.fulfill() }.resume()
+            wait(for: [done], timeout: 5)
+        }
+        return try session(user).scheduling
+    }
+
+    @MainActor
+    private func wait(for model: MyShiftsModel, until ready: (MyShiftsState) -> Bool) async throws {
+        for _ in 0..<400 where !ready(model.state) { try await Task.sleep(nanoseconds: 50_000_000) }
+        XCTAssertTrue(ready(model.state), "\(model.state)")
+    }
+
+    /// Drawn by SwiftUI on the Mac at the size of an iPhone. It cannot draw the loading spinner. Set SDK_SHOTS to a folder to keep them.
+    @MainActor
+    private func draw(_ state: MyShiftsState, _ name: String, _ theme: MyShiftsTheme = MyShiftsTheme()) throws {
+        let names = ShiftNames { $0.replacingOccurrences(of: "-", with: " ").capitalizedFirst } site: {
+            $0.replacingOccurrences(of: "-", with: " ").capitalized
+        }
+        let look = Look(theme: theme, names: names, texts: MyShiftsTexts())
+        let size = CGSize(width: 393, height: 852)
+        let view = MyShiftsContent(
+            state: state, look: look, height: size.height,
+            refresh: {}, loadMore: {}, tapClock: {}, dismissProblem: {}
+        )
+        .padding(16)
+        .frame(width: size.width, height: size.height, alignment: .top)
+        .clipped()
+        .background(theme.background)
+        .environment(\.colorScheme, .light)
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = 3
+        let image = try XCTUnwrap(renderer.cgImage)
+        guard let shots = ProcessInfo.processInfo.environment["SDK_SHOTS"] else { return }
+        let png = try XCTUnwrap(NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]))
+        try FileManager.default.createDirectory(atPath: shots, withIntermediateDirectories: true)
+        try png.write(to: URL(fileURLWithPath: shots).appendingPathComponent("swiftui-\(name).png"))
+    }
+}
+
+private extension String {
+    var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
+}
+
+private func kind(of work: @Sendable () async throws -> Void) async -> TraceSourceError.Kind? {
+    do {
+        try await work()
+        return nil
+    } catch {
+        return (error as? TraceSourceError)?.kind
+    }
+}

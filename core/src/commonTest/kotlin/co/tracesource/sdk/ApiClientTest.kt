@@ -4,6 +4,7 @@ import co.tracesource.sdk.internal.ApiMethod
 import co.tracesource.sdk.internal.ApiRequest
 import io.ktor.client.request.HttpRequestData
 import io.ktor.http.HttpHeaders
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -23,6 +24,7 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
+@OptIn(ExperimentalCoroutinesApi::class) // currentTime
 class ApiClientTest {
     private val get = ApiRequest(ApiMethod.GET, listOf("things", "a/b c"), mapOf("cursor" to null, "from" to "2027-03-01T00:00:00+01:00"))
     private val post = ApiRequest(ApiMethod.POST, listOf("things"), key = IdempotencyKey.random())

@@ -43,7 +43,7 @@ class MyShiftsPresenterTest {
         val state = presenter().refreshed()
         assertEquals(listOf(listOf("n"), listOf("x")), state.days.map { day -> day.shifts.map { it.id } })
         assertNull(state.problem)
-        assertNull(state.offlineSince)
+        assertNull(state.savedAt)
         assertEquals("n", assertIs<ClockAction.ClockIn>(state.clockAction).shift.id)
     }
 
@@ -64,8 +64,9 @@ class MyShiftsPresenterTest {
         api.clock.time += 1.hours
         val presenter = presenter()
         presenter.refresh()
-        val state = presenter.state.first { it.problem == MyShiftsProblem.Offline && !it.isLoading }
-        assertEquals(moment("2027-03-02T02:00:00Z"), state.offlineSince)
+        val state = presenter.state.first { it.savedAt != null && !it.isLoading }
+        assertNull(state.problem)
+        assertEquals(moment("2027-03-02T02:00:00Z"), state.savedAt)
         assertEquals(1, state.days.size)
     }
 
@@ -76,6 +77,14 @@ class MyShiftsPresenterTest {
         val state = presenter.state.first { !it.isLoading }
         assertEquals(MyShiftsProblem.Offline, state.problem)
         assertTrue(state.days.isEmpty())
+    }
+
+    @Test
+    fun aBusyClockDoesNotCallAnEmptyScheduleOffline() = runTest {
+        api.answer = { if (it.path == "shifts") page() else refusal(500, "OOPS") }
+        val presenter = presenter()
+        presenter.refresh()
+        assertNull(presenter.state.first { !it.isLoading }.problem)
     }
 
     @Test
@@ -100,6 +109,19 @@ class MyShiftsPresenterTest {
         val state = presenter.state.first { it.clockAction is ClockAction.ClockOut && !it.isClocking }
         assertEquals(1, state.clock?.unsent?.size)
         assertNull(state.problem)
+    }
+
+    @Test
+    fun aScreenLeftOpenAfterSigningOutDoesNotCrash() = runTest {
+        answerShifts(night)
+        val session = api.session()
+        val presenter = MyShiftsPresenter(session.scheduling, backgroundScope)
+        session.signOut()
+        backgroundScope.launch { presenter.state.collect {} }
+        presenter.refresh()
+        val state = presenter.state.first { it.problem != null && it.clock != null }
+        assertEquals(MyShiftsProblem.SignInNeeded, state.problem)
+        assertTrue(state.days.isEmpty())
     }
 
     @Test

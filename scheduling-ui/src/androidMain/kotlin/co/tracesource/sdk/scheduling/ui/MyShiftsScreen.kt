@@ -115,10 +115,10 @@ public fun MyShiftsContent(
             }
         }
         val problem = state.problem
-        val savedAt = state.offlineSince
+        val savedAt = state.savedAt
         when {
-            savedAt != null && (problem == null || problem == MyShiftsProblem.Offline) -> item(key = "notice") {
-                val saved = stringResource(R.string.tracesource_offline_saved, format.phoneTime(savedAt, today))
+            savedAt != null && problem == null -> item(key = "notice") {
+                val saved = stringResource(R.string.tracesource_not_updated, format.phoneTime(savedAt, today))
                 Notice(saved, stringResource(R.string.tracesource_try_again), onRefresh, theme)
             }
             problem == MyShiftsProblem.ClockRefused -> item(key = "notice") {

@@ -13,8 +13,8 @@ public class MyShiftsState internal constructor(
     /** True until the first answer. */
     public val isLoading: Boolean,
     public val isLoadingMore: Boolean,
-    /** Set while the list is the copy on the phone: when that copy was made. */
-    public val offlineSince: Instant?,
+    /** Set while the list is the copy on the phone, because the server did not answer: its age. */
+    public val savedAt: Instant?,
     public val problem: MyShiftsProblem?,
     public val clock: ClockStatus?,
     /** What the clock button does now. `null` means no button. */
@@ -30,7 +30,7 @@ public sealed interface ClockAction {
 }
 
 public enum class MyShiftsProblem {
-    /** No connection and nothing saved, or no connection for the last thing asked. */
+    /** No connection, and nothing saved to show instead. */
     Offline,
     /** The person must sign in to your app again. */
     SignInNeeded,

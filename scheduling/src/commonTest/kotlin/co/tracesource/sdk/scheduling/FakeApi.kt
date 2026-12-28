@@ -4,6 +4,7 @@ import co.tracesource.sdk.DataMode
 import co.tracesource.sdk.EndUserToken
 import co.tracesource.sdk.IdempotencyKey
 import co.tracesource.sdk.Person
+import co.tracesource.sdk.Session
 import co.tracesource.sdk.StorageFolder
 import co.tracesource.sdk.TraceSource
 import co.tracesource.sdk.TraceSourceConfig
@@ -35,7 +36,9 @@ class FakeApi(now: String = "2027-03-01T06:00:00Z") {
     private val folder = StorageFolder(Path(SystemTemporaryDirectory, "sdk-${IdempotencyKey.random()}").toString())
 
     /** A new one each time, as after the app was closed and opened. */
-    fun open(): SchedulingClient = TraceSource(
+    fun open(): SchedulingClient = session().scheduling
+
+    fun session(): Session = TraceSource(
         TraceSourceConfig("https://api.example.com", DataMode.Test),
         { EndUserToken("t", clock.now() + 1.hours, it.customerId, it.userId) },
         folder, clock,
@@ -51,7 +54,7 @@ class FakeApi(now: String = "2027-03-01T06:00:00Z") {
             val (status, body) = answer(call) ?: throw IOException("offline")
             respond(body, HttpStatusCode.fromValue(status))
         }) { expectSuccess = false },
-    ).session(Person("hotel-12", "emp-101")).scheduling
+    ).session(Person("hotel-12", "emp-101"))
 }
 
 fun page(vararg rows: String, next: String? = null) =

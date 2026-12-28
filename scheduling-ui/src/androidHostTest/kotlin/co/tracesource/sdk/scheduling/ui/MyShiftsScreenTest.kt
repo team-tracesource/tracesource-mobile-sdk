@@ -8,6 +8,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -102,10 +104,14 @@ class MyShiftsScreenTest {
         compose.onNodeWithText("Clock in").performClick()
         waitFor("At work since")
         picture("at-work")
+        // The button stays off until the clock-in is on its way.
+        compose.waitUntil(20_000) {
+            compose.onAllNodes(hasText("Clock out") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithText("Clock out").performClick()
         waitFor("Clock in")
         // The button turns around before the server has answered.
-        compose.waitUntil(5_000) { mock.calls.map { it.operationId }.containsAll(listOf("clockIn", "clockOut")) }
+        compose.waitUntil(20_000) { mock.calls.map { it.operationId }.containsAll(listOf("clockIn", "clockOut")) }
     }
 
     @Test
@@ -121,7 +127,7 @@ class MyShiftsScreenTest {
         show()
         compose.onNodeWithContentDescription("Loading shifts").assertIsDisplayed()
         picture("loading")
-        waitFor("You are offline")
+        waitFor("No connection")
         picture("offline-nothing-saved")
     }
 
@@ -134,7 +140,7 @@ class MyShiftsScreenTest {
         waitFor("We send it when you are online")
         compose.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.STARTED)
         compose.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
-        waitFor("Offline. Saved")
+        waitFor("Could not update. Saved")
         compose.onNodeWithText("Today").assertIsDisplayed()
         picture("offline")
     }

@@ -116,10 +116,10 @@ final class co.tracesource.sdk.scheduling.myshifts/MyShiftsState { // co.traceso
         final fun <get-isLoading>(): kotlin/Boolean // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.isLoading.<get-isLoading>|<get-isLoading>(){}[0]
     final val isLoadingMore // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.isLoadingMore|{}isLoadingMore[0]
         final fun <get-isLoadingMore>(): kotlin/Boolean // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.isLoadingMore.<get-isLoadingMore>|<get-isLoadingMore>(){}[0]
-    final val offlineSince // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.offlineSince|{}offlineSince[0]
-        final fun <get-offlineSince>(): kotlin.time/Instant? // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.offlineSince.<get-offlineSince>|<get-offlineSince>(){}[0]
     final val problem // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.problem|{}problem[0]
         final fun <get-problem>(): co.tracesource.sdk.scheduling.myshifts/MyShiftsProblem? // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.problem.<get-problem>|<get-problem>(){}[0]
+    final val savedAt // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.savedAt|{}savedAt[0]
+        final fun <get-savedAt>(): kotlin.time/Instant? // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.savedAt.<get-savedAt>|<get-savedAt>(){}[0]
 }
 
 final class co.tracesource.sdk.scheduling.myshifts/ShiftDay { // co.tracesource.sdk.scheduling.myshifts/ShiftDay|null[0]

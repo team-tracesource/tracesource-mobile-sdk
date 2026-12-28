@@ -8,8 +8,8 @@
     <string name="tracesource_show_more">Show later weeks</string>
     <string name="tracesource_try_again">Try again</string>
     <string name="tracesource_ok">OK</string>
-    <string name="tracesource_offline_saved">Offline. Saved %1$s</string>
-    <string name="tracesource_offline">You are offline</string>
+    <string name="tracesource_not_updated">Could not update. Saved %1$s</string>
+    <string name="tracesource_offline">No connection</string>
     <string name="tracesource_sign_in">Sign in again to see your shifts</string>
     <string name="tracesource_not_allowed">You cannot see this schedule</string>
     <string name="tracesource_clock_refused">Your clock time was not accepted. Ask your manager.</string>

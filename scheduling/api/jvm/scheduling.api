@@ -286,8 +286,8 @@ public final class co/tracesource/sdk/scheduling/myshifts/MyShiftsState {
 	public final fun getClock ()Lco/tracesource/sdk/scheduling/ClockStatus;
 	public final fun getClockAction ()Lco/tracesource/sdk/scheduling/myshifts/ClockAction;
 	public final fun getDays ()Ljava/util/List;
-	public final fun getOfflineSince ()Lkotlin/time/Instant;
 	public final fun getProblem ()Lco/tracesource/sdk/scheduling/myshifts/MyShiftsProblem;
+	public final fun getSavedAt ()Lkotlin/time/Instant;
 	public final fun isClocking ()Z
 	public final fun isLoading ()Z
 	public final fun isLoadingMore ()Z

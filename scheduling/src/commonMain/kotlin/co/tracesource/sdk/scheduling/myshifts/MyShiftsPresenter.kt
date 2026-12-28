@@ -33,7 +33,7 @@ public class MyShiftsPresenter(
     private data class Data(
         val shifts: List<Shift> = emptyList(),
         val until: Instant? = null,
-        val offlineSince: Instant? = null,
+        val savedAt: Instant? = null,
         val isLoading: Boolean = true,
         val isLoadingMore: Boolean = false,
         val isClocking: Boolean = false,
@@ -63,7 +63,7 @@ public class MyShiftsPresenter(
             attempt {
                 if (data.value.until == null) client.savedShifts(from, from + STRETCH)?.let { show(it) }
                 // Taps first, so the list never waits behind them for long and nothing is lost.
-                if (options.showClock) attempt { client.refreshClockStatus() }
+                if (options.showClock) attempt { refreshClock() }
                 show(client.shifts(from, from + STRETCH))
             }
             data.update { it.copy(isLoading = false) }
@@ -82,7 +82,7 @@ public class MyShiftsPresenter(
                     old.copy(
                         shifts = (old.shifts + more.shifts).distinctBy { it.id }.sortedBy { it.startsAt },
                         until = more.knownUntil,
-                        offlineSince = if (more.isOfflineCopy) more.savedAt else old.offlineSince,
+                        savedAt = if (more.isOfflineCopy) more.savedAt else old.savedAt,
                     )
                 }
             }
@@ -115,6 +115,15 @@ public class MyShiftsPresenter(
         }
     }
 
+    /** Without an answer the phone's own status stands, and the shifts say if the connection is bad. */
+    private suspend fun refreshClock() {
+        try {
+            client.refreshClockStatus()
+        } catch (_: TraceSourceException.ConnectionFailed) {
+        } catch (_: TraceSourceException.Busy) {
+        }
+    }
+
     private fun show(list: ShiftList) {
         data.update { old ->
             // Weeks the person already scrolled to stay, or the list would jump on every refresh.
@@ -122,7 +131,7 @@ public class MyShiftsPresenter(
             old.copy(
                 shifts = (list.shifts + later).distinctBy { it.id },
                 until = maxOf(list.knownUntil, old.until ?: list.knownUntil),
-                offlineSince = list.savedAt.takeIf { list.isOfflineCopy },
+                savedAt = list.savedAt.takeIf { list.isOfflineCopy },
                 isLoading = old.isLoading && list.shifts.isEmpty(),
             )
         }
@@ -133,7 +142,8 @@ public class MyShiftsPresenter(
             block()
         } catch (failure: TraceSourceException) {
             val problem = when (failure) {
-                is TraceSourceException.ConnectionFailed, is TraceSourceException.Busy -> MyShiftsProblem.Offline
+                is TraceSourceException.ConnectionFailed -> MyShiftsProblem.Offline
+                is TraceSourceException.Busy -> MyShiftsProblem.Other
                 is TraceSourceException.NotAllowed -> MyShiftsProblem.NotAllowed
                 is TraceSourceException.TokenUnavailable, is TraceSourceException.NotSignedIn,
                 is TraceSourceException.SignedOut, is TraceSourceException.WrongPerson,
@@ -144,7 +154,7 @@ public class MyShiftsPresenter(
                 else -> MyShiftsProblem.Other
             }
             // What they may no longer see leaves the screen as well as the phone.
-            val keep = problem != MyShiftsProblem.NotAllowed
+            val keep = problem != MyShiftsProblem.NotAllowed && failure !is TraceSourceException.SignedOut
             data.update { it.copy(problem = problem, shifts = if (keep) it.shifts else emptyList()) }
         }
     }
@@ -162,7 +172,7 @@ public class MyShiftsPresenter(
             days = ahead.groupBy { it.day }.map { (day, shifts) -> ShiftDay(day, shifts) },
             isLoading = data.isLoading,
             isLoadingMore = data.isLoadingMore,
-            offlineSince = data.offlineSince,
+            savedAt = data.savedAt,
             problem = data.problem ?: MyShiftsProblem.ClockRefused.takeIf { refused && options.showClock },
             clock = clock,
             clockAction = if (options.showClock && clock != null) actionFor(ahead, clock, now) else null,

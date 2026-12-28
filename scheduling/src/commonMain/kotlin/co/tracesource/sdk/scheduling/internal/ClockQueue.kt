@@ -63,7 +63,11 @@ internal class ClockQueue(private val store: SessionStore, private val api: ApiC
     private val latest = MutableStateFlow<ClockStatus?>(null)
 
     val status: Flow<ClockStatus> = flow {
-        read()
+        try {
+            read()
+        } catch (_: TraceSourceException.SignedOut) {
+            publish(null) // a screen that is still open must not crash after signing out
+        }
         emitAll(latest.filterNotNull())
     }
 

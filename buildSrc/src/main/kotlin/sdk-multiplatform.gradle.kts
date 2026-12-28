@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest
 
 // The modules that hold the logic, for Android and iPhone.
 plugins {
@@ -23,4 +24,10 @@ kotlin {
             implementation(library("ktor-client-mock"))
         }
     }
+}
+
+// The same tests run on the Mac, so a simulator is used only when asked for.
+tasks.withType<KotlinNativeSimulatorTest>().configureEach {
+    val wanted = providers.gradleProperty("simulatorTests").isPresent
+    onlyIf("-PsimulatorTests is set") { wanted }
 }
