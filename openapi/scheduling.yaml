@@ -1,0 +1,4330 @@
+# Design only. See info.description: no route here answers today.
+openapi: 3.1.0
+info:
+  title: Scheduling API
+  version: 0.1.0-draft
+  summary: A design. No route in this file answers today.
+  description: >-
+    Send people, shifts and rules with your own ids. Get a roster back, with the reason for every open shift.
+
+
+    **This is a design, not a live API.** Each operation has `x-status`:
+
+
+    - `exists`: works today at this address. Nothing here does yet.
+
+    - `needs change`: the logic works today inside one of our Apps, but not at this address or with your ids.
+
+    - `new`: not built.
+
+
+    `x-reuses` names the code to build on. Paths are in the Api repository unless they say
+    `scheduling-server`.
+
+
+    Shared rules (keys, errors, paging, retries, limits, webhooks, test mode, versions) are in `../api.md`.
+    The `Access` and `Webhooks` calls are shared with TraceSight.
+  license:
+    name: Proprietary
+    url: https://tracesource.co
+servers:
+  - url: https://api.tracesource.co/api/v1
+    description: >-
+      Where our Api lives today. The routes in this file are not on it yet. The key decides between test and
+      live.
+tags:
+  - name: Access
+    description: 'Your server: customers and tokens.'
+  - name: Webhooks
+    description: 'Your server: get told when something happens.'
+  - name: Rosters
+    description: 'Your server: plan, check, cover, replan, publish.'
+  - name: Schedule
+    description: 'Your server: read what is published and what staff asked for.'
+  - name: Staff app
+    description: The phone, with an end-user token. The person always comes from the token, never from the request.
+security:
+  - serverKey: []
+paths:
+  /developer/end-user-tokens:
+    post:
+      operationId: createEndUserToken
+      summary: Swap your server key for a token for one person
+      description: >-
+        Call this from your server, after your own sign-in, and pass the token to the phone. It works for one
+        person at one customer and lasts 15 minutes. There is no refresh token: the SDK asks your server for a
+        new one. No Idempotency-Key is needed.
+      tags:
+        - Access
+      x-status: new
+      x-reuses:
+        - Services/EndUsers/EndUserTokenService.cs (JWT signing and checking)
+      security:
+        - serverKey:
+            - tokens:issue
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Who the token is for.
+              required:
+                - customerId
+                - userId
+                - scopes
+              properties:
+                customerId:
+                  allOf:
+                    - $ref: '#/components/schemas/PartnerId'
+                  description: Your customer.
+                userId:
+                  allOf:
+                    - $ref: '#/components/schemas/PartnerId'
+                  description: Your id for the person. For scheduling it is the same as `staffId`.
+                scopes:
+                  type: array
+                  description: Ask only for what the app needs.
+                  items:
+                    type: string
+                    description: What the phone may do.
+                    enum:
+                      - scheduling:self
+                      - tracesight:capture
+                      - tracesight:review
+                  minItems: 1
+              additionalProperties: false
+            examples:
+              default:
+                summary: A staff member opens your app
+                value:
+                  customerId: hotel-12
+                  userId: emp-102
+                  scopes:
+                    - scheduling:self
+      responses:
+        '201':
+          description: The token.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    type: object
+                    description: A short-lived token.
+                    required:
+                      - token
+                      - expiresAt
+                      - customerId
+                      - userId
+                      - scopes
+                    properties:
+                      token:
+                        type: string
+                        description: 'Send it as `Authorization: Bearer`.'
+                      expiresAt:
+                        type: string
+                        format: date-time
+                        description: When it stops working.
+                      customerId:
+                        allOf:
+                          - $ref: '#/components/schemas/PartnerId'
+                        description: Your customer.
+                      userId:
+                        allOf:
+                          - $ref: '#/components/schemas/PartnerId'
+                        description: The person.
+                      scopes:
+                        type: array
+                        description: What it may do.
+                        items:
+                          type: string
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      token: EXAMPLE_END_USER_TOKEN
+                      expiresAt: '2027-03-01T06:15:00Z'
+                      customerId: hotel-12
+                      userId: emp-102
+                      scopes:
+                        - scheduling:self
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /developer/customers:
+    get:
+      operationId: listCustomers
+      summary: List your customers
+      description: The customers you have added with this kind of key, test or live.
+      tags:
+        - Access
+      x-status: new
+      security:
+        - serverKey:
+            - customers:write
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: One page.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    type: object
+                    description: One page.
+                    required:
+                      - items
+                      - nextCursor
+                    properties:
+                      items:
+                        type: array
+                        description: The rows on this page.
+                        items:
+                          $ref: '#/components/schemas/Customer'
+                      nextCursor:
+                        type:
+                          - string
+                          - 'null'
+                        description: Send this back as `cursor` for the next page. `null` means this is the last page.
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      items:
+                        - customerId: hotel-12
+                          name: Example Hotel
+                          timeZone: Europe/Stockholm
+                          swapsNeedApproval: true
+                          createdAt: '2027-02-01T08:00:00Z'
+                      nextCursor: null
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /developer/customers/{customerId}:
+    parameters:
+      - $ref: '#/components/parameters/PathCustomer'
+    put:
+      operationId: putCustomer
+      summary: Add or update a customer
+      description: >-
+        Do this once for each customer, before anything else. A wrong customer id is then refused instead of
+        quietly starting an empty customer. Sending it twice is safe.
+      tags:
+        - Access
+      x-status: new
+      security:
+        - serverKey:
+            - customers:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: The customer.
+              required:
+                - name
+                - timeZone
+              properties:
+                name:
+                  type: string
+                  description: A label for you.
+                  maxLength: 120
+                timeZone:
+                  type: string
+                  description: IANA time zone for days that staff enter.
+                swapsNeedApproval:
+                  type: boolean
+                  default: true
+                  description: Whether a manager must approve a swap.
+              additionalProperties: false
+            examples:
+              default:
+                summary: A hotel
+                value:
+                  name: Example Hotel
+                  timeZone: Europe/Stockholm
+                  swapsNeedApproval: true
+      responses:
+        '200':
+          description: Saved.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Customer'
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      customerId: hotel-12
+                      name: Example Hotel
+                      timeZone: Europe/Stockholm
+                      swapsNeedApproval: true
+                      createdAt: '2027-02-01T08:00:00Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    delete:
+      operationId: deleteCustomer
+      summary: Delete a customer and all their data
+      description: Removes their rosters, shifts, requests and clocked time. It cannot be undone.
+      tags:
+        - Access
+      x-status: new
+      security:
+        - serverKey:
+            - customers:write
+      responses:
+        '204':
+          description: Deleted.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /developer/customers/{customerId}/users/{userId}:
+    parameters:
+      - $ref: '#/components/parameters/PathCustomer'
+      - $ref: '#/components/parameters/PathUser'
+    delete:
+      operationId: deleteUser
+      summary: Delete one person’s data
+      description: >-
+        Removes what we hold about one person. Stop issuing tokens for them first. A token already on a phone
+        can work for up to 15 more minutes.
+      tags:
+        - Access
+      x-status: new
+      security:
+        - serverKey:
+            - customers:write
+      responses:
+        '204':
+          description: Deleted.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /developer/webhooks:
+    get:
+      operationId: listWebhooks
+      summary: List your webhooks
+      description: Today webhooks belong to one form. This needs the same thing for the whole account.
+      tags:
+        - Webhooks
+      x-status: needs change
+      x-reuses:
+        - Endpoints/Forms/Webhooks/FormWebhookEndpoints.cs
+      security:
+        - serverKey:
+            - webhooks:write
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: One page.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    type: object
+                    description: One page.
+                    required:
+                      - items
+                      - nextCursor
+                    properties:
+                      items:
+                        type: array
+                        description: The rows on this page.
+                        items:
+                          $ref: '#/components/schemas/Webhook'
+                      nextCursor:
+                        type:
+                          - string
+                          - 'null'
+                        description: Send this back as `cursor` for the next page. `null` means this is the last page.
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      items:
+                        - webhookId: whk_2Lp9
+                          url: https://partner.example/hooks
+                          events:
+                            - roster.completed
+                            - request.created
+                          enabled: true
+                          secretLastFour: x7Qa
+                          createdAt: '2027-02-01T08:00:00Z'
+                      nextCursor: null
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      operationId: createWebhook
+      summary: Add a webhook
+      description: The signing secret is shown once, in this answer.
+      tags:
+        - Webhooks
+      x-status: needs change
+      x-reuses:
+        - Services/Webhooks/FormWebhookSecurity.cs (secret, signature, address check)
+        - Services/Webhooks/FormWebhookDeliveryService.cs (8 attempts)
+      security:
+        - serverKey:
+            - webhooks:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Where to send events.
+              required:
+                - url
+                - events
+              properties:
+                url:
+                  type: string
+                  description: A public https address.
+                  format: uri
+                events:
+                  type: array
+                  description: What you want.
+                  items:
+                    $ref: '#/components/schemas/WebhookEvent'
+                  minItems: 1
+              additionalProperties: false
+            examples:
+              default:
+                summary: Two events
+                value:
+                  url: https://partner.example/hooks
+                  events:
+                    - roster.completed
+                    - request.created
+      responses:
+        '201':
+          description: Added.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    type: object
+                    description: The webhook and its secret.
+                    required:
+                      - webhook
+                      - signingSecret
+                    properties:
+                      webhook:
+                        $ref: '#/components/schemas/Webhook'
+                      signingSecret:
+                        type: string
+                        description: Keep it on your server.
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      webhook:
+                        webhookId: whk_2Lp9
+                        url: https://partner.example/hooks
+                        events:
+                          - roster.completed
+                          - request.created
+                        enabled: true
+                        secretLastFour: x7Qa
+                        createdAt: '2027-02-01T08:00:00Z'
+                      signingSecret: EXAMPLE_SIGNING_SECRET
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /developer/webhooks/{webhookId}:
+    parameters:
+      - $ref: '#/components/parameters/PathWebhook'
+    delete:
+      operationId: deleteWebhook
+      summary: Remove a webhook
+      description: We stop sending at once.
+      tags:
+        - Webhooks
+      x-status: needs change
+      x-reuses:
+        - Endpoints/Forms/Webhooks/FormWebhookEndpoints.cs
+      security:
+        - serverKey:
+            - webhooks:write
+      responses:
+        '204':
+          description: Removed.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /developer/webhooks/{webhookId}/test:
+    parameters:
+      - $ref: '#/components/parameters/PathWebhook'
+    post:
+      operationId: testWebhook
+      summary: Send a test event
+      description: Sends `webhook.test`, signed like a real event.
+      tags:
+        - Webhooks
+      x-status: needs change
+      x-reuses:
+        - Endpoints/Forms/Webhooks/FormWebhookEndpoints.cs
+      security:
+        - serverKey:
+            - webhooks:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '202':
+          description: On its way.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /scheduling/rosters:
+    post:
+      operationId: createRoster
+      summary: Ask for a roster
+      description: >-
+        Send people, shifts and rules in one body. You get a roster id back at once. Wait for the
+        `roster.completed` webhook, or read the roster every 5 seconds. Nothing reaches staff until you
+        publish. Today this works only inside one of our Apps, with our record ids.
+      tags:
+        - Rosters
+      x-status: needs change
+      x-reuses:
+        - Services/Scheduling/SchedulingSnapshot.cs
+        - Services/Scheduling/SchedulingSolverClient.cs
+        - Services/Scheduling/SolverRunWorker.cs
+        - Services/Scheduling/SchedulingProposalValidator.cs
+      security:
+        - serverKey:
+            - scheduling:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RosterInput'
+            examples:
+              newWeek:
+                summary: One week, three people
+                value:
+                  customerId: hotel-12
+                  siteId: stockholm-city
+                  timeZone: Europe/Stockholm
+                  startsAt: '2027-03-01T00:00:00+01:00'
+                  endsAt: '2027-03-08T00:00:00+01:00'
+                  staff:
+                    - staffId: emp-101
+                      name: Sam
+                      roleIds:
+                        - front-desk
+                      skills:
+                        - skillId: night-audit
+                          validUntil: '2027-03-01'
+                      contractHoursPerWeek: 40
+                      otherShifts:
+                        - startsAt: '2027-02-27T07:00:00+01:00'
+                          endsAt: '2027-02-27T15:00:00+01:00'
+                    - staffId: emp-102
+                      name: Noor
+                      roleIds:
+                        - front-desk
+                      contractHoursPerWeek: 30
+                      unavailable:
+                        - startsAt: '2027-03-04T00:00:00+01:00'
+                          endsAt: '2027-03-05T00:00:00+01:00'
+                    - staffId: emp-103
+                      name: Kim
+                      roleIds:
+                        - front-desk
+                      skills:
+                        - skillId: night-audit
+                      contractHoursPerWeek: 20
+                      leave:
+                        - startsAt: '2027-03-02T00:00:00+01:00'
+                          endsAt: '2027-03-06T00:00:00+01:00'
+                  shifts:
+                    - shiftId: desk-0301-am
+                      roleId: front-desk
+                      startsAt: '2027-03-01T07:00:00+01:00'
+                      endsAt: '2027-03-01T15:00:00+01:00'
+                    - shiftId: desk-0301-pm
+                      roleId: front-desk
+                      startsAt: '2027-03-01T15:00:00+01:00'
+                      endsAt: '2027-03-01T23:00:00+01:00'
+                    - shiftId: night-0302
+                      roleId: front-desk
+                      startsAt: '2027-03-02T23:00:00+01:00'
+                      endsAt: '2027-03-03T07:00:00+01:00'
+                      staffNeeded: 1
+                      skillIds:
+                        - night-audit
+                  rules:
+                    minRestHours: 11
+                    maxDaysInARow: 6
+              withLocked:
+                summary: Fill the gaps around a person who must stay
+                value:
+                  customerId: hotel-12
+                  siteId: stockholm-city
+                  timeZone: Europe/Stockholm
+                  startsAt: '2027-03-01T00:00:00+01:00'
+                  endsAt: '2027-03-08T00:00:00+01:00'
+                  staff:
+                    - staffId: emp-101
+                      name: Sam
+                      roleIds:
+                        - front-desk
+                      skills:
+                        - skillId: night-audit
+                          validUntil: '2027-03-01'
+                      contractHoursPerWeek: 40
+                      otherShifts:
+                        - startsAt: '2027-02-27T07:00:00+01:00'
+                          endsAt: '2027-02-27T15:00:00+01:00'
+                    - staffId: emp-102
+                      name: Noor
+                      roleIds:
+                        - front-desk
+                      contractHoursPerWeek: 30
+                      unavailable:
+                        - startsAt: '2027-03-04T00:00:00+01:00'
+                          endsAt: '2027-03-05T00:00:00+01:00'
+                    - staffId: emp-103
+                      name: Kim
+                      roleIds:
+                        - front-desk
+                      skills:
+                        - skillId: night-audit
+                      contractHoursPerWeek: 20
+                      leave:
+                        - startsAt: '2027-03-02T00:00:00+01:00'
+                          endsAt: '2027-03-06T00:00:00+01:00'
+                  shifts:
+                    - shiftId: desk-0301-am
+                      roleId: front-desk
+                      startsAt: '2027-03-01T07:00:00+01:00'
+                      endsAt: '2027-03-01T15:00:00+01:00'
+                      assigned:
+                        - staffId: emp-101
+                          locked: true
+                    - shiftId: desk-0301-pm
+                      roleId: front-desk
+                      startsAt: '2027-03-01T15:00:00+01:00'
+                      endsAt: '2027-03-01T23:00:00+01:00'
+                      assigned:
+                        - staffId: emp-102
+                          locked: false
+                  rules:
+                    minRestHours: 11
+                    maxDaysInARow: 6
+      responses:
+        '202':
+          description: Accepted.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            Location:
+              $ref: '#/components/headers/Location'
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Roster'
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      rosterId: ros_7Hq2
+                      customerId: hotel-12
+                      siteId: stockholm-city
+                      timeZone: Europe/Stockholm
+                      startsAt: '2027-03-01T00:00:00+01:00'
+                      endsAt: '2027-03-08T00:00:00+01:00'
+                      basedOnRosterId: null
+                      createdAt: '2027-02-15T09:00:00Z'
+                      givesUpAt: '2027-02-15T09:10:00Z'
+                      finishedAt: null
+                      publishedAt: null
+                      failure: null
+                      proposal: null
+                      status: queued
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    get:
+      operationId: listRosters
+      summary: List rosters
+      description: Newest first, without proposals.
+      tags:
+        - Rosters
+      x-status: needs change
+      x-reuses:
+        - Endpoints/Apps/SchedulingRunsEndpoints.cs
+      security:
+        - serverKey:
+            - scheduling:read
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+        - name: siteId
+          in: query
+          description: Only this site.
+          schema:
+            $ref: '#/components/schemas/PartnerId'
+        - name: status
+          in: query
+          description: Only this status.
+          schema:
+            type: string
+            enum:
+              - queued
+              - running
+              - completed
+              - failed
+              - published
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: One page.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    type: object
+                    description: One page.
+                    required:
+                      - items
+                      - nextCursor
+                    properties:
+                      items:
+                        type: array
+                        description: The rows on this page.
+                        items:
+                          $ref: '#/components/schemas/Roster'
+                      nextCursor:
+                        type:
+                          - string
+                          - 'null'
+                        description: Send this back as `cursor` for the next page. `null` means this is the last page.
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      items:
+                        - rosterId: ros_7Hq2
+                          customerId: hotel-12
+                          siteId: stockholm-city
+                          timeZone: Europe/Stockholm
+                          startsAt: '2027-03-01T00:00:00+01:00'
+                          endsAt: '2027-03-08T00:00:00+01:00'
+                          basedOnRosterId: null
+                          createdAt: '2027-02-15T09:00:00Z'
+                          givesUpAt: '2027-02-15T09:10:00Z'
+                          finishedAt: '2027-02-15T09:00:21Z'
+                          publishedAt: '2027-02-15T10:12:00Z'
+                          failure: null
+                          proposal: null
+                          status: published
+                      nextCursor: null
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /scheduling/rosters/{rosterId}:
+    parameters:
+      - $ref: '#/components/parameters/PathRoster'
+    get:
+      operationId: getRoster
+      summary: Read a roster and its proposal
+      description: >-
+        Who works what, which shifts are open and why, and any broken rules. The run and the assignments work
+        today inside an App. The reasons for each open shift, the structured problems and the totals for each
+        person are new.
+      tags:
+        - Rosters
+      x-status: needs change
+      x-reuses:
+        - Endpoints/Apps/SchedulingRunsEndpoints.cs
+        - Services/Scheduling/ProposalHardRules.cs
+      security:
+        - serverKey:
+            - scheduling:read
+      responses:
+        '200':
+          description: The roster.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Roster'
+              examples:
+                default:
+                  summary: Ready, with one open shift
+                  value:
+                    data:
+                      rosterId: ros_7Hq2
+                      customerId: hotel-12
+                      siteId: stockholm-city
+                      timeZone: Europe/Stockholm
+                      startsAt: '2027-03-01T00:00:00+01:00'
+                      endsAt: '2027-03-08T00:00:00+01:00'
+                      basedOnRosterId: null
+                      createdAt: '2027-02-15T09:00:00Z'
+                      givesUpAt: '2027-02-15T09:10:00Z'
+                      finishedAt: '2027-02-15T09:00:21Z'
+                      publishedAt: null
+                      failure: null
+                      proposal:
+                        canPublish: true
+                        assignments:
+                          - shiftId: desk-0301-am
+                            staffId: emp-101
+                            how: new
+                          - shiftId: desk-0301-pm
+                            staffId: emp-102
+                            how: new
+                        unfilled:
+                          - shiftId: night-0302
+                            missing: 1
+                            reasons:
+                              - rule: skill
+                                staffCount: 2
+                              - rule: leave
+                                staffCount: 1
+                        problems: []
+                        staffHours:
+                          - staffId: emp-101
+                            plannedHours: 8
+                            contractHours: 40
+                            weekendShifts: 0
+                            nightShifts: 0
+                          - staffId: emp-102
+                            plannedHours: 8
+                            contractHours: 30
+                            weekendShifts: 0
+                            nightShifts: 0
+                          - staffId: emp-103
+                            plannedHours: 0
+                            contractHours: 20
+                            weekendShifts: 0
+                            nightShifts: 0
+                        changes: []
+                      status: completed
+                waiting:
+                  summary: Still working
+                  value:
+                    data:
+                      rosterId: ros_7Hq2
+                      customerId: hotel-12
+                      siteId: stockholm-city
+                      timeZone: Europe/Stockholm
+                      startsAt: '2027-03-01T00:00:00+01:00'
+                      endsAt: '2027-03-08T00:00:00+01:00'
+                      basedOnRosterId: null
+                      createdAt: '2027-02-15T09:00:00Z'
+                      givesUpAt: '2027-02-15T09:10:00Z'
+                      finishedAt: null
+                      publishedAt: null
+                      failure: null
+                      proposal: null
+                      status: queued
+                failed:
+                  summary: Failed
+                  value:
+                    data:
+                      rosterId: ros_7Hq2
+                      customerId: hotel-12
+                      siteId: stockholm-city
+                      timeZone: Europe/Stockholm
+                      startsAt: '2027-03-01T00:00:00+01:00'
+                      endsAt: '2027-03-08T00:00:00+01:00'
+                      basedOnRosterId: null
+                      createdAt: '2027-02-15T09:00:00Z'
+                      givesUpAt: '2027-02-15T09:10:00Z'
+                      finishedAt: '2027-02-15T09:10:00Z'
+                      publishedAt: null
+                      failure:
+                        code: SOLVER_TIMEOUT
+                        message: No roster was ready in time. Try again, or ask for a shorter period.
+                      proposal: null
+                      status: failed
+                replanned:
+                  summary: 'After a replan: one change'
+                  value:
+                    data:
+                      rosterId: ros_8Jk4
+                      customerId: hotel-12
+                      siteId: stockholm-city
+                      timeZone: Europe/Stockholm
+                      startsAt: '2027-03-01T00:00:00+01:00'
+                      endsAt: '2027-03-08T00:00:00+01:00'
+                      basedOnRosterId: ros_7Hq2
+                      createdAt: '2027-03-01T11:02:00Z'
+                      givesUpAt: '2027-03-01T11:12:00Z'
+                      finishedAt: '2027-03-01T11:02:06Z'
+                      publishedAt: null
+                      failure: null
+                      proposal:
+                        canPublish: true
+                        assignments:
+                          - shiftId: desk-0301-am
+                            staffId: emp-101
+                            how: locked
+                          - shiftId: desk-0301-pm
+                            staffId: emp-103
+                            how: new
+                        unfilled:
+                          - shiftId: night-0302
+                            missing: 1
+                            reasons:
+                              - rule: skill
+                                staffCount: 2
+                              - rule: leave
+                                staffCount: 1
+                        problems: []
+                        staffHours:
+                          - staffId: emp-101
+                            plannedHours: 8
+                            contractHours: 40
+                            weekendShifts: 0
+                            nightShifts: 0
+                          - staffId: emp-102
+                            plannedHours: 0
+                            contractHours: 30
+                            weekendShifts: 0
+                            nightShifts: 0
+                          - staffId: emp-103
+                            plannedHours: 8
+                            contractHours: 20
+                            weekendShifts: 0
+                            nightShifts: 0
+                        changes:
+                          - shiftId: desk-0301-pm
+                            removedStaffId: emp-102
+                            addedStaffId: emp-103
+                      status: completed
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /scheduling/rosters/{rosterId}/publish:
+    parameters:
+      - $ref: '#/components/parameters/PathRoster'
+    post:
+      operationId: publishRoster
+      summary: Publish a roster
+      description: >-
+        Staff can now see their shifts. The published roster for a site and period is always the last one you
+        published: shifts in that period that are not in it are taken away. Open shifts stay open.
+
+
+        Refused with 409 `ROSTER_BREAKS_RULES` when `canPublish` is `false`, and with 409 `ROSTER_OUT_OF_DATE`
+        when a swap or another publish changed the schedule after you asked for this roster. Publishing twice
+        returns the first result.
+      tags:
+        - Rosters
+      x-status: needs change
+      x-reuses:
+        - Services/Scheduling/SchedulingPublishPlanner.cs (the checks before publishing)
+      security:
+        - serverKey:
+            - scheduling:publish
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Published.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Roster'
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      rosterId: ros_7Hq2
+                      customerId: hotel-12
+                      siteId: stockholm-city
+                      timeZone: Europe/Stockholm
+                      startsAt: '2027-03-01T00:00:00+01:00'
+                      endsAt: '2027-03-08T00:00:00+01:00'
+                      basedOnRosterId: null
+                      createdAt: '2027-02-15T09:00:00Z'
+                      givesUpAt: '2027-02-15T09:10:00Z'
+                      finishedAt: '2027-02-15T09:00:21Z'
+                      publishedAt: '2027-02-15T10:12:00Z'
+                      failure: null
+                      proposal:
+                        canPublish: true
+                        assignments:
+                          - shiftId: desk-0301-am
+                            staffId: emp-101
+                            how: new
+                          - shiftId: desk-0301-pm
+                            staffId: emp-102
+                            how: new
+                        unfilled:
+                          - shiftId: night-0302
+                            missing: 1
+                            reasons:
+                              - rule: skill
+                                staffCount: 2
+                              - rule: leave
+                                staffCount: 1
+                        problems: []
+                        staffHours:
+                          - staffId: emp-101
+                            plannedHours: 8
+                            contractHours: 40
+                            weekendShifts: 0
+                            nightShifts: 0
+                          - staffId: emp-102
+                            plannedHours: 8
+                            contractHours: 30
+                            weekendShifts: 0
+                            nightShifts: 0
+                          - staffId: emp-103
+                            plannedHours: 0
+                            contractHours: 20
+                            weekendShifts: 0
+                            nightShifts: 0
+                        changes: []
+                      status: published
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /scheduling/rosters/{rosterId}/cover:
+    parameters:
+      - $ref: '#/components/parameters/PathRoster'
+    post:
+      operationId: findCover
+      summary: Ask who can cover a shift
+      description: >-
+        Uses the people and rules you sent for this roster. If it is published, it looks at the shifts as they
+        are now. It changes nothing, so it needs no Idempotency-Key.
+      tags:
+        - Rosters
+      x-status: new
+      x-reuses:
+        - 'scheduling-server: solver/RosterConstraintProvider.kt (the same rules)'
+      security:
+        - serverKey:
+            - scheduling:read
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CoverInput'
+            examples:
+              default:
+                summary: Someone called in sick
+                value:
+                  shiftId: desk-0301-pm
+                  replacesStaffId: emp-102
+      responses:
+        '200':
+          description: Who can cover.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/CoverResult'
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      shiftId: desk-0301-pm
+                      canCover:
+                        - staffId: emp-103
+                          plannedHours: 8
+                          contractHours: 20
+                      cannotCover:
+                        - staffId: emp-101
+                          rules:
+                            - rest
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /scheduling/rosters/{rosterId}/replans:
+    parameters:
+      - $ref: '#/components/parameters/PathRoster'
+    post:
+      operationId: replanRoster
+      summary: Replan after someone falls ill
+      description: >-
+        Frees that person’s shifts in the given time and fills them, changing as little as possible. You get a
+        new roster to read and publish. The old one stays as it is until then. Today a manager must free each
+        shift by hand first.
+      tags:
+        - Rosters
+      x-status: new
+      x-reuses:
+        - 'scheduling-server: solver/RosterConstraints.kt (Stay put)'
+      security:
+        - serverKey:
+            - scheduling:write
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReplanInput'
+            examples:
+              default:
+                summary: Away for two days
+                value:
+                  unavailable:
+                    - staffId: emp-102
+                      startsAt: '2027-03-01T12:00:00+01:00'
+                      endsAt: '2027-03-03T00:00:00+01:00'
+              moveOthers:
+                summary: Let others move if it fills more shifts
+                value:
+                  unavailable:
+                    - staffId: emp-102
+                      startsAt: '2027-03-01T12:00:00+01:00'
+                      endsAt: '2027-03-03T00:00:00+01:00'
+                  moveOthers: true
+      responses:
+        '202':
+          description: Accepted.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+            Location:
+              $ref: '#/components/headers/Location'
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Roster'
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      rosterId: ros_8Jk4
+                      customerId: hotel-12
+                      siteId: stockholm-city
+                      timeZone: Europe/Stockholm
+                      startsAt: '2027-03-01T00:00:00+01:00'
+                      endsAt: '2027-03-08T00:00:00+01:00'
+                      basedOnRosterId: ros_7Hq2
+                      createdAt: '2027-03-01T11:02:00Z'
+                      givesUpAt: '2027-03-01T11:12:00Z'
+                      finishedAt: null
+                      publishedAt: null
+                      failure: null
+                      proposal: null
+                      status: queued
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /scheduling/checks:
+    post:
+      operationId: checkRoster
+      summary: Check a roster without solving
+      description: >-
+        Same body as asking for a roster, with your own people in `assigned`. You get every broken rule back
+        at once. We store nothing, and no Idempotency-Key is needed.
+      tags:
+        - Rosters
+      x-status: new
+      x-reuses:
+        - 'scheduling-server: test/support/RosterScoring.kt (scoring without solving, in tests only)'
+      security:
+        - serverKey:
+            - scheduling:read
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RosterInput'
+            examples:
+              default:
+                summary: One person on two shifts in a row
+                value:
+                  customerId: hotel-12
+                  siteId: stockholm-city
+                  timeZone: Europe/Stockholm
+                  startsAt: '2027-03-01T00:00:00+01:00'
+                  endsAt: '2027-03-08T00:00:00+01:00'
+                  staff:
+                    - staffId: emp-101
+                      name: Sam
+                      roleIds:
+                        - front-desk
+                      skills:
+                        - skillId: night-audit
+                          validUntil: '2027-03-01'
+                      contractHoursPerWeek: 40
+                      otherShifts:
+                        - startsAt: '2027-02-27T07:00:00+01:00'
+                          endsAt: '2027-02-27T15:00:00+01:00'
+                    - staffId: emp-102
+                      name: Noor
+                      roleIds:
+                        - front-desk
+                      contractHoursPerWeek: 30
+                      unavailable:
+                        - startsAt: '2027-03-04T00:00:00+01:00'
+                          endsAt: '2027-03-05T00:00:00+01:00'
+                    - staffId: emp-103
+                      name: Kim
+                      roleIds:
+                        - front-desk
+                      skills:
+                        - skillId: night-audit
+                      contractHoursPerWeek: 20
+                      leave:
+                        - startsAt: '2027-03-02T00:00:00+01:00'
+                          endsAt: '2027-03-06T00:00:00+01:00'
+                  shifts:
+                    - shiftId: desk-0301-am
+                      roleId: front-desk
+                      startsAt: '2027-03-01T07:00:00+01:00'
+                      endsAt: '2027-03-01T15:00:00+01:00'
+                      assigned:
+                        - staffId: emp-101
+                    - shiftId: desk-0301-pm
+                      roleId: front-desk
+                      startsAt: '2027-03-01T15:00:00+01:00'
+                      endsAt: '2027-03-01T23:00:00+01:00'
+                      assigned:
+                        - staffId: emp-101
+                  rules:
+                    minRestHours: 11
+                    maxDaysInARow: 6
+      responses:
+        '200':
+          description: The answer.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/CheckResult'
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      canPublish: false
+                      problems:
+                        - rule: rest
+                          staffId: emp-101
+                          shiftIds:
+                            - desk-0301-am
+                            - desk-0301-pm
+                          message: Sam has 0 hours of rest between these shifts. The rule is 11.
+                      unfilled: []
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /scheduling/shifts:
+    get:
+      operationId: listShifts
+      summary: List published shifts
+      description: The schedule as it is now, after swaps. Works today only inside an App.
+      tags:
+        - Schedule
+      x-status: needs change
+      x-reuses:
+        - Services/Scheduling/SchedulingCalendarService.cs
+      security:
+        - serverKey:
+            - scheduling:read
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - name: siteId
+          in: query
+          description: Only this site.
+          schema:
+            $ref: '#/components/schemas/PartnerId'
+        - $ref: '#/components/parameters/StaffIdFilter'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: One page, earliest first.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    type: object
+                    description: One page.
+                    required:
+                      - items
+                      - nextCursor
+                    properties:
+                      items:
+                        type: array
+                        description: The rows on this page.
+                        items:
+                          $ref: '#/components/schemas/PublishedShift'
+                      nextCursor:
+                        type:
+                          - string
+                          - 'null'
+                        description: Send this back as `cursor` for the next page. `null` means this is the last page.
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      items:
+                        - shiftId: desk-0301-am
+                          roleId: front-desk
+                          startsAt: '2027-03-01T07:00:00+01:00'
+                          endsAt: '2027-03-01T15:00:00+01:00'
+                          siteId: stockholm-city
+                          timeZone: Europe/Stockholm
+                          staffNeeded: 1
+                          staffIds:
+                            - emp-101
+                          rosterId: ros_7Hq2
+                          updatedAt: '2027-02-15T10:12:00Z'
+                        - shiftId: desk-0301-pm
+                          roleId: front-desk
+                          startsAt: '2027-03-01T15:00:00+01:00'
+                          endsAt: '2027-03-01T23:00:00+01:00'
+                          siteId: stockholm-city
+                          timeZone: Europe/Stockholm
+                          staffNeeded: 1
+                          staffIds:
+                            - emp-102
+                          rosterId: ros_7Hq2
+                          updatedAt: '2027-02-15T10:12:00Z'
+                        - shiftId: night-0302
+                          roleId: front-desk
+                          startsAt: '2027-03-02T23:00:00+01:00'
+                          endsAt: '2027-03-03T07:00:00+01:00'
+                          siteId: stockholm-city
+                          timeZone: Europe/Stockholm
+                          staffNeeded: 1
+                          staffIds: []
+                          rosterId: ros_7Hq2
+                          updatedAt: '2027-02-15T10:12:00Z'
+                      nextCursor: null
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /scheduling/requests:
+    get:
+      operationId: listRequests
+      summary: List leave and swap requests
+      description: What staff asked for in the app.
+      tags:
+        - Schedule
+      x-status: new
+      security:
+        - serverKey:
+            - scheduling:read
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+        - name: type
+          in: query
+          description: Only this type.
+          schema:
+            type: string
+            enum:
+              - leave
+              - swap
+        - name: status
+          in: query
+          description: Only this status.
+          schema:
+            type: string
+            enum:
+              - open
+              - waiting
+              - approved
+              - declined
+              - withdrawn
+              - expired
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: One page, newest first.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    type: object
+                    description: One page.
+                    required:
+                      - items
+                      - nextCursor
+                    properties:
+                      items:
+                        type: array
+                        description: The rows on this page.
+                        items:
+                          $ref: '#/components/schemas/Request'
+                      nextCursor:
+                        type:
+                          - string
+                          - 'null'
+                        description: Send this back as `cursor` for the next page. `null` means this is the last page.
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      items:
+                        - requestId: req_9Wb3
+                          type: leave
+                          status: waiting
+                          staffId: emp-101
+                          createdAt: '2027-02-21T08:00:00Z'
+                          decidedAt: null
+                          leave:
+                            firstDay: '2027-03-15'
+                            lastDay: '2027-03-19'
+                            clashingShiftIds: []
+                        - requestId: req_5Tn8
+                          type: swap
+                          status: waiting
+                          staffId: emp-102
+                          createdAt: '2027-02-20T08:00:00Z'
+                          decidedAt: null
+                          swap:
+                            shift:
+                              shiftId: desk-0301-pm
+                              roleId: front-desk
+                              startsAt: '2027-03-01T15:00:00+01:00'
+                              endsAt: '2027-03-01T23:00:00+01:00'
+                              siteId: stockholm-city
+                              timeZone: Europe/Stockholm
+                              updatedAt: '2027-02-15T10:12:00Z'
+                            takenByStaffId: emp-103
+                      nextCursor: null
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /scheduling/requests/{requestId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/PathRequest'
+    post:
+      operationId: decideRequest
+      summary: Approve or decline a request
+      description: >-
+        An approved swap changes the schedule at once. The rules are checked again first: 409
+        `SWAP_BREAKS_RULES` if it no longer fits. Approved leave counts in the next roster but does not free
+        shifts that are already published.
+      tags:
+        - Schedule
+      x-status: new
+      x-reuses:
+        - Services/Scheduling/ShiftCancellationService.cs (manager approval, for the idea)
+      security:
+        - serverKey:
+            - scheduling:publish
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: The decision.
+              required:
+                - decision
+              properties:
+                decision:
+                  type: string
+                  description: Yes or no.
+                  enum:
+                    - approve
+                    - decline
+              additionalProperties: false
+            examples:
+              default:
+                summary: Approve
+                value:
+                  decision: approve
+      responses:
+        '200':
+          description: Decided.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Request'
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      requestId: req_5Tn8
+                      type: swap
+                      status: approved
+                      staffId: emp-102
+                      createdAt: '2027-02-20T08:00:00Z'
+                      decidedAt: '2027-02-20T12:00:00Z'
+                      swap:
+                        shift:
+                          shiftId: desk-0301-pm
+                          roleId: front-desk
+                          startsAt: '2027-03-01T15:00:00+01:00'
+                          endsAt: '2027-03-01T23:00:00+01:00'
+                          siteId: stockholm-city
+                          timeZone: Europe/Stockholm
+                          updatedAt: '2027-02-15T10:12:00Z'
+                        takenByStaffId: emp-103
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /scheduling/time-entries:
+    get:
+      operationId: listTimeEntries
+      summary: List clocked time
+      description: 'For your payroll or time system. Correct mistakes there: this version has no edit call.'
+      tags:
+        - Schedule
+      x-status: new
+      security:
+        - serverKey:
+            - scheduling:read
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - $ref: '#/components/parameters/StaffIdFilter'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: One page, earliest first.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    type: object
+                    description: One page.
+                    required:
+                      - items
+                      - nextCursor
+                    properties:
+                      items:
+                        type: array
+                        description: The rows on this page.
+                        items:
+                          $ref: '#/components/schemas/TimeEntry'
+                      nextCursor:
+                        type:
+                          - string
+                          - 'null'
+                        description: Send this back as `cursor` for the next page. `null` means this is the last page.
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      items:
+                        - entryId: tim_3Rd1
+                          staffId: emp-101
+                          shiftId: desk-0301-am
+                          clockedInAt: '2027-03-01T05:58:00Z'
+                          clockedOutAt: '2027-03-01T14:03:00Z'
+                          sentLate: false
+                      nextCursor: null
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /scheduling/me/shifts:
+    get:
+      operationId: listMyShifts
+      summary: My shifts
+      description: Published shifts for the person in the token. Works today only for a member of our App.
+      tags:
+        - Staff app
+      x-status: needs change
+      x-reuses:
+        - Endpoints/Apps/GetSchedulingCalendarEndpoint.cs (mine=true)
+      security:
+        - endUserToken:
+            - scheduling:self
+      parameters:
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: One page, earliest first.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    type: object
+                    description: One page.
+                    required:
+                      - items
+                      - nextCursor
+                    properties:
+                      items:
+                        type: array
+                        description: The rows on this page.
+                        items:
+                          $ref: '#/components/schemas/MyShift'
+                      nextCursor:
+                        type:
+                          - string
+                          - 'null'
+                        description: Send this back as `cursor` for the next page. `null` means this is the last page.
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      items:
+                        - shiftId: desk-0301-pm
+                          roleId: front-desk
+                          startsAt: '2027-03-01T15:00:00+01:00'
+                          endsAt: '2027-03-01T23:00:00+01:00'
+                          siteId: stockholm-city
+                          timeZone: Europe/Stockholm
+                          updatedAt: '2027-02-15T10:12:00Z'
+                      nextCursor: null
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /scheduling/me/availability:
+    get:
+      operationId: getMyAvailability
+      summary: Days I cannot work
+      description: From today onward.
+      tags:
+        - Staff app
+      x-status: needs change
+      x-reuses:
+        - Services/Scheduling/SchedulingAvailabilityService.cs
+      security:
+        - endUserToken:
+            - scheduling:self
+      responses:
+        '200':
+          description: The days.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Availability'
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      timeZone: Europe/Stockholm
+                      unavailable:
+                        - date: '2027-03-10'
+                          startTime: null
+                          endTime: null
+                          clashingShiftIds: []
+                        - date: '2027-03-12'
+                          startTime: '08:00'
+                          endTime: '12:00'
+                          clashingShiftIds: []
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /scheduling/me/availability/{date}:
+    parameters:
+      - $ref: '#/components/parameters/PathDate'
+    put:
+      operationId: setMyUnavailableDay
+      summary: Mark a day I cannot work
+      description: >-
+        Send an empty object for the whole day. Sending the same day again replaces it. This never cancels a
+        published shift. Limits kept from today: no past days, 365 days ahead, 90 days in all.
+      tags:
+        - Staff app
+      x-status: needs change
+      x-reuses:
+        - Services/Scheduling/SchedulingAvailabilityService.cs
+      security:
+        - endUserToken:
+            - scheduling:self
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Part of a day, or nothing for all of it. Give both times or neither.
+              properties:
+                startTime:
+                  type: string
+                  description: Local time.
+                  pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+                endTime:
+                  type: string
+                  description: Local time.
+                  pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+              additionalProperties: false
+              dependentRequired:
+                startTime:
+                  - endTime
+                endTime:
+                  - startTime
+            examples:
+              wholeDay:
+                summary: The whole day
+                value: {}
+              partOfDay:
+                summary: The morning
+                value:
+                  startTime: '08:00'
+                  endTime: '12:00'
+      responses:
+        '200':
+          description: All marked days.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Availability'
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      timeZone: Europe/Stockholm
+                      unavailable:
+                        - date: '2027-03-10'
+                          startTime: null
+                          endTime: null
+                          clashingShiftIds: []
+                        - date: '2027-03-12'
+                          startTime: '08:00'
+                          endTime: '12:00'
+                          clashingShiftIds: []
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    delete:
+      operationId: clearMyUnavailableDay
+      summary: Clear a marked day
+      description: Clearing a day that is not marked is fine.
+      tags:
+        - Staff app
+      x-status: needs change
+      x-reuses:
+        - Services/Scheduling/SchedulingAvailabilityService.cs
+      security:
+        - endUserToken:
+            - scheduling:self
+      responses:
+        '204':
+          description: Cleared.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /scheduling/me/requests:
+    get:
+      operationId: listMyRequests
+      summary: My leave and swap requests
+      description: Newest first.
+      tags:
+        - Staff app
+      x-status: new
+      security:
+        - endUserToken:
+            - scheduling:self
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: One page.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    type: object
+                    description: One page.
+                    required:
+                      - items
+                      - nextCursor
+                    properties:
+                      items:
+                        type: array
+                        description: The rows on this page.
+                        items:
+                          $ref: '#/components/schemas/Request'
+                      nextCursor:
+                        type:
+                          - string
+                          - 'null'
+                        description: Send this back as `cursor` for the next page. `null` means this is the last page.
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      items:
+                        - requestId: req_5Tn8
+                          type: swap
+                          status: open
+                          staffId: emp-102
+                          createdAt: '2027-02-20T08:00:00Z'
+                          decidedAt: null
+                          swap:
+                            shift:
+                              shiftId: desk-0301-pm
+                              roleId: front-desk
+                              startsAt: '2027-03-01T15:00:00+01:00'
+                              endsAt: '2027-03-01T23:00:00+01:00'
+                              siteId: stockholm-city
+                              timeZone: Europe/Stockholm
+                              updatedAt: '2027-02-15T10:12:00Z'
+                            takenByStaffId: null
+                      nextCursor: null
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /scheduling/me/requests/{requestId}:
+    parameters:
+      - $ref: '#/components/parameters/PathRequest'
+    delete:
+      operationId: withdrawMyRequest
+      summary: Take back a request
+      description: Works until it is decided. After that you get 409.
+      tags:
+        - Staff app
+      x-status: new
+      security:
+        - endUserToken:
+            - scheduling:self
+      responses:
+        '204':
+          description: Taken back.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /scheduling/me/leave-requests:
+    post:
+      operationId: askForLeave
+      summary: Ask for leave
+      description: There is no field for a reason, on purpose. A manager decides.
+      tags:
+        - Staff app
+      x-status: new
+      security:
+        - endUserToken:
+            - scheduling:self
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: The days.
+              required:
+                - firstDay
+                - lastDay
+              properties:
+                firstDay:
+                  type: string
+                  description: First day off.
+                  format: date
+                lastDay:
+                  type: string
+                  description: Last day off, included.
+                  format: date
+              additionalProperties: false
+            examples:
+              default:
+                summary: One week
+                value:
+                  firstDay: '2027-03-15'
+                  lastDay: '2027-03-19'
+      responses:
+        '201':
+          description: Sent to a manager.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Request'
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      requestId: req_9Wb3
+                      type: leave
+                      status: waiting
+                      staffId: emp-101
+                      createdAt: '2027-02-21T08:00:00Z'
+                      decidedAt: null
+                      leave:
+                        firstDay: '2027-03-15'
+                        lastDay: '2027-03-19'
+                        clashingShiftIds: []
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /scheduling/me/swap-offers:
+    get:
+      operationId: listSwapOffers
+      summary: Shifts I can take
+      description: Only shifts that would break no rule for this person. We do not record who looks or who says no.
+      tags:
+        - Staff app
+      x-status: new
+      security:
+        - endUserToken:
+            - scheduling:self
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: One page, earliest first.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    type: object
+                    description: One page.
+                    required:
+                      - items
+                      - nextCursor
+                    properties:
+                      items:
+                        type: array
+                        description: The rows on this page.
+                        items:
+                          $ref: '#/components/schemas/SwapOffer'
+                      nextCursor:
+                        type:
+                          - string
+                          - 'null'
+                        description: Send this back as `cursor` for the next page. `null` means this is the last page.
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      items:
+                        - requestId: req_5Tn8
+                          shift:
+                            shiftId: desk-0301-pm
+                            roleId: front-desk
+                            startsAt: '2027-03-01T15:00:00+01:00'
+                            endsAt: '2027-03-01T23:00:00+01:00'
+                            siteId: stockholm-city
+                            timeZone: Europe/Stockholm
+                            updatedAt: '2027-02-15T10:12:00Z'
+                          offeredByName: Noor
+                      nextCursor: null
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    post:
+      operationId: offerMyShift
+      summary: Offer my shift
+      description: >-
+        Colleagues who can take it will see it. The shift stays yours until the swap is approved, and the
+        offer expires when the shift starts.
+      tags:
+        - Staff app
+      x-status: new
+      security:
+        - endUserToken:
+            - scheduling:self
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: The shift.
+              required:
+                - shiftId
+              properties:
+                shiftId:
+                  allOf:
+                    - $ref: '#/components/schemas/PartnerId'
+                  description: One of your own shifts.
+              additionalProperties: false
+            examples:
+              default:
+                summary: Offer a shift
+                value:
+                  shiftId: desk-0301-pm
+      responses:
+        '201':
+          description: Offered.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Request'
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      requestId: req_5Tn8
+                      type: swap
+                      status: open
+                      staffId: emp-102
+                      createdAt: '2027-02-20T08:00:00Z'
+                      decidedAt: null
+                      swap:
+                        shift:
+                          shiftId: desk-0301-pm
+                          roleId: front-desk
+                          startsAt: '2027-03-01T15:00:00+01:00'
+                          endsAt: '2027-03-01T23:00:00+01:00'
+                          siteId: stockholm-city
+                          timeZone: Europe/Stockholm
+                          updatedAt: '2027-02-15T10:12:00Z'
+                        takenByStaffId: null
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /scheduling/me/swap-offers/{requestId}/take:
+    parameters:
+      - $ref: '#/components/parameters/PathRequest'
+    post:
+      operationId: takeSwapOffer
+      summary: Take a colleague’s shift
+      description: >-
+        First come, first served. The rules are checked again. If the customer needs approval the answer is
+        `waiting`, otherwise `approved`. 409 `OFFER_GONE` when someone was faster, 409 `SWAP_BREAKS_RULES`
+        when it no longer fits.
+      tags:
+        - Staff app
+      x-status: new
+      security:
+        - endUserToken:
+            - scheduling:self
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Taken.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Request'
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      requestId: req_5Tn8
+                      type: swap
+                      status: waiting
+                      staffId: emp-102
+                      createdAt: '2027-02-20T08:00:00Z'
+                      decidedAt: null
+                      swap:
+                        shift:
+                          shiftId: desk-0301-pm
+                          roleId: front-desk
+                          startsAt: '2027-03-01T15:00:00+01:00'
+                          endsAt: '2027-03-01T23:00:00+01:00'
+                          siteId: stockholm-city
+                          timeZone: Europe/Stockholm
+                          updatedAt: '2027-02-15T10:12:00Z'
+                        takenByStaffId: emp-103
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /scheduling/me/time-entries:
+    get:
+      operationId: listMyTimeEntries
+      summary: My clocked time
+      description: Newest first. The first row with no `clockedOutAt` means the person is at work now.
+      tags:
+        - Staff app
+      x-status: new
+      security:
+        - endUserToken:
+            - scheduling:self
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: One page.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    type: object
+                    description: One page.
+                    required:
+                      - items
+                      - nextCursor
+                    properties:
+                      items:
+                        type: array
+                        description: The rows on this page.
+                        items:
+                          $ref: '#/components/schemas/TimeEntry'
+                      nextCursor:
+                        type:
+                          - string
+                          - 'null'
+                        description: Send this back as `cursor` for the next page. `null` means this is the last page.
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      items:
+                        - entryId: tim_3Rd1
+                          staffId: emp-101
+                          shiftId: desk-0301-am
+                          clockedInAt: '2027-03-01T05:58:00Z'
+                          clockedOutAt: null
+                          sentLate: false
+                      nextCursor: null
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /scheduling/me/clock-in:
+    post:
+      operationId: clockIn
+      summary: Clock in
+      description: >-
+        `at` is the time on the phone, so it also works offline: the SDK keeps the call and sends it later
+        with the same Idempotency-Key. We refuse times in the future or more than 72 hours old. We do not
+        collect location. 409 `ALREADY_CLOCKED_IN` when a time is still open.
+      tags:
+        - Staff app
+      x-status: new
+      security:
+        - endUserToken:
+            - scheduling:self
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: When.
+              required:
+                - at
+              properties:
+                at:
+                  type: string
+                  format: date-time
+                  description: The time the person tapped.
+                shiftId:
+                  allOf:
+                    - $ref: '#/components/schemas/PartnerId'
+                  description: Optional. The shift they are here for.
+              additionalProperties: false
+            examples:
+              default:
+                summary: On time
+                value:
+                  at: '2027-03-01T05:58:00Z'
+                  shiftId: desk-0301-am
+      responses:
+        '201':
+          description: Clocked in.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TimeEntry'
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      entryId: tim_3Rd1
+                      staffId: emp-101
+                      shiftId: desk-0301-am
+                      clockedInAt: '2027-03-01T05:58:00Z'
+                      clockedOutAt: null
+                      sentLate: false
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /scheduling/me/clock-out:
+    post:
+      operationId: clockOut
+      summary: Clock out
+      description: Closes the open time. 409 `NOT_CLOCKED_IN` when there is none.
+      tags:
+        - Staff app
+      x-status: new
+      security:
+        - endUserToken:
+            - scheduling:self
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: When.
+              required:
+                - at
+              properties:
+                at:
+                  type: string
+                  format: date-time
+                  description: The time the person tapped.
+              additionalProperties: false
+            examples:
+              default:
+                summary: End of the shift
+                value:
+                  at: '2027-03-01T14:03:00Z'
+      responses:
+        '200':
+          description: Clocked out.
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+          content:
+            application/json:
+              schema:
+                type: object
+                description: The answer, always inside `data`.
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TimeEntry'
+              examples:
+                default:
+                  summary: Example
+                  value:
+                    data:
+                      entryId: tim_3Rd1
+                      staffId: emp-101
+                      shiftId: desk-0301-am
+                      clockedInAt: '2027-03-01T05:58:00Z'
+                      clockedOutAt: '2027-03-01T14:03:00Z'
+                      sentLate: false
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+webhooks:
+  event:
+    post:
+      operationId: onEvent
+      tags:
+        - Webhooks
+      x-status: needs change
+      x-reuses:
+        - Services/Webhooks/FormWebhookSecurity.cs
+        - Services/Webhooks/FormWebhookDeliveryService.cs
+      security: []
+      summary: What we send you
+      description: >-
+        Answer with any 2xx quickly. We retry timeouts, 408, 425, 429 and 5xx, 8 attempts in all, over about
+        33 hours. Events can arrive twice or out of order: skip a `webhook-id` you have already seen, then
+        read the current state from the API. Only `response.submitted` for forms is sent today.
+      parameters:
+        - name: webhook-id
+          in: header
+          required: true
+          description: The same on every retry.
+          schema:
+            type: string
+          example: whd_4c1f
+        - name: webhook-timestamp
+          in: header
+          required: true
+          description: Unix seconds. Refuse anything older than 5 minutes.
+          schema:
+            type: string
+          example: '1802682030'
+        - name: webhook-signature
+          in: header
+          required: true
+          description: >-
+            `v1,` and the base64 HMAC-SHA256 of `{webhook-id}.{webhook-timestamp}.{raw body}`. The key is the
+            whole secret as text.
+          schema:
+            type: string
+          example: v1,EXAMPLE=
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventEnvelope'
+            examples:
+              rosterReady:
+                summary: A roster is ready
+                value:
+                  id: evt_6Yc2
+                  type: roster.completed
+                  createdAt: '2027-02-15T09:00:21Z'
+                  mode: test
+                  customerId: hotel-12
+                  data:
+                    rosterId: ros_7Hq2
+              newRequest:
+                summary: Someone asked for leave
+                value:
+                  id: evt_6Yc3
+                  type: request.created
+                  createdAt: '2027-02-21T08:00:00Z'
+                  mode: live
+                  customerId: hotel-12
+                  data:
+                    requestId: req_9Wb3
+      responses:
+        2XX:
+          description: You have it.
+        4XX:
+          description: We stop, except for 408, 425 and 429, which we retry.
+components:
+  securitySchemes:
+    serverKey:
+      type: http
+      scheme: bearer
+      description: >-
+        Your secret key, `ts_sk_test_...` or `ts_sk_live_...`. Only on your server, never in an app. New:
+        today’s keys start with `ts_pat_live_`, belong to a person and need an Enterprise plan. The list on
+        each call shows the scope it needs.
+    endUserToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: A 15-minute token for one person, from `createEndUserToken`. The only thing a phone may hold. New.
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: >-
+        A new random value, such as a UUID, for each thing you want done once. Send the same value when you
+        retry. We remember it for 24 hours.
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 100
+      example: 3f0c1d1e-6f2b-4f53-9d0a-0a6d0f3a7c11
+    Cursor:
+      name: cursor
+      in: query
+      description: '`nextCursor` from the page before.'
+      schema:
+        type: string
+    Limit:
+      name: limit
+      in: query
+      description: Rows on a page.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 50
+    CustomerId:
+      name: customerId
+      in: query
+      description: Your customer.
+      schema:
+        $ref: '#/components/schemas/PartnerId'
+      required: true
+      example: hotel-12
+    From:
+      name: from
+      in: query
+      description: Start, with an offset. At most 62 days before `to`.
+      schema:
+        type: string
+        format: date-time
+      required: true
+      example: '2027-03-01T00:00:00+01:00'
+    To:
+      name: to
+      in: query
+      description: End, with an offset.
+      schema:
+        type: string
+        format: date-time
+      required: true
+      example: '2027-03-08T00:00:00+01:00'
+    StaffIdFilter:
+      name: staffId
+      in: query
+      description: Only this person.
+      schema:
+        $ref: '#/components/schemas/PartnerId'
+    PathCustomer:
+      name: customerId
+      in: path
+      required: true
+      description: Your customer.
+      schema:
+        type: string
+      example: hotel-12
+    PathUser:
+      name: userId
+      in: path
+      required: true
+      description: Your id for the person.
+      schema:
+        type: string
+      example: emp-101
+    PathRoster:
+      name: rosterId
+      in: path
+      required: true
+      description: The roster.
+      schema:
+        type: string
+      example: ros_7Hq2
+    PathRequest:
+      name: requestId
+      in: path
+      required: true
+      description: The request.
+      schema:
+        type: string
+      example: req_5Tn8
+    PathWebhook:
+      name: webhookId
+      in: path
+      required: true
+      description: The webhook.
+      schema:
+        type: string
+      example: whk_2Lp9
+    PathDate:
+      name: date
+      in: path
+      required: true
+      description: The day, `yyyy-MM-dd`.
+      schema:
+        type: string
+        format: date
+      example: '2027-03-10'
+  headers:
+    RateLimitLimit:
+      description: Calls allowed in this window.
+      schema:
+        type: integer
+      example: 600
+    RateLimitRemaining:
+      description: Calls left in this window.
+      schema:
+        type: integer
+      example: 598
+    RateLimitReset:
+      description: Seconds until the window starts again.
+      schema:
+        type: integer
+      example: 41
+    RetryAfter:
+      description: Seconds to wait.
+      schema:
+        type: integer
+      example: 5
+    Location:
+      description: Where to read the roster.
+      schema:
+        type: string
+      example: /api/v1/scheduling/rosters/ros_7Hq2
+  responses:
+    BadRequest:
+      description: The JSON cannot be read, or a needed header is missing.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            default:
+              summary: IDEMPOTENCY_KEY_REQUIRED
+              value:
+                error:
+                  code: IDEMPOTENCY_KEY_REQUIRED
+                  message: Send an Idempotency-Key header with this request.
+                  requestId: 0HN7Q2
+    Unauthorized:
+      description: >-
+        The key or token is missing, wrong, revoked or expired. In an SDK, fetch a new token and try once
+        more.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            default:
+              summary: TOKEN_EXPIRED
+              value:
+                error:
+                  code: TOKEN_EXPIRED
+                  message: This token has expired.
+                  requestId: 0HN7Q2
+    Forbidden:
+      description: The key or token is fine but not allowed to do this.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            default:
+              summary: FORBIDDEN
+              value:
+                error:
+                  code: FORBIDDEN
+                  message: This key needs the scope scheduling:write.
+                  requestId: 0HN7Q2
+    NotFound:
+      description: It does not exist, or it belongs to someone else. We do not say which.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            default:
+              summary: NOT_FOUND
+              value:
+                error:
+                  code: NOT_FOUND
+                  message: Not found.
+                  requestId: 0HN7Q2
+    Conflict:
+      description: It clashes with something that already happened. `code` says what.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            default:
+              summary: IDEMPOTENCY_KEY_REUSED
+              value:
+                error:
+                  code: IDEMPOTENCY_KEY_REUSED
+                  message: This Idempotency-Key was already used with a different body.
+                  requestId: 0HN7Q2
+    TooLarge:
+      description: The body is too big.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            default:
+              summary: PAYLOAD_TOO_LARGE
+              value:
+                error:
+                  code: PAYLOAD_TOO_LARGE
+                  message: Ask for a shorter period.
+                  requestId: 0HN7Q2
+    Invalid:
+      description: One or more fields are wrong. Unknown fields count as wrong.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            default:
+              summary: VALIDATION_FAILED
+              value:
+                error:
+                  code: VALIDATION_FAILED
+                  message: Two fields are wrong.
+                  requestId: 0HN7Q2
+                  errors:
+                    - path: staff[0].roleIds
+                      code: REQUIRED
+                      message: Give at least one role.
+                    - path: shifts[2].endsAt
+                      code: INVALID_VALUE
+                      message: Must be after startsAt.
+    TooManyRequests:
+      description: Too many calls, or too many rosters at once.
+      headers:
+        RateLimit-Limit:
+          $ref: '#/components/headers/RateLimitLimit'
+        RateLimit-Remaining:
+          $ref: '#/components/headers/RateLimitRemaining'
+        RateLimit-Reset:
+          $ref: '#/components/headers/RateLimitReset'
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            default:
+              summary: RATE_LIMIT_EXCEEDED
+              value:
+                error:
+                  code: RATE_LIMIT_EXCEEDED
+                  message: Too many requests. Try again in 12 seconds.
+                  requestId: 0HN7Q2
+    Unavailable:
+      description: We are busy or down for a moment. Try again with the same Idempotency-Key.
+      headers:
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            default:
+              summary: SERVICE_UNAVAILABLE
+              value:
+                error:
+                  code: SERVICE_UNAVAILABLE
+                  message: Try again shortly.
+                  requestId: 0HN7Q2
+  schemas:
+    PartnerId:
+      type: string
+      minLength: 1
+      maxLength: 100
+      pattern: ^[A-Za-z0-9._:-]+$
+      description: Your own id. Never use an email address or a personal number.
+      examples:
+        - emp-101
+    Period:
+      type: object
+      description: A stretch of time. `endsAt` is not included.
+      required:
+        - startsAt
+        - endsAt
+      properties:
+        startsAt:
+          type: string
+          format: date-time
+          description: Start, with an offset.
+        endsAt:
+          type: string
+          format: date-time
+          description: End, with an offset. Must be after `startsAt`.
+      additionalProperties: false
+    Skill:
+      type: object
+      description: Something a person is certified or trained for.
+      required:
+        - skillId
+      properties:
+        skillId:
+          allOf:
+            - $ref: '#/components/schemas/PartnerId'
+          description: Your id for the skill.
+        validFrom:
+          type: string
+          description: First day it is valid, in the site time zone. Leave out if it always was.
+          format: date
+        validUntil:
+          type: string
+          description: Last day it is valid, that day included. Leave out if it does not lapse.
+          format: date
+      additionalProperties: false
+    Staff:
+      type: object
+      description: >-
+        One person who may work at this site. Leave out people who may not. There is no field for punctuality,
+        ratings or how often someone accepts shifts, and there will not be one.
+      required:
+        - staffId
+        - roleIds
+        - contractHoursPerWeek
+      properties:
+        staffId:
+          allOf:
+            - $ref: '#/components/schemas/PartnerId'
+          description: Your id for the person.
+        name:
+          type: string
+          description: Optional. Shown to colleagues in the staff app when a shift is offered. Rostering does not use it.
+          maxLength: 100
+        roleIds:
+          type: array
+          description: Roles this person may work.
+          items:
+            $ref: '#/components/schemas/PartnerId'
+          minItems: 1
+        skills:
+          type: array
+          description: Skills and certificates.
+          items:
+            $ref: '#/components/schemas/Skill'
+        contractHoursPerWeek:
+          type: number
+          minimum: 0
+          maximum: 80
+          description: A target, not a limit. The roster tries to get close to it.
+        leave:
+          type: array
+          description: Approved leave. Never send the reason.
+          items:
+            $ref: '#/components/schemas/Period'
+        unavailable:
+          type: array
+          description: Times the person said they cannot work.
+          items:
+            $ref: '#/components/schemas/Period'
+        otherShifts:
+          type: array
+          description: >-
+            Shifts not in this roster, such as last week or another site: from 14 days before the period to 2
+            days after it. They count for overlap, rest and days in a row.
+          items:
+            $ref: '#/components/schemas/Period'
+      additionalProperties: false
+    AssignedStaff:
+      type: object
+      description: Someone who already has the shift.
+      required:
+        - staffId
+      properties:
+        staffId:
+          allOf:
+            - $ref: '#/components/schemas/PartnerId'
+          description: Must also be in `staff`.
+        locked:
+          type: boolean
+          default: true
+          description: '`true`: never move them. `false`: keep them if possible.'
+      additionalProperties: false
+    ShiftInput:
+      type: object
+      description: A shift to fill.
+      required:
+        - shiftId
+        - roleId
+        - startsAt
+        - endsAt
+      properties:
+        shiftId:
+          allOf:
+            - $ref: '#/components/schemas/PartnerId'
+          description: Your id for the shift. Unique for the customer.
+        roleId:
+          allOf:
+            - $ref: '#/components/schemas/PartnerId'
+          description: The role needed.
+        startsAt:
+          type: string
+          format: date-time
+          description: Must be inside the period.
+        endsAt:
+          type: string
+          format: date-time
+          description: May run past the end of the period, for example a night shift.
+        staffNeeded:
+          type: integer
+          description: How many people.
+          minimum: 1
+          maximum: 500
+          default: 1
+        skillIds:
+          type: array
+          description: Skills each person needs for the whole shift.
+          items:
+            $ref: '#/components/schemas/PartnerId'
+        assigned:
+          type: array
+          description: Who already has it. No more than `staffNeeded`.
+          items:
+            $ref: '#/components/schemas/AssignedStaff'
+      additionalProperties: false
+    Rules:
+      type: object
+      description: >-
+        Working-time rules. All are hard: no new assignment may break them. You choose the values. We do not
+        promise that a roster follows the law or an agreement.
+      properties:
+        minRestHours:
+          type: number
+          minimum: 0
+          maximum: 24
+          default: 11
+          description: Rest between two shifts.
+        maxDaysInARow:
+          type: integer
+          description: Working days in a row.
+          minimum: 1
+          maximum: 31
+          default: 6
+        nightStartsAt:
+          type: string
+          description: >-
+            A shift counts as a night shift when it starts between `nightStartsAt` and `nightEndsAt`. Used
+            only to share nights evenly.
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          default: '22:00'
+        nightEndsAt:
+          type: string
+          description: See `nightStartsAt`.
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          default: '06:00'
+        maxHoursPerWeek:
+          type: number
+          minimum: 1
+          maximum: 168
+          x-status: new
+          description: >-
+            Most hours in a calendar week, Monday to Sunday at the site. The solver has no such rule today.
+            Until it does, sending this field is refused with 422, never ignored.
+        minWeeklyRestHours:
+          type: number
+          minimum: 1
+          maximum: 168
+          x-status: new
+          description: >-
+            Longest unbroken rest needed in each calendar week. Not in the solver today. Refused with 422
+            until it is.
+      additionalProperties: false
+    RosterInput:
+      type: object
+      description: >-
+        Everything needed to plan one site for one period. Used both to ask for a roster and to check one.
+        Starting limits: 100 people, 1,600 places, 31 days.
+      required:
+        - customerId
+        - siteId
+        - timeZone
+        - startsAt
+        - endsAt
+        - staff
+        - shifts
+      properties:
+        customerId:
+          allOf:
+            - $ref: '#/components/schemas/PartnerId'
+          description: Your customer.
+        siteId:
+          allOf:
+            - $ref: '#/components/schemas/PartnerId'
+          description: Your id for the workplace.
+        timeZone:
+          type: string
+          description: IANA time zone of the site.
+          examples:
+            - Europe/Stockholm
+        startsAt:
+          type: string
+          format: date-time
+          description: Start of the period.
+        endsAt:
+          type: string
+          format: date-time
+          description: End of the period.
+        staff:
+          type: array
+          description: Who may work.
+          items:
+            $ref: '#/components/schemas/Staff'
+          minItems: 1
+          maxItems: 100
+        shifts:
+          type: array
+          description: What needs filling.
+          items:
+            $ref: '#/components/schemas/ShiftInput'
+          minItems: 1
+          maxItems: 1600
+        rules:
+          $ref: '#/components/schemas/Rules'
+        useStored:
+          type: boolean
+          default: true
+          description: >-
+            Also use what we already hold for these people: shifts published through this API at any site,
+            days they marked in the staff app, and approved leave. This is what stops double booking across
+            sites. Set `false` only if you send all of it yourself.
+      additionalProperties: false
+    Rule:
+      type: string
+      description: Which rule. New values may be added, so show an unknown one as "another rule".
+      enum:
+        - leave
+        - unavailable
+        - role
+        - skill
+        - overlap
+        - rest
+        - days_in_a_row
+        - weekly_hours
+        - weekly_rest
+    Problem:
+      type: object
+      description: A rule the roster breaks.
+      required:
+        - rule
+        - staffId
+        - shiftIds
+        - message
+      properties:
+        rule:
+          $ref: '#/components/schemas/Rule'
+        staffId:
+          type:
+            - string
+            - 'null'
+          description: Who it is about.
+        shiftIds:
+          type: array
+          description: The shifts involved.
+          items:
+            $ref: '#/components/schemas/PartnerId'
+        message:
+          type: string
+          description: One plain sentence for a manager.
+    Assignment:
+      type: object
+      description: One person on one shift.
+      required:
+        - shiftId
+        - staffId
+        - how
+      properties:
+        shiftId:
+          allOf:
+            - $ref: '#/components/schemas/PartnerId'
+          description: The shift.
+        staffId:
+          allOf:
+            - $ref: '#/components/schemas/PartnerId'
+          description: The person.
+        how:
+          type: string
+          description: '`locked`: you said not to move them. `kept`: they had it and still do. `new`: placed by this run.'
+          enum:
+            - locked
+            - kept
+            - new
+    Unfilled:
+      type: object
+      description: A shift that still needs people, and why nobody in the list can take it.
+      required:
+        - shiftId
+        - missing
+        - reasons
+      properties:
+        shiftId:
+          allOf:
+            - $ref: '#/components/schemas/PartnerId'
+          description: The shift.
+        missing:
+          type: integer
+          description: How many people are still needed.
+          minimum: 1
+        reasons:
+          type: array
+          description: >-
+            People counted by what stops them in this finished roster. Empty means someone could take it by
+            hand.
+          items:
+            type: object
+            description: One reason.
+            required:
+              - rule
+              - staffCount
+            properties:
+              rule:
+                $ref: '#/components/schemas/Rule'
+              staffCount:
+                type: integer
+                description: How many people this rule stops, counted by the first rule that stops them.
+                minimum: 1
+    StaffHours:
+      type: object
+      description: What one person gets in this roster.
+      required:
+        - staffId
+        - plannedHours
+        - contractHours
+        - weekendShifts
+        - nightShifts
+      properties:
+        staffId:
+          allOf:
+            - $ref: '#/components/schemas/PartnerId'
+          description: The person.
+        plannedHours:
+          type: number
+          description: Hours planned in the period. Breaks are not taken off.
+        contractHours:
+          type: number
+          description: The target for the period.
+        weekendShifts:
+          type: integer
+          description: Shifts that start on a Saturday or Sunday.
+        nightShifts:
+          type: integer
+          description: Shifts that start at night.
+    Change:
+      type: object
+      description: One difference from the roster this was based on.
+      required:
+        - shiftId
+        - removedStaffId
+        - addedStaffId
+      properties:
+        shiftId:
+          allOf:
+            - $ref: '#/components/schemas/PartnerId'
+          description: The shift.
+        removedStaffId:
+          type:
+            - string
+            - 'null'
+          description: Who no longer has it.
+        addedStaffId:
+          type:
+            - string
+            - 'null'
+          description: Who has it now. `null` means it is still open.
+    Proposal:
+      type: object
+      description: A suggestion. Nothing reaches staff until you publish it.
+      required:
+        - canPublish
+        - assignments
+        - unfilled
+        - problems
+        - staffHours
+        - changes
+      properties:
+        canPublish:
+          type: boolean
+          description: >-
+            `false` when a rule is broken. That happens when shifts you locked, or `otherShifts`, already
+            break it. Unfilled shifts do not stop publishing.
+        assignments:
+          type: array
+          description: The whole roster, not only the new parts.
+          items:
+            $ref: '#/components/schemas/Assignment'
+        unfilled:
+          type: array
+          description: Shifts still open.
+          items:
+            $ref: '#/components/schemas/Unfilled'
+        problems:
+          type: array
+          description: Rules that are broken.
+          items:
+            $ref: '#/components/schemas/Problem'
+        staffHours:
+          type: array
+          description: Totals for each person, so a manager can see how work is shared.
+          items:
+            $ref: '#/components/schemas/StaffHours'
+        changes:
+          type: array
+          description: Only filled for a replan.
+          items:
+            $ref: '#/components/schemas/Change'
+    Roster:
+      type: object
+      description: One planning run and its result.
+      required:
+        - rosterId
+        - status
+        - customerId
+        - siteId
+        - timeZone
+        - startsAt
+        - endsAt
+        - basedOnRosterId
+        - createdAt
+        - givesUpAt
+        - finishedAt
+        - publishedAt
+        - failure
+        - proposal
+      properties:
+        rosterId:
+          type: string
+          description: Our id for the run.
+        status:
+          type: string
+          description: '`completed` means a proposal is ready, not that it is published.'
+          enum:
+            - queued
+            - running
+            - completed
+            - failed
+            - published
+        customerId:
+          allOf:
+            - $ref: '#/components/schemas/PartnerId'
+          description: Your customer.
+        siteId:
+          allOf:
+            - $ref: '#/components/schemas/PartnerId'
+          description: Your site.
+        timeZone:
+          type: string
+          description: IANA time zone.
+        startsAt:
+          type: string
+          format: date-time
+          description: Start of the period.
+        endsAt:
+          type: string
+          format: date-time
+          description: End of the period.
+        basedOnRosterId:
+          type:
+            - string
+            - 'null'
+          description: The roster a replan started from.
+        createdAt:
+          type: string
+          format: date-time
+          description: When you asked.
+        givesUpAt:
+          type: string
+          format: date-time
+          description: The run fails if it is not done by then.
+        finishedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: When it completed or failed.
+        publishedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: When it was published.
+        failure:
+          description: Set when `status` is `failed`.
+          oneOf:
+            - type: object
+              description: Why it failed.
+              required:
+                - code
+                - message
+              properties:
+                code:
+                  type: string
+                  description: A stable code.
+                message:
+                  type: string
+                  description: One plain sentence.
+            - type: 'null'
+        proposal:
+          description: Set once `status` is `completed` or `published`. Always `null` in lists.
+          oneOf:
+            - $ref: '#/components/schemas/Proposal'
+            - type: 'null'
+    CheckResult:
+      type: object
+      description: The answer to a check.
+      required:
+        - canPublish
+        - problems
+        - unfilled
+      properties:
+        canPublish:
+          type: boolean
+          description: '`true` when no rule is broken.'
+        problems:
+          type: array
+          description: Every rule that is broken.
+          items:
+            $ref: '#/components/schemas/Problem'
+        unfilled:
+          type: array
+          description: Shifts still open.
+          items:
+            $ref: '#/components/schemas/Unfilled'
+    CoverInput:
+      type: object
+      description: Which shift needs someone.
+      required:
+        - shiftId
+      properties:
+        shiftId:
+          allOf:
+            - $ref: '#/components/schemas/PartnerId'
+          description: A shift in this roster.
+        replacesStaffId:
+          allOf:
+            - $ref: '#/components/schemas/PartnerId'
+          description: Who can no longer work it. Leave out to fill an open place.
+      additionalProperties: false
+    CoverResult:
+      type: object
+      description: Who can and cannot take the shift.
+      required:
+        - shiftId
+        - canCover
+        - cannotCover
+      properties:
+        shiftId:
+          allOf:
+            - $ref: '#/components/schemas/PartnerId'
+          description: The shift.
+        canCover:
+          type: array
+          description: >-
+            Best fit first, judged only by contract hours and an even share of weekends and nights. Never by
+            past behaviour.
+          items:
+            type: object
+            description: Someone who breaks no rule.
+            required:
+              - staffId
+              - plannedHours
+              - contractHours
+            properties:
+              staffId:
+                allOf:
+                  - $ref: '#/components/schemas/PartnerId'
+                description: The person.
+              plannedHours:
+                type: number
+                description: Hours in the period if they take it.
+              contractHours:
+                type: number
+                description: Their target for the period.
+        cannotCover:
+          type: array
+          description: Everyone else.
+          items:
+            type: object
+            description: Someone who may not take it.
+            required:
+              - staffId
+              - rules
+            properties:
+              staffId:
+                allOf:
+                  - $ref: '#/components/schemas/PartnerId'
+                description: The person.
+              rules:
+                type: array
+                description: Every rule it would break.
+                items:
+                  $ref: '#/components/schemas/Rule'
+                minItems: 1
+    ReplanInput:
+      type: object
+      description: What changed.
+      required:
+        - unavailable
+      properties:
+        unavailable:
+          type: array
+          description: Do not send why. Illness is health data and we do not need it.
+          items:
+            type: object
+            description: Someone who cannot work for a while.
+            required:
+              - staffId
+              - startsAt
+              - endsAt
+            properties:
+              staffId:
+                allOf:
+                  - $ref: '#/components/schemas/PartnerId'
+                description: The person.
+              startsAt:
+                type: string
+                format: date-time
+                description: From when.
+              endsAt:
+                type: string
+                format: date-time
+                description: Until when.
+            additionalProperties: false
+          minItems: 1
+        moveOthers:
+          type: boolean
+          default: false
+          description: >-
+            `false`: only the freed shifts are filled and nobody else moves. `true`: others may move if that
+            fills more shifts, with as few moves as possible. Shifts that have started never move.
+      additionalProperties: false
+    PublishedShift:
+      type: object
+      description: A published shift, as your server sees it.
+      required:
+        - shiftId
+        - roleId
+        - siteId
+        - timeZone
+        - startsAt
+        - endsAt
+        - staffNeeded
+        - staffIds
+        - rosterId
+        - updatedAt
+      properties:
+        shiftId:
+          allOf:
+            - $ref: '#/components/schemas/PartnerId'
+          description: Your shift.
+        roleId:
+          allOf:
+            - $ref: '#/components/schemas/PartnerId'
+          description: The role.
+        siteId:
+          allOf:
+            - $ref: '#/components/schemas/PartnerId'
+          description: The site.
+        timeZone:
+          type: string
+          description: IANA time zone.
+        startsAt:
+          type: string
+          format: date-time
+          description: Start.
+        endsAt:
+          type: string
+          format: date-time
+          description: End.
+        staffNeeded:
+          type: integer
+          description: People needed.
+        staffIds:
+          type: array
+          description: Who has it now, after any swaps.
+          items:
+            $ref: '#/components/schemas/PartnerId'
+        rosterId:
+          type: string
+          description: The roster that published it.
+        updatedAt:
+          type: string
+          format: date-time
+          description: Last change.
+    MyShift:
+      type: object
+      description: A shift, as staff see it. It never lists who else is working.
+      required:
+        - shiftId
+        - roleId
+        - siteId
+        - timeZone
+        - startsAt
+        - endsAt
+        - updatedAt
+      properties:
+        shiftId:
+          allOf:
+            - $ref: '#/components/schemas/PartnerId'
+          description: The shift.
+        roleId:
+          allOf:
+            - $ref: '#/components/schemas/PartnerId'
+          description: The role.
+        siteId:
+          allOf:
+            - $ref: '#/components/schemas/PartnerId'
+          description: The site.
+        timeZone:
+          type: string
+          description: IANA time zone.
+        startsAt:
+          type: string
+          format: date-time
+          description: Start.
+        endsAt:
+          type: string
+          format: date-time
+          description: End.
+        updatedAt:
+          type: string
+          format: date-time
+          description: Last change.
+    Request:
+      type: object
+      description: Something a person asked for. Leave and swaps share one shape.
+      required:
+        - requestId
+        - type
+        - status
+        - staffId
+        - createdAt
+        - decidedAt
+      properties:
+        requestId:
+          type: string
+          description: Our id.
+        type:
+          type: string
+          description: What was asked for. `leave` or `swap` below is filled to match.
+          enum:
+            - leave
+            - swap
+        status:
+          type: string
+          description: '`open`: a swap nobody has taken. `waiting`: needs a manager.'
+          enum:
+            - open
+            - waiting
+            - approved
+            - declined
+            - withdrawn
+            - expired
+        staffId:
+          allOf:
+            - $ref: '#/components/schemas/PartnerId'
+          description: Who asked.
+        createdAt:
+          type: string
+          format: date-time
+          description: When.
+        decidedAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: When it was decided.
+        leave:
+          type: object
+          description: Set when `type` is `leave`.
+          required:
+            - firstDay
+            - lastDay
+            - clashingShiftIds
+          properties:
+            firstDay:
+              type: string
+              description: First day off.
+              format: date
+            lastDay:
+              type: string
+              description: Last day off, included.
+              format: date
+            clashingShiftIds:
+              type: array
+              description: >-
+                Published shifts the person still has on those days. Approving leave does not free them: ask
+                for a replan.
+              items:
+                $ref: '#/components/schemas/PartnerId'
+        swap:
+          type: object
+          description: Set when `type` is `swap`.
+          required:
+            - shift
+            - takenByStaffId
+          properties:
+            shift:
+              $ref: '#/components/schemas/MyShift'
+            takenByStaffId:
+              type:
+                - string
+                - 'null'
+              description: Who took it.
+    SwapOffer:
+      type: object
+      description: A colleague’s shift that you may take.
+      required:
+        - requestId
+        - shift
+        - offeredByName
+      properties:
+        requestId:
+          type: string
+          description: Use this to take it.
+        shift:
+          $ref: '#/components/schemas/MyShift'
+        offeredByName:
+          type:
+            - string
+            - 'null'
+          description: The `name` your server sent, if any.
+    Availability:
+      type: object
+      description: Days this person marked as not possible.
+      required:
+        - timeZone
+        - unavailable
+      properties:
+        timeZone:
+          type: string
+          description: The customer time zone the dates are read in.
+        unavailable:
+          type: array
+          description: The days.
+          items:
+            type: object
+            description: One day.
+            required:
+              - date
+              - startTime
+              - endTime
+              - clashingShiftIds
+            properties:
+              date:
+                type: string
+                description: The day.
+                format: date
+              startTime:
+                type:
+                  - string
+                  - 'null'
+                description: '`null` means the whole day.'
+              endTime:
+                type:
+                  - string
+                  - 'null'
+                description: At or before `startTime` means the next day.
+              clashingShiftIds:
+                type: array
+                description: Published shifts on that day. Marking a day never cancels a shift.
+                items:
+                  $ref: '#/components/schemas/PartnerId'
+    TimeEntry:
+      type: object
+      description: Clocked time. We never use it for rostering, and we never score it.
+      required:
+        - entryId
+        - staffId
+        - shiftId
+        - clockedInAt
+        - clockedOutAt
+        - sentLate
+      properties:
+        entryId:
+          type: string
+          description: Our id.
+        staffId:
+          allOf:
+            - $ref: '#/components/schemas/PartnerId'
+          description: Who.
+        shiftId:
+          type:
+            - string
+            - 'null'
+          description: The shift, if one was named.
+        clockedInAt:
+          type: string
+          format: date-time
+          description: In.
+        clockedOutAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: Out. `null` while still at work.
+        sentLate:
+          type: boolean
+          description: >-
+            `true` when the phone sent it more than five minutes after the time it states, for example after
+            being offline.
+    Customer:
+      type: object
+      description: One of your customers. Their data never mixes with another customer’s.
+      required:
+        - customerId
+        - name
+        - timeZone
+        - swapsNeedApproval
+        - createdAt
+      properties:
+        customerId:
+          allOf:
+            - $ref: '#/components/schemas/PartnerId'
+          description: Your id.
+        name:
+          type: string
+          description: A label for you.
+        timeZone:
+          type: string
+          description: Used for days that staff enter.
+        swapsNeedApproval:
+          type: boolean
+          description: Whether a manager must approve a swap.
+        createdAt:
+          type: string
+          format: date-time
+          description: When it was added.
+    WebhookEvent:
+      type: string
+      description: An event you can listen to. The `check.` events are from TraceSight.
+      enum:
+        - roster.completed
+        - roster.failed
+        - roster.published
+        - shift.changed
+        - request.created
+        - request.updated
+        - availability.changed
+        - time_entry.changed
+        - check.completed
+        - check.failed
+        - check.decided
+    Webhook:
+      type: object
+      description: Where we send events.
+      required:
+        - webhookId
+        - url
+        - events
+        - enabled
+        - secretLastFour
+        - createdAt
+      properties:
+        webhookId:
+          type: string
+          description: Our id.
+        url:
+          type: string
+          description: Your https address.
+          format: uri
+        events:
+          type: array
+          description: What you get.
+          items:
+            $ref: '#/components/schemas/WebhookEvent'
+        enabled:
+          type: boolean
+          description: Whether we send.
+        secretLastFour:
+          type: string
+          description: To tell secrets apart.
+        createdAt:
+          type: string
+          format: date-time
+          description: When it was added.
+    EventEnvelope:
+      type: object
+      description: What we send. It carries ids, not personal data. Read the rest with your server key.
+      required:
+        - id
+        - type
+        - createdAt
+        - mode
+        - customerId
+        - data
+      properties:
+        id:
+          type: string
+          description: The event id.
+        type:
+          type: string
+          description: One of the events above, or `webhook.test`.
+        createdAt:
+          type: string
+          format: date-time
+          description: When it happened.
+        mode:
+          type: string
+          description: Which kind of key it belongs to.
+          enum:
+            - test
+            - live
+        customerId:
+          type:
+            - string
+            - 'null'
+          description: '`null` for `webhook.test`.'
+        data:
+          type: object
+          description: Only the ids that fit the event.
+          properties:
+            rosterId:
+              type: string
+              description: For roster events.
+            shiftId:
+              type: string
+              description: For `shift.changed`.
+            requestId:
+              type: string
+              description: For request events.
+            staffId:
+              type: string
+              description: For `availability.changed`.
+            entryId:
+              type: string
+              description: For `time_entry.changed`.
+            productId:
+              type: string
+              description: For `check.` events.
+            checkId:
+              type: string
+              description: For `check.` events.
+    Error:
+      type: object
+      description: Every error has this shape.
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          description: What went wrong.
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type: string
+              description: Stable. Use this in code.
+            message:
+              type: string
+              description: Plain English. It may change.
+            requestId:
+              type: string
+              description: Send us this when you ask for help.
+            details:
+              type: object
+              description: Extra facts by name.
+              additionalProperties:
+                type: string
+            errors:
+              type: array
+              description: Every wrong field, all at once.
+              items:
+                type: object
+                description: One wrong field.
+                required:
+                  - path
+                  - code
+                  - message
+                properties:
+                  path:
+                    type: string
+                    description: Where it is.
+                  code:
+                    type: string
+                    description: A stable code.
+                  message:
+                    type: string
+                    description: What is wrong.

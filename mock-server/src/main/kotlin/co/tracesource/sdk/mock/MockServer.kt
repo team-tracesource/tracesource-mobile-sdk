@@ -1,0 +1,234 @@
+package co.tracesource.sdk.mock
+
+import com.sun.net.httpserver.HttpExchange
+import com.sun.net.httpserver.HttpServer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.URLDecoder
+import java.time.Clock
+import java.time.Instant
+import java.util.UUID
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.Executors
+
+/** Makes the next calls to one operation go wrong. */
+@Serializable
+class Fault(
+    val operationId: String,
+    /** Answer this status instead of doing the call. */
+    val status: Int? = null,
+    val retryAfter: Int? = null,
+    /** Do the call, then drop the connection without an answer. */
+    val loseAnswer: Boolean = false,
+    var times: Int = 1,
+)
+
+/** The answer of `POST /developer/end-user-tokens`. */
+@Serializable
+class IssuedToken(
+    val token: String,
+    val expiresAt: String,
+    val customerId: String,
+    val userId: String,
+    val scopes: List<String> = listOf("scheduling:self"),
+)
+
+class Call(val operationId: String, val key: String?, val status: Int?)
+
+/**
+ * Answers the calls in the OpenAPI file on this computer only. Requests and its own answers are both
+ * checked against the file, so the mock cannot drift from the design.
+ */
+class MockServer(port: Int = 0, spec: String = bundledSpec(), private val clock: Clock = Clock.systemUTC()) : AutoCloseable {
+    private class Token(val who: Who, val expiresAt: Instant)
+    private class Done(val request: String, val status: Int, val answer: JsonElement?)
+
+    private val spec = Spec(spec)
+    private val check = SchemaCheck(this.spec)
+    private val staff = Staff(clock)
+    private val tokens = mutableMapOf<String, Token>()
+    private val done = mutableMapOf<List<String>, Done>()
+    private val threads = Executors.newFixedThreadPool(4)
+    private val http = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), port), 0)
+
+    /** Set and read these from tests, or post a [Fault] to `/mock/faults`. */
+    val faults: MutableList<Fault> = CopyOnWriteArrayList()
+    val calls: MutableList<Call> = CopyOnWriteArrayList()
+
+    val address: String get() = "http://127.0.0.1:${http.address.port}"
+    val apiAddress: String get() = "$address/api/v1"
+
+    init {
+        http.executor = threads
+        http.createContext("/") { exchange -> exchange.use { synchronized(this) { answer(it) } } }
+        http.start()
+    }
+
+    /** What the partner's own server would do after its own sign-in. */
+    fun issueToken(customerId: String, userId: String): IssuedToken = synchronized(this) {
+        val token = "mock-${UUID.randomUUID()}"
+        val expiresAt = clock.instant().plusSeconds(15 * 60)
+        tokens[token] = Token(Who(customerId, userId), expiresAt)
+        IssuedToken(token, expiresAt.toString(), customerId, userId)
+    }
+
+    fun operationsWithServerKey(): List<Operation> = spec.operations.filter { it.access == "serverKey" }
+
+    fun endAllTokens() = synchronized(this) { tokens.clear() }
+
+    override fun close() {
+        http.stop(0)
+        threads.shutdownNow()
+    }
+
+    private fun answer(exchange: HttpExchange) {
+        val path = exchange.requestURI.rawPath
+        val query = query(exchange.requestURI.rawQuery)
+        val text = exchange.requestBody.readBytes().decodeToString()
+        try {
+            when (path) {
+                "/partner/token" -> {
+                    val token = issueToken(query["customerId"] ?: Staff.HOTEL, query["userId"] ?: "emp-101")
+                    exchange.send(200, ANSWERS.encodeToJsonElement(IssuedToken.serializer(), token))
+                }
+                "/mock/faults" -> {
+                    faults += Json.decodeFromString<Fault>(text)
+                    exchange.send(204, null)
+                }
+                else -> answerApi(exchange, path.removePrefix("/api/v1"), query, text)
+            }
+        } catch (refusal: Refusal) {
+            exchange.refuse(refusal)
+        } catch (broken: Exception) {
+            exchange.refuse(Refusal(500, "MOCK_BROKEN", broken.toString()))
+        }
+    }
+
+    private fun answerApi(exchange: HttpExchange, path: String, query: Map<String, String>, text: String) {
+        val (operation, inPath) = spec.find(exchange.requestMethod, path) ?: throw Refusal(404, "NOT_FOUND", "No such call.")
+        val key = exchange.requestHeaders.getFirst("Idempotency-Key")
+        val fault = faults.firstOrNull { it.operationId == operation.id && it.times-- > 0 }
+        fun log(status: Int?) = calls.add(Call(operation.id, key, status))
+
+        if (fault?.status != null) {
+            fault.retryAfter?.let { exchange.responseHeaders.add("Retry-After", it.toString()) }
+            log(fault.status)
+            throw Refusal(fault.status, "MOCK_FAULT", "The mock was asked to fail.")
+        }
+        val (status, answer) = try {
+            val who = signIn(exchange, operation)
+            val body = readBody(operation, text)
+            checkParameters(operation, inPath, query, key)
+            once(operation, who, key, "$path $text") {
+                if (who == null) operation.example?.jsonObject?.get("data") else staff.run(operation.id, who, inPath, query, body)
+            }
+        } catch (refusal: Refusal) {
+            log(refusal.status)
+            throw refusal
+        }
+        if (fault?.loseAnswer == true) {
+            log(null)
+            return // closing without an answer is what a lost connection looks like
+        }
+        log(status)
+        val whole = answer?.let { JsonObject(mapOf("data" to it)) }
+        operation.answer?.let { schema ->
+            val wrong = check.check(whole ?: JsonObject(emptyMap()), schema)
+            check(wrong.isEmpty()) { "The mock broke the design at ${wrong.map { "${it.path} ${it.code}" }}" }
+        }
+        exchange.send(status, whole)
+    }
+
+    /** `null` means a server key: those calls answer with the example from the file. */
+    private fun signIn(exchange: HttpExchange, operation: Operation): Who? {
+        val given = exchange.requestHeaders.getFirst("Authorization")?.removePrefix("Bearer ")
+        if (operation.access == "serverKey") {
+            if (given != TEST_KEY) throw Refusal(401, "UNAUTHORIZED", "The key is wrong.")
+            return null
+        }
+        val token = tokens[given]?.takeIf { it.expiresAt > clock.instant() }
+        return token?.who ?: throw Refusal(401, "UNAUTHORIZED", "The token is wrong or has ended.")
+    }
+
+    private fun readBody(operation: Operation, text: String): JsonObject {
+        val schema = operation.body ?: return JsonObject(emptyMap())
+        val body = runCatching { Json.parseToJsonElement(text) }.getOrElse { throw Refusal(400, "BAD_JSON", "The JSON cannot be read.") }
+        val wrong = check.check(body, schema)
+        if (wrong.isNotEmpty()) throw Refusal(422, "VALIDATION_FAILED", "Some fields are wrong.", wrong)
+        return body.jsonObject
+    }
+
+    private fun checkParameters(operation: Operation, inPath: Map<String, String>, query: Map<String, String>, key: String?) {
+        operation.parameters.forEach { parameter ->
+            val name = parameter.getValue("name").toString().trim('"')
+            val value = when (parameter.getValue("in").toString().trim('"')) {
+                "header" -> key
+                "path" -> inPath[name]
+                else -> query[name]
+            }
+            val needed = parameter["required"].toString() == "true"
+            if (value == null) {
+                if (needed) throw Refusal(400, "MISSING_PARAMETER", "$name is needed.")
+                return@forEach
+            }
+            val schema = parameter.getValue("schema")
+            val isNumber = spec.resolve(schema)["type"].toString() == "\"integer\""
+            val json = if (isNumber) Json.parseToJsonElement(value) else JsonPrimitive(value)
+            val wrong = check.check(json, schema, name)
+            if (wrong.isNotEmpty()) throw Refusal(422, "VALIDATION_FAILED", "$name is wrong.", wrong)
+        }
+    }
+
+    private fun once(operation: Operation, who: Who?, key: String?, request: String, run: () -> JsonElement?): Pair<Int, JsonElement?> {
+        if (key == null) return operation.status to run()
+        val id = listOf(who.toString(), key)
+        val before = done[id] ?: Done(request, operation.status, run()).also { done[id] = it }
+        if (before.request != request) throw Refusal(409, "IDEMPOTENCY_KEY_REUSED", "This key was used for something else.")
+        return before.status to before.answer
+    }
+
+    private fun HttpExchange.refuse(refusal: Refusal) = send(refusal.status, buildJsonObject {
+        put("error", buildJsonObject {
+            put("code", refusal.code)
+            put("message", refusal.message)
+            put("requestId", "mock-${calls.size}")
+            put("errors", JsonArray(refusal.fields.map {
+                buildJsonObject {
+                    put("path", it.path)
+                    put("code", it.code)
+                    put("message", it.message)
+                }
+            }))
+        })
+    })
+
+    private fun HttpExchange.send(status: Int, body: JsonElement?) {
+        val bytes = body?.toString()?.encodeToByteArray()
+        responseHeaders.add("Content-Type", "application/json")
+        sendResponseHeaders(status, bytes?.size?.toLong() ?: -1)
+        bytes?.let { responseBody.write(it) }
+    }
+
+    private fun query(raw: String?): Map<String, String> = raw.orEmpty().split("&").filter { "=" in it }.associate {
+        val (name, value) = it.split("=", limit = 2)
+        URLDecoder.decode(name, Charsets.UTF_8) to URLDecoder.decode(value, Charsets.UTF_8)
+    }
+
+    companion object {
+        /** Not a secret: it only opens this mock. */
+        const val TEST_KEY = "ts_sk_test_mock"
+
+        private val ANSWERS = Json { encodeDefaults = true }
+
+        private fun bundledSpec() = checkNotNull(MockServer::class.java.getResource("/scheduling.yaml")).readText()
+    }
+}
