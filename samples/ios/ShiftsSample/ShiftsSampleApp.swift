@@ -1,9 +1,10 @@
 import SwiftUI
-import TraceSourceSchedulingUI
+import TraceSight
 import TraceSourceScheduling
+import TraceSourceSchedulingUI
 
 /// The mock server on this Mac: `./gradlew :mock-server:run`.
-private let mock = "http://127.0.0.1:8787"
+let mock = "http://127.0.0.1:8787"
 
 @main
 struct ShiftsSampleApp: App {
@@ -33,6 +34,9 @@ struct ShiftsSampleApp: App {
                 }
                 .navigationViewStyle(.stack)
                 .tabItem { Label("Swaps", systemImage: "arrow.left.arrow.right") }
+
+                ChecksView(sight: session.tracesight)
+                    .tabItem { Label("Checks", systemImage: "camera") }
             }
         }
     }

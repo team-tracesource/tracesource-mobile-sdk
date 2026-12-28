@@ -3,6 +3,8 @@
 <!-- Plain http to the mock server on this Mac. A real app does not need this. -->
 <plist version="1.0">
 <dict>
+    <key>NSCameraUsageDescription</key>
+    <string>To take photos of the items you check.</string>
     <key>NSAppTransportSecurity</key>
     <dict>
         <key>NSAllowsLocalNetworking</key>

@@ -1,7 +1,11 @@
 # Working here
 
-- The API contract is `openapi/scheduling.yaml`, a copy. Change it in the design repository first.
-- Logic goes in `core` or `scheduling`. Screens hold no logic: both draw `MyShiftsPresenter`'s state.
+- The API contracts in `openapi/` are copies. Change them in the design repository first. `goodPhoto` in `tracesight.yaml` still has to go there.
+- Logic goes in `core`, `scheduling` or `tracesight`. Screens hold no logic: both phones draw the state of `MyShiftsPresenter` or `CheckFlow`.
+- One look: every ready screen takes `TraceSourceTheme`, from `ui` or `TraceSourceUI`. Add no second one.
+- Camera code stays in `tracesight-camera` and the Swift target `TraceSight`. Scheduling must never bring it in; `:scheduling-ui:hasNoCamera` fails if it does.
+- The phone never says pass or fail, and texts make no claim about accuracy. Say "region".
+- `tracesight-testing` is for tests, the mock and the sample. It is never published.
 - Swift never sees Kotlin types. A new call needs a bridge in `apple/` that returns a `BridgeResult`, so no Kotlin exception can reach Swift.
 - New products join the `TraceSourceKit` binary. Never build a second one.
 - Never put ids, tokens, names or answer bodies in logs, exception messages or causes.
