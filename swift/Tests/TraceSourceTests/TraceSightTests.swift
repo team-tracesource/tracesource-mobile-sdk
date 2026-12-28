@@ -1,5 +1,6 @@
 import SwiftUI
 @testable import TraceSightUI
+import TraceSourceScheduling
 import XCTest
 
 /// The whole photo check from Swift. `StillCamera` shows one drawn photo; no real camera is used.
@@ -90,7 +91,7 @@ final class TraceSightTests: MockTestCase {
         for _ in 0..<100 where model.photoStatus.expired == 0 { try await Task.sleep(nanoseconds: 50_000_000) }
         XCTAssertEqual([model.photoStatus.waiting, model.photoStatus.expired], [0, 1])
         XCTAssertEqual(try photosOnDisk(), 0)
-        try draw(model, "19-photos-deleted", item)
+        try await draw(model, "19-photos-deleted", item)
         try await sight.dismissExpired()
         let after = await sight.photoStatus.first { @Sendable _ in true }
         XCTAssertEqual(after?.expired, 0)
@@ -111,6 +112,29 @@ final class TraceSightTests: MockTestCase {
 
     private func photosOnDisk() throws -> Int {
         try FileManager.default.subpathsOfDirectory(atPath: folder.path).filter { $0.hasSuffix(".jpg") }.count
+    }
+
+    /// Swift cannot catch a Kotlin exception: one that escapes ends the app.
+    @MainActor
+    func testStrangeNumbersDoNotEndTheApp() async throws {
+        let session = try session("emp-101")
+        let camera = StillCamera(photo: try await drawing())
+        for size in [PhotoSize(width: 0, height: 0), PhotoSize(width: 0, height: 9), PhotoSize(width: -1, height: 9)] {
+            let seen = await camera.look(size: size)
+            XCTAssertEqual(seen, Data())
+        }
+        _ = MyShiftsModel(session.scheduling, clockInOpens: .nan)
+        for product in ["", ".."] {
+            let failure = await kind { _ = try await session.tracesight.camera(productID: product) }
+            XCTAssertEqual(failure, .notFound)
+        }
+    }
+
+    @MainActor
+    func testABackupNeverHoldsThePhotos() async throws {
+        let sight = try session("emp-101").tracesight
+        _ = sight
+        XCTAssertEqual(try folder.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
     }
 
     @MainActor
@@ -134,46 +158,46 @@ final class TraceSightTests: MockTestCase {
         let sight = try session("emp-101").tracesight
         let camera = StillCamera(photo: item)
         let model = CheckModel(sight, productID: product, camera: camera)
-        try draw(model, "01-opening", item)
+        try await draw(model, "01-opening", item)
         model.start()
         try await wait(for: model) { if case .aiming(let now) = $0 { now.isReady && now.isLocked && now.outline != nil } else { false } }
-        try draw(model, "03-guide-ready", item)
-        try draw(model, "17-guide-landscape", item, size: CGSize(width: 852, height: 393))
-        try draw(model, "18-guide-small-large-text", item, size: CGSize(width: 320, height: 568), text: .accessibility2)
+        try await draw(model, "03-guide-ready", item)
+        try await draw(model, "17-guide-landscape", item, size: CGSize(width: 852, height: 393))
+        try await draw(model, "18-guide-small-large-text", item, size: CGSize(width: 320, height: 568), text: .accessibility2)
 
         // The SDK waits as long as the server asks, so there is time to look.
         try await mock.tell("faults", #"{"operationId":"createTraceSightCheck","status":503,"retryAfter":1}"#)
         model.take()
         try await wait(for: model) { if case .sending = $0 { true } else { false } }
-        try draw(model, "04-sending", item)
+        try await draw(model, "04-sending", item)
         try await wait(for: model) { if case .finished = $0 { true } else { false } }
 
         try await photograph(model, "test-pass")
-        try draw(model, "05-passed", item)
-        try draw(model, "05-passed-dark", item, dark: true)
+        try await draw(model, "05-passed", item)
+        try await draw(model, "05-passed-dark", item, dark: true)
         try await photograph(model, "test-fail")
-        try draw(model, "06-not-right", item)
-        try draw(model, "06-not-right-dark", item, dark: true)
-        try draw(model, "06-not-right-large-text", item, size: CGSize(width: 320, height: 568), text: .accessibility2)
-        try draw(model, "06-not-right-own-theme", item, theme: TraceSourceTheme(
+        try await draw(model, "06-not-right", item)
+        try await draw(model, "06-not-right-dark", item, dark: true)
+        try await draw(model, "06-not-right-large-text", item, size: CGSize(width: 320, height: 568), text: .accessibility2)
+        try await draw(model, "06-not-right-own-theme", item, theme: TraceSourceTheme(
             background: .white, accent: Color(red: 0.11, green: 0.31, blue: 0.85), cardRadius: 4, buttonRadius: 28,
             font: { .system($0, design: .rounded) }
         ))
         try await photograph(model, "test-retake")
-        try draw(model, "11-retake-line-up", item)
+        try await draw(model, "11-retake-line-up", item)
         try await photograph(model, "test-review")
-        try draw(model, "07-person-must-look", item, canDecide: false)
-        try draw(model, "08-decision", item)
+        try await draw(model, "07-person-must-look", item, canDecide: false)
+        try await draw(model, "08-decision", item)
         model.decide(.pass)
         try await wait(for: model) { if case .finished(let now) = $0 { now.check.decision != nil } else { false } }
-        try draw(model, "10-decided", item)
+        try await draw(model, "10-decided", item)
 
         model.next(itemID: "test-pass")
         try await wait(for: model) { if case .aiming(let now) = $0 { now.isReady } else { false } }
         try await mock.tell("offline")
         model.take()
         try await wait(for: model) { if case .notThrough(.offline, _, true) = $0 { true } else { false } }
-        try draw(model, "13-offline", item)
+        try await draw(model, "13-offline", item)
         try await mock.tell("online")
         model.sendAgain()
         try await wait(for: model) { if case .finished(let now) = $0 { now.check.result == .pass } else { false } }
@@ -188,12 +212,12 @@ final class TraceSightTests: MockTestCase {
             let model = CheckModel(sight, productID: product, camera: ClosedCamera(opening))
             model.start()
             try await wait(for: model) { if case .noCamera(let needs) = $0 { needs == (opening == .noPermission) } else { false } }
-            try draw(model, name, item)
+            try await draw(model, name, item)
         }
         let notReady = CheckModel(sight, productID: "box-b", camera: StillCamera(photo: item))
         notReady.start()
         try await wait(for: notReady) { if case .cannotStart(.notReady) = $0 { true } else { false } }
-        try draw(notReady, "16-not-ready", item)
+        try await draw(notReady, "16-not-ready", item)
     }
 
     @MainActor
@@ -202,9 +226,15 @@ final class TraceSightTests: MockTestCase {
         let model = CheckModel(session.tracesight, productID: product, camera: StillCamera(photo: try await drawing()))
         model.start()
         try await wait(for: model) { if case .aiming(let now) = $0 { now.isReady } else { false } }
-        try await session.signOut()
+        model.setItem("test-pass")
         model.take()
-        try await wait(for: model) { if case .notThrough(.signInNeeded, _, false) = $0 { true } else { false } }
+        try await wait(for: model) { if case .finished(let now) = $0 { now.photo != nil } else { false } }
+        // The next person must not see the photo.
+        try await session.signOut()
+        try await wait(for: model) { if case .cannotStart(.signInNeeded) = $0 { true } else { false } }
+        model.start()
+        model.take()
+        try await wait(for: model) { if case .cannotStart(.signInNeeded) = $0 { true } else { false } }
     }
 
     @MainActor
@@ -231,13 +261,13 @@ final class TraceSightTests: MockTestCase {
     private func draw(
         _ model: CheckModel, _ name: String, _ item: Data, theme: TraceSourceTheme = TraceSourceTheme(), dark: Bool = false,
         canDecide: Bool = true, size: CGSize = CGSize(width: 393, height: 852), text: DynamicTypeSize = .large
-    ) throws {
+    ) async throws {
         let options = TraceSightOptions(title: "Box A", canDecide: canDecide, onNext: {}, onClose: {})
         let picture = try XCTUnwrap(NSImage(data: item))
         let view = TraceSightContent(model: model, options: options, theme: theme) { Image(nsImage: picture).resizable().scaledToFill() }
             .dynamicTypeSize(text)
             .environment(\.colorScheme, dark ? .dark : .light)
-        try save(view, "swiftui-sight-\(name)", size: size)
+        try await save(view, "swiftui-sight-\(name)", size: size)
     }
 }
 

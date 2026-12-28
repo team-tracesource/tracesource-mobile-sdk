@@ -53,7 +53,7 @@ public sealed interface Prepared {
  *
  * Every call throws [TraceSourceException] when it fails, and nothing else.
  */
-public class TraceSightClient internal constructor(session: Session, private val work: CoroutineDispatcher = Dispatchers.Default) {
+public class TraceSightClient internal constructor(private val session: Session, private val work: CoroutineDispatcher = Dispatchers.Default) {
     private val api = session.api
     private val queue = PhotoQueue(session.store, api, session.clock)
 
@@ -66,6 +66,8 @@ public class TraceSightClient internal constructor(session: Session, private val
             }
         }
     }
+
+    internal suspend fun awaitSignOut() = session.awaitSignOut()
 
     /** Photos that wait on this phone, and photos that were deleted because they waited too long. */
     public val photoStatus: Flow<PhotoStatus> get() = queue.status

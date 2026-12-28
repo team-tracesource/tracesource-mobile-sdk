@@ -7,7 +7,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
@@ -15,6 +19,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -30,18 +35,23 @@ import co.tracesource.sdk.tracesight.RegionResult
 import co.tracesource.sdk.ui.StateColors
 import co.tracesource.sdk.ui.TraceSourceTheme
 import co.tracesource.sdk.tracesight.picture.Box as Share
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** The photo with a frame around each of [regions]. Not right is a whole line, not sure is dashed, so colour is not alone. */
 @Composable
 public fun RegionPhoto(
     jpeg: ByteArray, regions: List<CheckedRegion>, modifier: Modifier = Modifier, theme: TraceSourceTheme = TraceSourceTheme.fromMaterial(),
 ) {
-    val photo = remember(jpeg) { BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size)?.asImageBitmap() } ?: return
+    val shape = remember(jpeg) { shapeOf(jpeg) } ?: return
+    // Reading a whole photo takes too long for the main thread. Its place is there from the start.
+    var photo by remember(jpeg) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(jpeg) { photo = withContext(Dispatchers.Default) { BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size)?.asImageBitmap() } }
     val spoken = (listOf(stringResource(R.string.tracesource_sight_photo)) + regions.map { "${it.name}: ${it.said()}" }).joinToString(". ")
     // The frames lie on white, so the dark set would not show.
     val onWhite = if (theme.states === StateColors.Dark) StateColors.Light else theme.states
-    Box(modifier.fillMaxWidth().aspectRatio(photo.width.toFloat() / photo.height).clip(theme.cardShape).semantics { contentDescription = spoken }) {
-        Image(photo, contentDescription = null, Modifier.matchParentSize(), contentScale = ContentScale.FillBounds)
+    Box(modifier.fillMaxWidth().aspectRatio(shape).clip(theme.cardShape).semantics { contentDescription = spoken }) {
+        photo?.let { Image(it, contentDescription = null, Modifier.matchParentSize(), contentScale = ContentScale.FillBounds) }
         Canvas(Modifier.matchParentSize()) {
             regions.forEach { region ->
                 val dashes = if (region.result == RegionResult.Unsure) PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx())) else null
@@ -52,6 +62,13 @@ public fun RegionPhoto(
             }
         }
     }
+}
+
+/** Width by height, from the photo's first bytes only. Null when it is not a photo. */
+private fun shapeOf(jpeg: ByteArray): Float? {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size, bounds)
+    return if (bounds.outWidth > 0 && bounds.outHeight > 0) bounds.outWidth.toFloat() / bounds.outHeight else null
 }
 
 internal fun Share.on(size: Size) = Rect(

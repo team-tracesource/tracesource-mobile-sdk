@@ -135,37 +135,53 @@ final class SwiftPackageTests: MockTestCase {
         XCTAssertFalse(MyShiftsModel(session.scheduling).state.isClocking)
     }
 
+    /// The same place in the app, now for someone else: SwiftUI keeps a model unless it is told not to.
+    @MainActor
+    func testTheNextPersonNeverSeesTheLastOnesShifts() async throws {
+        func screen(_ user: String) throws -> MyShiftsView { MyShiftsView(scheduling: try session(user).scheduling, showClock: false) }
+        let next = newPerson()
+        let empty = NSHostingView(rootView: try screen(next))
+        let shared = NSHostingView(rootView: try screen("emp-101"))
+        let windows = [window(with: empty), window(with: shared)]
+        defer { windows.forEach { $0.contentView = nil } }
+        try await Task.sleep(nanoseconds: 2_000_000_000)
+        XCTAssertNotEqual(try picture(of: shared), try picture(of: empty))
+        shared.rootView = try screen(next)
+        for _ in 0..<100 where try picture(of: shared) != picture(of: empty) { try await Task.sleep(nanoseconds: 50_000_000) }
+        XCTAssertEqual(try picture(of: shared), try picture(of: empty))
+    }
+
     @MainActor
     func testTheScreenDrawsEveryState() async throws {
         let online = MyShiftsModel(try session("emp-101").scheduling)
         online.refresh()
         try await wait(for: online) { !$0.isLoading && $0.clockAction != nil }
-        try draw(online.state, "shifts")
+        try await draw(online.state, "shifts")
 
         let offline = MyShiftsModel(try await sameFolderOffline("emp-101"))
         offline.refresh()
         try await wait(for: offline) { $0.savedAt != nil && !$0.isLoading }
         offline.tapClock()
         try await wait(for: offline) { !$0.isClocking && $0.clock?.unsent.isEmpty == false }
-        try draw(offline.state, "offline")
+        try await draw(offline.state, "offline")
         let own = TraceSourceTheme(
             background: .white, card: Color(red: 0.94, green: 0.96, blue: 0.93),
             accent: Color(red: 0.04, green: 0.36, blue: 0.23), cardRadius: 6, buttonRadius: 6,
             font: { .system($0, design: .rounded) }
         )
-        try draw(online.state, "own-theme", own)
+        try await draw(online.state, "own-theme", own)
 
         let empty = MyShiftsModel(try session(newPerson()).scheduling)
         empty.refresh()
         try await wait(for: empty) { !$0.isLoading }
         XCTAssertNil(empty.state.problem)
-        try draw(empty.state, "empty")
+        try await draw(empty.state, "empty")
 
         let nothing = MyShiftsModel(try session(newPerson(), at: nobodyThere).scheduling)
         nothing.refresh()
         try await wait(for: nothing) { !$0.isLoading }
         XCTAssertEqual(nothing.state.problem, .offline)
-        try draw(nothing.state, "offline-nothing-saved")
+        try await draw(nothing.state, "offline-nothing-saved")
     }
 
     /// The saved copy belongs to one address, so the mock itself must stop answering.
@@ -185,7 +201,7 @@ final class SwiftPackageTests: MockTestCase {
 
     /// Drawn by SwiftUI on the Mac at the size of an iPhone. It cannot draw the loading spinner. Set SDK_SHOTS to a folder to keep them.
     @MainActor
-    private func draw(_ state: MyShiftsState, _ name: String, _ theme: TraceSourceTheme = TraceSourceTheme()) throws {
+    private func draw(_ state: MyShiftsState, _ name: String, _ theme: TraceSourceTheme = TraceSourceTheme()) async throws {
         let names = ShiftNames { $0.replacingOccurrences(of: "-", with: " ").capitalizedFirst } site: {
             $0.replacingOccurrences(of: "-", with: " ").capitalized
         }
@@ -200,7 +216,7 @@ final class SwiftPackageTests: MockTestCase {
         .clipped()
         .background(theme.background)
         .environment(\.colorScheme, .light)
-        try save(view, "swiftui-\(name)")
+        try await save(view, "swiftui-\(name)")
     }
 }
 

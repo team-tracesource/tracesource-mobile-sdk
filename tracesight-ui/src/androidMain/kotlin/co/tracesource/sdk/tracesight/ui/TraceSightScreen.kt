@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -57,8 +58,9 @@ public fun TraceSightScreen(
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
-    val source = remember(owner) { CameraXSource(owner, PreviewView(context)) }
-    val flow = remember(sight, source, productId, holding) {
+    // Its own camera each time: closing the flow closes the camera for good.
+    val source = remember(sight, owner, productId, holding) { CameraXSource(owner, PreviewView(context)) }
+    val flow = remember(source) {
         CheckFlow(sight, source, productId, scope, holding).also { it.itemId = nextItemId() }
     }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { flow.start() }
@@ -81,7 +83,7 @@ public fun TraceSightScreen(
         },
         onClose,
     )
-    TraceSightContent(flow, options, modifier, theme) { place -> AndroidView({ source.view }, place) }
+    TraceSightContent(flow, options, modifier, theme) { place -> key(source) { AndroidView({ source.view }, place) } }
 }
 
 /** What the screens cannot know by themselves. */

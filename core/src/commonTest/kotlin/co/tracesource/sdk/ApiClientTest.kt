@@ -209,6 +209,6 @@ class ApiClientTest {
         listOf("", "anna@example.com", "a/b", "a".repeat(101))
             .forEach { assertFailsWith<IllegalArgumentException>(it) { Person("hotel", it) } }
         assertFailsWith<IllegalArgumentException> { ApiRequest(ApiMethod.POST, listOf("a")) }
-        assertFailsWith<IllegalArgumentException> { ApiRequest(ApiMethod.GET, listOf("..")) }
+        assertFailsWith<TraceSourceException.NotFound> { ApiRequest(ApiMethod.GET, listOf("..")) }
     }
 }

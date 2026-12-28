@@ -55,7 +55,8 @@ public class ApiRequest(
 ) {
     init {
         require(method != ApiMethod.POST || key != null) { "A POST needs an idempotency key." }
-        require(path.none { it.isEmpty() || it == "." || it == ".." }) { "This id cannot be used in an address." }
+        // No id like this exists, and in an address it would point somewhere else.
+        if (path.any { it.isEmpty() || it == "." || it == ".." }) throw TraceSourceException.NotFound(null, null, null)
     }
 }
 

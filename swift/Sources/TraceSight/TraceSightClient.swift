@@ -15,8 +15,13 @@ public final class TraceSightClient: @unchecked Sendable {
     public static let daysKept = Int(TraceSourceKit.TraceSightClient.companion.DAYS_KEPT)
 
     let bridge: TraceSightBridge
+    /// Different for each sign-in.
+    package let sessionID: String
 
-    init(_ session: TraceSourceCore.Session) { bridge = TraceSightBridge(session: session.bridge) }
+    init(_ session: TraceSourceCore.Session) {
+        bridge = TraceSightBridge(session: session.bridge)
+        sessionID = session.bridge.id
+    }
 
     /// Photos that wait on this phone, and photos that were deleted because they waited too long: now and after
     /// every change. It never makes a call.

@@ -75,7 +75,9 @@ internal class PhotoQueue(private val store: SessionStore, private val api: ApiC
     }
 
     suspend fun keep(jpeg: ByteArray, productId: String, itemId: String?, replaces: String?): String {
-        val photo = SavedPhoto(newKey(), clock.now(), productId, itemId, replaces)
+        val now = clock.now()
+        // The file's name says when it was taken, so anyone's clean-up can read it.
+        val photo = SavedPhoto("${now.toEpochMilliseconds()}-${newKey()}", now, productId, itemId, replaces)
         // The note first: a photo without one would never be found, nor deleted.
         change {
             if (it.toStatus().waiting >= MOST_WAITING) throw TraceSourceException.StorageFailed()
@@ -111,7 +113,12 @@ internal class PhotoQueue(private val store: SessionStore, private val api: ApiC
     }
 
     /** Deletes what is too old. It waits for a photo that is being sent. */
-    suspend fun deleteExpired() = sending.withLock { clean() }
+    suspend fun deleteExpired() = sending.withLock {
+        clean()
+        // Their note stays, so they are still told if they come back.
+        val now = clock.now()
+        store.deleteEveryonesFiles { name -> takenAt(name)?.let { isTooOld(it, now) } == true }
+    }
 
     /** For as long as the person is signed in: a camera on a stand can stay open for weeks. */
     suspend fun keepClean() {
@@ -130,7 +137,7 @@ internal class PhotoQueue(private val store: SessionStore, private val api: ApiC
     private suspend fun clean() {
         val now = clock.now()
         val saved = saved()
-        val old = saved.photos.filter { it.isUnsent && now - it.takenAt >= TraceSightClient.DAYS_KEPT.days }.map { it.id }.toSet()
+        val old = saved.photos.filter { it.isUnsent && isTooOld(it.takenAt, now) }.map { it.id }.toSet()
         // A crash can leave the file of a photo that the server already has.
         val files = saved.photos.filter { it.id in old || !it.isUnsent }.map { fileOf(it.id) }
         // The files first: they must go also when the note cannot be saved.
@@ -242,7 +249,11 @@ internal class PhotoQueue(private val store: SessionStore, private val api: ApiC
         val LOOK_AGAIN = 2.seconds
         val CLEAN_EVERY = 1.hours
 
+        val FILE = Regex("$PHOTO(\\d{1,15})-.+\\.jpg.*") // also one that a crash left half written
+
         fun fileOf(id: String) = "$PHOTO$id.jpg"
+        fun takenAt(file: String) = FILE.matchEntire(file)?.let { Instant.fromEpochMilliseconds(it.groupValues[1].toLong()) }
+        fun isTooOld(takenAt: Instant, now: Instant) = now - takenAt >= TraceSightClient.DAYS_KEPT.days
     }
 }
 

@@ -1,6 +1,7 @@
 package co.tracesource.sdk.internal
 
 import co.tracesource.sdk.InternalTraceSourceApi
+import co.tracesource.sdk.StorageFolder
 import co.tracesource.sdk.TraceSourceException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
@@ -18,7 +19,7 @@ import kotlinx.serialization.KSerializer
 
 /** Small JSON files, and photos, for one person at one customer. */
 @InternalTraceSourceApi
-public class SessionStore internal constructor(private val folder: Path) {
+public class SessionStore internal constructor(private val folder: Path, private val root: Path) {
     private var closed = false
 
     /** A file that is missing or cannot be read counts as nothing saved, never as a crash. */
@@ -49,6 +50,20 @@ public class SessionStore internal constructor(private val folder: Path) {
     public suspend fun deleteFiles(which: (name: String) -> Boolean): Unit = locked {
         if (SystemFileSystem.exists(folder)) {
             SystemFileSystem.list(folder).filter { which(it.name) }.forEach { SystemFileSystem.delete(it, mustExist = false) }
+        }
+    }
+
+    /** The same in the folder of everyone who ever signed in on this phone: they may never come back. */
+    public suspend fun deleteEveryonesFiles(which: (name: String) -> Boolean): Unit = locked { deleteBelow(root, which) }
+
+    /** Only goes into folders with names like ours: the app may keep its own files beside them. */
+    private fun deleteBelow(path: Path, which: (String) -> Boolean) {
+        if (!SystemFileSystem.exists(path)) return
+        SystemFileSystem.list(path).forEach {
+            when {
+                SystemFileSystem.metadataOrNull(it)?.isDirectory == true -> if (StorageFolder.isOurs(it.name)) deleteBelow(it, which)
+                which(it.name) -> SystemFileSystem.delete(it, mustExist = false)
+            }
         }
     }
 

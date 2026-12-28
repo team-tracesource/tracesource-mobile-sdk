@@ -80,6 +80,14 @@ public class CheckFlow internal constructor(
     /** The same decision keeps its key, so trying again never saves it twice. */
     private val decisionKeys = mutableMapOf<Triple<String, Decision, String?>, IdempotencyKey>()
 
+    /** The photo and its result then go from the screen: the next person must not see them. */
+    private val signingOut = scope.launch {
+        client.awaitSignOut()
+        opened = null
+        on(CheckEvent.SignedOut)
+        letGo()
+    }
+
     private fun on(event: CheckEvent) { now.value = now.value.after(event) }
 
     private suspend fun attempt(failed: (SightProblem) -> Unit, block: suspend () -> Unit) = try {
@@ -233,6 +241,11 @@ public class CheckFlow internal constructor(
 
     /** Lets go of the camera. */
     public fun close() {
+        signingOut.cancel()
+        letGo()
+    }
+
+    private fun letGo() {
         opening?.cancel()
         camera.close()
     }

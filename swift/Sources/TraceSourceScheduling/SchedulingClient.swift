@@ -11,8 +11,13 @@ extension TraceSourceCore.Session {
 /// Every call throws ``TraceSourceError``, or `CancellationError` when its task is cancelled.
 public final class SchedulingClient: @unchecked Sendable {
     let bridge: SchedulingBridge
+    /// Different for each sign-in.
+    package let sessionID: String
 
-    init(_ session: TraceSourceCore.Session) { bridge = SchedulingBridge(session: session.bridge) }
+    init(_ session: TraceSourceCore.Session) {
+        bridge = SchedulingBridge(session: session.bridge)
+        sessionID = session.bridge.id
+    }
 
     // MARK: Shifts
 

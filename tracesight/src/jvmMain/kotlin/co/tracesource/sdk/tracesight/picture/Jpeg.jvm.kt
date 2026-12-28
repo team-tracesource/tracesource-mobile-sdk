@@ -15,8 +15,7 @@ import javax.imageio.ImageWriteParam
 public actual fun readUpright(photo: RawPhoto, size: PhotoSize): Pixels? {
     val read = ImageIO.read(photo.bytes.inputStream()) ?: return null
     val turn = photo.turn ?: 0
-    val isSideways = turn % 180 != 0
-    val middle = PhotoSize(if (isSideways) read.height else read.width, if (isSideways) read.width else read.height).middleFor(size)
+    val middle = PhotoSize(read.width, read.height).turned(turn.isSideways()).middleFor(size)
     val drawn = BufferedImage(size.width, size.height, BufferedImage.TYPE_INT_RGB)
     drawn.createGraphics().apply {
         setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR)

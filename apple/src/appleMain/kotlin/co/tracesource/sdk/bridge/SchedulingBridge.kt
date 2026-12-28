@@ -104,7 +104,9 @@ public class SchedulingBridge(session: SessionBridge) {
 
     public fun myShifts(clockInOpensSeconds: Double, showClock: Boolean): MyShiftsBridge {
         val scope = newBridgeScope()
-        val options = MyShiftsOptions(clockInOpensSeconds.seconds, showClock)
+        // Kotlin refuses a time that is not a number, and nothing here may throw.
+        val opens = if (clockInOpensSeconds.isNaN()) 0.0 else clockInOpensSeconds
+        val options = MyShiftsOptions(opens.seconds, showClock)
         return MyShiftsBridge(MyShiftsPresenter(client, scope, options), scope)
     }
 }

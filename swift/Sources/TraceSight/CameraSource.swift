@@ -39,6 +39,8 @@ public final class StillCamera: CameraSource {
 extension CIContext {
     /// Cut to the middle and scaled to exactly `size`, as the photo will be.
     func pixels(of image: CIImage, size: PhotoSize) -> Data {
+        // The sums below end the app when there is nothing to scale.
+        guard size.width > 0, size.height > 0, image.extent.width >= 1, image.extent.height >= 1, !image.extent.isInfinite else { return Data() }
         let whole = TraceSourceKit.PhotoSize(width: Int32(image.extent.width), height: Int32(image.extent.height))
         let middle = whole.middleFor(wanted: TraceSourceKit.PhotoSize(width: Int32(size.width), height: Int32(size.height)))
         let place = image

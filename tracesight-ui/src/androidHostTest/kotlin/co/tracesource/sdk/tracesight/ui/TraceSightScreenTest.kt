@@ -62,6 +62,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -88,6 +89,10 @@ class TraceSightScreenTest {
     private var hasOwnTheme by mutableStateOf(false)
     private var canDecide by mutableStateOf(true)
     private var textSize by mutableStateOf(1f)
+
+    /** Robolectric can lock up for ever when two threads draw for the first time at once. A phone does not. */
+    @Before
+    fun drawOnceAlone() { DrawnItem().jpeg() }
 
     @After
     fun tearDown() = mock.close()
@@ -146,6 +151,8 @@ class TraceSightScreenTest {
 
     private fun picture(name: String) {
         val folder = System.getenv("SDK_SHOTS") ?: return
+        compose.waitForIdle()
+        Thread.sleep(300) // photos are read away from the main thread
         compose.waitForIdle()
         val view = compose.activity.window.decorView
         val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)

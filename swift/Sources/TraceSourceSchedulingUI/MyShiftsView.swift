@@ -4,8 +4,9 @@ import TraceSourceScheduling
 /// The person's shifts, with clocking in and out. It refreshes each time it comes to the front, and
 /// then also sends clock times that were waiting for a connection. Put your own title above it.
 public struct MyShiftsView: View {
-    @StateObject private var model: MyShiftsModel
-    @Environment(\.scenePhase) private var scenePhase
+    private let scheduling: SchedulingClient
+    private let clockInOpens: TimeInterval
+    private let showClock: Bool
     private let look: Look
 
     /// - Parameter clockInOpens: how long before a shift the clock-in button appears.
@@ -17,10 +18,27 @@ public struct MyShiftsView: View {
         clockInOpens: TimeInterval = 3600,
         showClock: Bool = true
     ) {
-        _model = StateObject(
-            wrappedValue: MyShiftsModel(scheduling, clockInOpens: clockInOpens, showClock: showClock)
-        )
+        self.scheduling = scheduling
+        self.clockInOpens = clockInOpens
+        self.showClock = showClock
         look = Look(theme: theme, names: names, texts: texts)
+    }
+
+    public var body: some View {
+        MyShiftsScreen(model: MyShiftsModel(scheduling, clockInOpens: clockInOpens, showClock: showClock), look: look)
+            // SwiftUI would keep the last person's shifts when someone else signs in.
+            .id("\(scheduling.sessionID) \(clockInOpens) \(showClock)")
+    }
+}
+
+private struct MyShiftsScreen: View {
+    @StateObject private var model: MyShiftsModel
+    @Environment(\.scenePhase) private var scenePhase
+    private let look: Look
+
+    init(model: @autoclosure @escaping () -> MyShiftsModel, look: Look) {
+        _model = StateObject(wrappedValue: model())
+        self.look = look
     }
 
     public var body: some View {

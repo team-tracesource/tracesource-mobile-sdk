@@ -22,6 +22,8 @@ private const val END = 0xD9
 private const val SCAN = 0xDA
 private const val COMMENT = 0xFE
 
+internal fun Int.isSideways() = this % 180 != 0
+
 private fun ByteArray.at(index: Int) = this[index].toInt() and 0xFF
 
 /**

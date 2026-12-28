@@ -5,6 +5,7 @@ import co.tracesource.sdk.internal.SessionStore
 import co.tracesource.sdk.internal.TokenSource
 import co.tracesource.sdk.internal.newHttpClient
 import io.ktor.client.HttpClient
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -46,7 +47,7 @@ public class TraceSource @InternalTraceSourceApi constructor(
         return Session(
             person = person,
             clock = clock,
-            store = SessionStore(storage.folderFor(config, person)),
+            store = storage.storeFor(config, person),
             api = ApiClient(config.baseUrl, http, tokens, clock),
             scope = scope,
             onSignedOut = { ended -> sessions.update { all -> all.filterValues { it !== ended } } },
@@ -65,6 +66,15 @@ public class Session internal constructor(
     private val onSignedOut: (Session) -> Unit,
 ) {
     private val parts = MutableStateFlow<Map<String, Any>>(emptyMap())
+    private val signedOut = CompletableDeferred<Unit>()
+
+    /** Different for each sign-in, so a screen can tell that it is for someone else now. It names nobody. */
+    @InternalTraceSourceApi
+    public val id: String = IdempotencyKey.random().value
+
+    /** Returns when the person signs out, so an open screen can let go of what it shows. */
+    @InternalTraceSourceApi
+    public suspend fun awaitSignOut(): Unit = signedOut.await()
 
     /**
      * Forgets the token and deletes this person's offline copy, including clock-ins and photos that
@@ -74,6 +84,7 @@ public class Session internal constructor(
         api.close()
         scope.cancel()
         onSignedOut(this)
+        signedOut.complete(Unit)
         store.closeAndDelete()
     }
 

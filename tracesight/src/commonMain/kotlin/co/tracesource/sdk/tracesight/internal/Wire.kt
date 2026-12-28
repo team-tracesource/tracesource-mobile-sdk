@@ -14,6 +14,7 @@ import co.tracesource.sdk.tracesight.SightCamera
 import co.tracesource.sdk.tracesight.picture.Box
 import co.tracesource.sdk.tracesight.picture.CameraLimits
 import co.tracesource.sdk.tracesight.picture.PhotoSize
+import co.tracesource.sdk.tracesight.picture.Pixels
 import co.tracesource.sdk.tracesight.picture.RetakeReason
 import kotlin.time.Instant
 import kotlinx.serialization.Serializable
@@ -34,7 +35,10 @@ import kotlinx.serialization.json.contentOrNull
 @Serializable internal class WireLink(val url: String, val expiresAt: Instant)
 
 @Serializable internal class WireCamera(val version: Int, val photoSize: Size, val limits: Limits, val goodPhoto: WireLink? = null) {
-    @Serializable class Size(val width: Int, val height: Int)
+    @Serializable class Size(val width: Int, val height: Int) {
+        // As in the contract. A smaller one is a broken answer, and must not reach the picture code.
+        init { require(width >= Pixels.MIN_SIDE && height >= Pixels.MIN_SIDE) }
+    }
     @Serializable class Limits(
         val blurMinVariance: Double, val glareLevel: Int, val glareMaxShare: Double, val exposureMin: Int, val exposureMax: Int,
         val framingContrast: Int, val framingMinMargin: Double, val framingMinIou: Double, val guide: WireBox? = null,

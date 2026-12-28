@@ -1,5 +1,6 @@
 package co.tracesource.sdk.tracesight
 
+import co.tracesource.sdk.tracesight.picture.PhotoSize
 import co.tracesource.sdk.tracesight.picture.RawPhoto
 import co.tracesource.sdk.tracesight.picture.readUpright
 import co.tracesource.sdk.tracesight.picture.withoutMetadata
@@ -7,6 +8,7 @@ import co.tracesource.sdk.tracesight.testing.DrawnItem
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -50,5 +52,24 @@ class JpegTest : PictureTest() {
         assertTrue(good.data.size == expected.data.size)
         assertTrue(differenceTo(0) < 2, "${differenceTo(0)}")
         assertTrue(differenceTo(180) > 2 * differenceTo(0), "${differenceTo(180)} and ${differenceTo(0)}")
+    }
+
+    @Test
+    fun aBigPhotoIsReadSmallerButNeverTooSmall() {
+        val phone = PhotoSize(4032, 3024)
+        assertEquals(2, phone.shrinkFor(DrawnItem.SIZE))
+        assertEquals(1, phone.turned(isSideways = true).shrinkFor(DrawnItem.SIZE))
+        assertEquals(8, phone.shrinkFor(PhotoSize(480, 360)))
+        assertEquals(1, phone.shrinkFor(phone))
+        assertEquals(1, PhotoSize(640, 480).shrinkFor(DrawnItem.SIZE))
+    }
+
+    @Test
+    fun aBigPhotoGivesTheSamePicture() {
+        val big = PhotoSize(3200, 2400)
+        val found = assertNotNull(readUpright(RawPhoto(DrawnItem().jpeg(big), turn = 0), PhotoSize(800, 600)))
+        val expected = DrawnItem().draw(PhotoSize(800, 600))
+        val difference = found.data.indices.sumOf { abs((found.data[it].toInt() and 0xFF) - (expected.data[it].toInt() and 0xFF)) } / found.data.size.toDouble()
+        assertTrue(difference < 3, "$difference")
     }
 }

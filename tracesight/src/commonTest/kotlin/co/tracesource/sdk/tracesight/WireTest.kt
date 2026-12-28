@@ -1,9 +1,11 @@
 package co.tracesource.sdk.tracesight
 
 import co.tracesource.sdk.internal.ApiClient
+import co.tracesource.sdk.tracesight.internal.WireCamera
 import co.tracesource.sdk.tracesight.internal.WireCheck
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -28,5 +30,15 @@ class WireTest {
     fun readsColoursAndOneLabel() = with(check("fail", "fail").regions.single()) {
         assertEquals(listOf("brown", null), expected)
         assertEquals(listOf<String?>("1"), seen)
+    }
+
+    @Test
+    fun aPhotoSizeTheContractForbidsIsABrokenAnswer() {
+        fun camera(width: Int) = ApiClient.json.decodeFromString<WireCamera>(
+            """{"version":1,"photoSize":{"width":$width,"height":1200},"limits":{"blurMinVariance":100,"glareLevel":250,"glareMaxShare":0.01,
+            "exposureMin":25,"exposureMax":230,"framingContrast":25,"framingMinMargin":0.01,"framingMinIou":0.5,"guide":null}}""",
+        )
+        assertEquals(1600, camera(1600).photoSize.width)
+        assertFailsWith<IllegalArgumentException> { camera(0) }
     }
 }

@@ -37,24 +37,39 @@ class MockTestCase: XCTestCase {
 
     /// Draws with SwiftUI on the Mac, at the size of an iPhone. Set SDK_SHOTS to a folder to keep the pictures.
     @MainActor
-    func save(_ view: some View, _ name: String, size: CGSize = CGSize(width: 393, height: 852)) throws {
+    func save(_ view: some View, _ name: String, size: CGSize = CGSize(width: 393, height: 852)) async throws {
         let host = NSHostingView(rootView: view.frame(width: size.width, height: size.height))
+        let window = window(with: host, size)
+        defer { window.contentView = nil }
+        try await Task.sleep(nanoseconds: 200_000_000) // photos are read away from the main thread
+        let png = try picture(of: host)
+        XCTAssertGreaterThan(png.count, 5_000, "\(name) is empty")
+        guard let shots = ProcessInfo.processInfo.environment["SDK_SHOTS"] else { return }
+        try FileManager.default.createDirectory(atPath: shots, withIntermediateDirectories: true)
+        try png.write(to: URL(fileURLWithPath: shots).appendingPathComponent("\(name).png"))
+    }
+
+    @MainActor
+    func window(with host: NSView, _ size: CGSize = CGSize(width: 393, height: 852)) -> NSWindow {
         host.frame = CGRect(origin: .zero, size: size)
         let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
         window.contentView = host
         host.layoutSubtreeIfNeeded()
-        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        return window
+    }
+
+    /// A PNG of what it shows now.
+    @MainActor
+    func picture(of host: NSView) throws -> Data {
+        let size = host.bounds.size
         let picture = try XCTUnwrap(NSBitmapImageRep(
             bitmapDataPlanes: nil, pixelsWide: Int(size.width) * 2, pixelsHigh: Int(size.height) * 2, bitsPerSample: 8,
             samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
         ))
         picture.size = size
         host.cacheDisplay(in: host.bounds, to: picture)
-        let png = try XCTUnwrap(picture.representation(using: .png, properties: [:]))
-        XCTAssertGreaterThan(png.count, 5_000, "\(name) is empty")
-        guard let shots = ProcessInfo.processInfo.environment["SDK_SHOTS"] else { return }
-        try FileManager.default.createDirectory(atPath: shots, withIntermediateDirectories: true)
-        try png.write(to: URL(fileURLWithPath: shots).appendingPathComponent("\(name).png"))
+        return try XCTUnwrap(picture.representation(using: .png, properties: [:]))
     }
 }
 

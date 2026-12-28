@@ -92,4 +92,20 @@ class ExpiredPhotosTest : PictureTest() {
         assertEquals(PhotoStatus(0, 1), rig.restarted().photoStatus.first { it.expired > 0 })
         assertEquals(0, rig.photosOnDisk)
     }
+
+    /** On a shared phone, someone may never come back. */
+    @Test
+    fun alsoGoesWhenSomeoneElseOpensTheApp() = runTest(time) {
+        sight.keepOne()
+        rig.clock.time += 7.days - 1.milliseconds
+        val colleague = rig.phone(userId = "person-2")
+        colleague.deleteExpired()
+        assertEquals(1, rig.photosOnDisk)
+        rig.clock.time += 1.milliseconds
+        colleague.deleteExpired()
+        assertEquals(0, rig.photosOnDisk)
+        assertEquals(PhotoStatus(0, 0), colleague.status())
+        // The first person is still told.
+        assertEquals(PhotoStatus(0, 1), rig.restarted().also { it.deleteExpired() }.status())
+    }
 }

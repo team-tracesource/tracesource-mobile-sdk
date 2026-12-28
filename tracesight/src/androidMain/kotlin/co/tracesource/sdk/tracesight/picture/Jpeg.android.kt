@@ -16,12 +16,10 @@ public actual fun readUpright(photo: RawPhoto, size: PhotoSize): Pixels? {
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeByteArray(photo.bytes, 0, photo.bytes.size, bounds)
     if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-    // Halved while reading as long as it stays larger than needed, so a big photo fits in memory.
-    val options = BitmapFactory.Options().apply {
-        inSampleSize = generateSequence(1) { it * 2 }.takeWhile { minOf(bounds.outWidth, bounds.outHeight) / it >= maxOf(size.width, size.height) }.lastOrNull() ?: 1
-    }
+    val turn = photo.turn ?: turnIn(photo.bytes)
+    val options = BitmapFactory.Options().apply { inSampleSize = PhotoSize(bounds.outWidth, bounds.outHeight).turned(turn.isSideways()).shrinkFor(size) }
     val read = BitmapFactory.decodeByteArray(photo.bytes, 0, photo.bytes.size, options) ?: return null
-    return try { read.upright(photo.turn ?: turnIn(photo.bytes), size) } finally { read.recycle() }
+    return try { read.upright(turn, size) } finally { read.recycle() }
 }
 
 private fun turnIn(bytes: ByteArray) =
@@ -30,8 +28,7 @@ private fun turnIn(bytes: ByteArray) =
 /** Turned clockwise by [turn], cut to the middle and scaled to [size]. */
 @InternalTraceSourceApi
 public fun Bitmap.upright(turn: Int, size: PhotoSize): Pixels {
-    val isSideways = turn % 180 != 0
-    val middle = PhotoSize(if (isSideways) height else width, if (isSideways) width else height).middleFor(size)
+    val middle = PhotoSize(width, height).turned(turn.isSideways()).middleFor(size)
     val place = Matrix().apply {
         postTranslate(-width / 2f, -height / 2f)
         postRotate(turn.toFloat())

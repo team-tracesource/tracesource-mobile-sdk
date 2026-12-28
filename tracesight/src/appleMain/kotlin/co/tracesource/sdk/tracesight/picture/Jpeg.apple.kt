@@ -40,6 +40,7 @@ import platform.CoreGraphics.CGImageRelease
 import platform.CoreGraphics.CGRectMake
 import platform.CoreGraphics.kCGColorSpaceSRGB
 import platform.CoreGraphics.kCGInterpolationHigh
+import platform.Foundation.CFBridgingRelease
 import platform.Foundation.CFBridgingRetain
 import platform.Foundation.NSData
 import platform.Foundation.NSMutableData
@@ -48,6 +49,7 @@ import platform.Foundation.create
 import platform.Foundation.numberWithDouble
 import platform.Foundation.numberWithInt
 import platform.ImageIO.CGImageDestinationAddImage
+import platform.ImageIO.CGImageSourceCopyPropertiesAtIndex
 import platform.ImageIO.CGImageDestinationCreateWithData
 import platform.ImageIO.CGImageDestinationFinalize
 import platform.ImageIO.CGImageSourceCreateThumbnailAtIndex
@@ -66,18 +68,21 @@ public fun bytesOf(data: NSData): ByteArray =
 public fun dataOf(bytes: ByteArray): NSData =
     if (bytes.isEmpty()) NSData() else bytes.usePinned { NSData.create(bytes = it.addressOf(0), length = bytes.size.toULong()) }
 
-/** Larger than any phone's photo. */
-private const val LARGEST_SIDE = 12_000
-
 @InternalTraceSourceApi
 public actual fun readUpright(photo: RawPhoto, size: PhotoSize): Pixels? = Held().use { held ->
     val data = held.keep(CFBridgingRetain(dataOf(photo.bytes))) as CFDataRef
     val source = held.keep(CGImageSourceCreateWithData(data, null)) ?: return@use null
+    val facts = CFBridgingRelease(CGImageSourceCopyPropertiesAtIndex(source, 0u, null)) as? Map<*, *> ?: return@use null
+    fun fact(name: String) = (facts[name] as? NSNumber)?.intValue
+    val whole = PhotoSize(fact("PixelWidth") ?: return@use null, fact("PixelHeight") ?: return@use null)
+    // From 5 on, the photo says that it lies on its side.
+    val isSideways = photo.turn?.isSideways() ?: ((fact("Orientation") ?: 1) >= 5)
+    val longest = maxOf(whole.width, whole.height) / whole.turned(isSideways).shrinkFor(size)
     val options = held.options(
         kCGImageSourceCreateThumbnailFromImageAlways to kCFBooleanTrue,
         // Turned by the photo's own word, unless the camera told us.
         kCGImageSourceCreateThumbnailWithTransform to if (photo.turn == null) kCFBooleanTrue else kCFBooleanFalse,
-        kCGImageSourceThumbnailMaxPixelSize to held.keep(CFBridgingRetain(NSNumber.numberWithInt(LARGEST_SIDE))),
+        kCGImageSourceThumbnailMaxPixelSize to held.keep(CFBridgingRetain(NSNumber.numberWithInt(longest))),
     )
     val image = CGImageSourceCreateThumbnailAtIndex(source, 0u, options) ?: return@use null
     try { image.upright(photo.turn ?: 0, size) } finally { CGImageRelease(image) }
@@ -86,8 +91,7 @@ public actual fun readUpright(photo: RawPhoto, size: PhotoSize): Pixels? = Held(
 private fun CGImageRef.upright(turn: Int, size: PhotoSize): Pixels? {
     val width = CGImageGetWidth(this).toInt()
     val height = CGImageGetHeight(this).toInt()
-    val isSideways = turn % 180 != 0
-    val middle = PhotoSize(if (isSideways) height else width, if (isSideways) width else height).middleFor(size)
+    val middle = PhotoSize(width, height).turned(turn.isSideways()).middleFor(size)
     val bytes = ByteArray(size.width * size.height * 4)
     val isDrawn = onCanvas(bytes, size) { canvas ->
         CGContextSetInterpolationQuality(canvas, kCGInterpolationHigh)

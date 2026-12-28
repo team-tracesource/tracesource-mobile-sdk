@@ -1,5 +1,6 @@
 package co.tracesource.sdk.tracesight
 
+import co.tracesource.sdk.TraceSourceException
 import co.tracesource.sdk.tracesight.flow.CameraOpening
 import co.tracesource.sdk.tracesight.flow.CheckEvent
 import co.tracesource.sdk.tracesight.flow.CheckFlow
@@ -13,6 +14,7 @@ import co.tracesource.sdk.tracesight.testing.DrawnItem
 import co.tracesource.sdk.tracesight.testing.FakeCamera
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
@@ -22,6 +24,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -195,6 +198,32 @@ class CheckFlowTest : PictureTest() {
         rig.isOnline = false
         flow.start()
         assertEquals(SightProblem.Offline, flow.wait<CheckState.CannotStart>().problem)
+    }
+
+    /** On a shared phone the next person must not see it. */
+    @Test
+    fun signingOutTakesThePhotoOffTheScreen() = flowTest { flow ->
+        flow.itemId = "test-pass"
+        flow.start()
+        flow.takeWhenReady()
+        assertNotNull(flow.wait<CheckState.Finished>().photo)
+        rig.session().signOut()
+        assertEquals(SightProblem.SignInNeeded, flow.wait<CheckState.CannotStart>().problem)
+        assertFalse(camera.isOpen)
+        flow.start()
+        assertEquals(SightProblem.SignInNeeded, flow.wait<CheckState.CannotStart>().problem)
+    }
+
+    @Test
+    fun aProductIdThatFitsNoAddressIsNotFound() = runTest(time) {
+        val flow = CheckFlow(sight, camera, "", this, Holding.Fixed, time)
+        flow.start()
+        assertEquals(SightProblem.NotFound, flow.wait<CheckState.CannotStart>().problem)
+        flow.close()
+        assertFailsWith<TraceSourceException.NotFound> { sight.check("..", ReadyPhoto(GOOD_JPEG)) }
+        // It must not stay and stop every photo behind it.
+        assertEquals(0, sight.status().waiting)
+        coroutineContext.cancelChildren()
     }
 
     @Test

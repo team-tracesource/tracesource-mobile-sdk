@@ -106,14 +106,10 @@ import AVFoundation
 /// The whole check with the phone's camera: point, take, wait, see the result. It asks for the camera permission
 /// itself. Your app needs `NSCameraUsageDescription`.
 public struct TraceSightView: View {
-    @Environment(\.scenePhase) private var phase
-    @StateObject private var check: PhoneCheck
-    private let title: String
-    private let theme: TraceSourceTheme
-    private let texts: TraceSightTexts
-    private let canDecide: Bool
-    private let nextItemID: () -> String?
-    private let onClose: (() -> Void)?
+    private let sight: TraceSightClient
+    private let productID: String
+    private let holding: Holding
+    private let screen: PhoneCheckScreen.Parts
 
     /// - Parameters:
     ///   - title: the product's name, as this person knows it.
@@ -126,23 +122,49 @@ public struct TraceSightView: View {
         canDecide: Bool = false, holding: Holding = .fixed,
         nextItemID: @escaping () -> String? = { nil }, onClose: (() -> Void)? = nil
     ) {
-        _check = StateObject(wrappedValue: PhoneCheck(sight, productID, holding))
-        self.title = title
-        self.theme = theme
-        self.texts = texts
-        self.canDecide = canDecide
-        self.nextItemID = nextItemID
-        self.onClose = onClose
+        self.sight = sight
+        self.productID = productID
+        self.holding = holding
+        screen = PhoneCheckScreen.Parts(
+            title: title, theme: theme, texts: texts, canDecide: canDecide, nextItemID: nextItemID, onClose: onClose
+        )
     }
 
     public var body: some View {
+        PhoneCheckScreen(check: PhoneCheck(sight, productID, holding), parts: screen)
+            // SwiftUI would keep the last person's photo when someone else signs in.
+            .id("\(sight.sessionID) \(productID) \(holding)")
+    }
+}
+
+private struct PhoneCheckScreen: View {
+    struct Parts {
+        let title: String
+        let theme: TraceSourceTheme
+        let texts: TraceSightTexts
+        let canDecide: Bool
+        let nextItemID: () -> String?
+        let onClose: (() -> Void)?
+    }
+
+    @Environment(\.scenePhase) private var phase
+    @StateObject private var check: PhoneCheck
+    private let parts: Parts
+
+    init(check: @autoclosure @escaping () -> PhoneCheck, parts: Parts) {
+        _check = StateObject(wrappedValue: check())
+        self.parts = parts
+    }
+
+    var body: some View {
         TraceSightContent(model: check.model, options: TraceSightOptions(
-            title: title, canDecide: canDecide, onNext: { check.model.next(itemID: nextItemID()) },
-            onOpenSettings: { URL(string: UIApplication.openSettingsURLString).map { UIApplication.shared.open($0) } }, onClose: onClose
-        ), theme: theme, texts: texts) { CameraPreview(view: check.camera.preview) }
+            title: parts.title, canDecide: parts.canDecide, onNext: { check.model.next(itemID: parts.nextItemID()) },
+            onOpenSettings: { URL(string: UIApplication.openSettingsURLString).map { UIApplication.shared.open($0) } },
+            onClose: parts.onClose
+        ), theme: parts.theme, texts: parts.texts) { CameraPreview(view: check.camera.preview) }
         // It also comes back from another tab, where it had let go of the camera.
         .task {
-            check.model.setItem(nextItemID())
+            check.model.setItem(parts.nextItemID())
             _ = await AVCaptureDevice.requestAccess(for: .video)
             if !Task.isCancelled { check.model.start() }
         }

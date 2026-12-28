@@ -116,6 +116,7 @@ internal val CheckState.isDone get() =
 
 internal sealed interface CheckEvent {
     data object Restarted : CheckEvent
+    data object SignedOut : CheckEvent
     class CameraRefused(val needsPermission: Boolean) : CheckEvent
     class CouldNotStart(val problem: SightProblem) : CheckEvent
     class Opened(val camera: SightCamera, val outline: Outline?) : CheckEvent
@@ -136,6 +137,7 @@ internal sealed interface CheckEvent {
 /** The whole state machine. An event that does not fit where we are changes nothing, so a late answer cannot do harm. */
 internal fun CheckState.after(event: CheckEvent): CheckState = when (event) {
     CheckEvent.Restarted -> CheckState.Opening
+    CheckEvent.SignedOut -> CheckState.CannotStart(SightProblem.SignInNeeded)
     is CheckEvent.CameraRefused -> ifIs<CheckState.Opening> { CheckState.NoCamera(event.needsPermission) }
     is CheckEvent.CouldNotStart -> ifIs<CheckState.Opening> { CheckState.CannotStart(event.problem) }
     is CheckEvent.Opened -> ifIs<CheckState.Opening> { aiming(event.camera, event.outline) }

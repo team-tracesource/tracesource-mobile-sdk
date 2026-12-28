@@ -47,7 +47,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 public class CameraXSource(private val owner: LifecycleOwner, public val view: PreviewView) : CameraSource {
     private val context: Context = view.context.applicationContext
     private val worker = Executors.newSingleThreadExecutor()
-    private var provider: ProcessCameraProvider? = null
+    /** Lets go of what this camera uses, and leaves alone what the app itself shows. */
+    private var unbind = {}
     private var camera: Camera? = null
     private var capture: ImageCapture? = null
 
@@ -67,9 +68,9 @@ public class CameraXSource(private val owner: LifecycleOwner, public val view: P
         view.scaleType = PreviewView.ScaleType.FILL_CENTER
         val preview = Preview.Builder().setResolutionSelector(shape).build().also { it.surfaceProvider = view.surfaceProvider }
         try {
-            found.unbindAll()
+            unbind()
+            unbind = { found.unbind(preview, live, photo) }
             camera = found.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, live, photo)
-            provider = found
             capture = photo
             CameraOpening.Open
         } catch (_: IllegalArgumentException) { CameraOpening.NoCamera } catch (_: IllegalStateException) { CameraOpening.NoCamera }
@@ -131,7 +132,8 @@ public class CameraXSource(private val owner: LifecycleOwner, public val view: P
     }
 
     override fun close() {
-        provider?.unbindAll()
+        unbind()
+        unbind = {}
         camera = null
         capture = null
         worker.shutdown()

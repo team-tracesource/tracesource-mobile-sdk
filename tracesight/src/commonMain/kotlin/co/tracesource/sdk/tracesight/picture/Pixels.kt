@@ -29,6 +29,17 @@ public data class PhotoSize(val width: Int, val height: Int) {
         return if (height < Pixels.MIN_SIDE) this else PhotoSize(width, height)
     }
 
+    /**
+     * How many times smaller (1, 2, 4...) a picture of this size may be read when only [wanted] is needed. It stays at least
+     * that sharp, and a 12-megapixel photo then takes a quarter of the memory.
+     */
+    internal fun shrinkFor(wanted: PhotoSize): Int {
+        val middle = middleFor(wanted)
+        return generateSequence(1) { it * 2 }.takeWhile { middle.width / it >= wanted.width && middle.height / it >= wanted.height }.lastOrNull() ?: 1
+    }
+
+    internal fun turned(isSideways: Boolean): PhotoSize = if (isSideways) PhotoSize(height, width) else this
+
     /** The middle of a picture of this size that has the [wanted] shape. Preview, live frames and photo all use it. */
     public fun middleFor(wanted: PhotoSize): PixelBox {
         val scale = min(width.toDouble() / wanted.width, height.toDouble() / wanted.height)
