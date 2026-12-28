@@ -130,6 +130,16 @@ class ApiClientTest {
         assertTrue(currentTime in 7_500..8_000, "waited $currentTime ms")
     }
 
+    /** The server still works on the first try with this key. */
+    @Test
+    fun aConflictWithAWaitIsTriedAgainAndIsNeverFinal() = runTest {
+        var calls = 0
+        val quick = sdk { if (++calls < 3) error(409, "IDEMPOTENCY_KEY_IN_USE", retryAfter = "1") else json(ok) }
+        assertEquals("yes", quick.get(post))
+        val slow = sdk { error(409, "IDEMPOTENCY_KEY_IN_USE", retryAfter = "1") }
+        assertEquals("IDEMPOTENCY_KEY_IN_USE", assertFailsWith<TraceSourceException.Busy> { slow.get(post) }.code)
+    }
+
     @Test
     fun neverWaitsLongerThanTwentySecondsByItself() = runTest {
         val sdk = sdk { error(429, "TOO_MANY", retryAfter = "600") }

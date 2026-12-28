@@ -63,7 +63,10 @@ public sealed class TraceSourceException(message: String, cause: Throwable? = nu
         public val fields: List<FieldProblem>,
     ) : Refused(status, code, requestId, serverMessage)
 
-    /** 429 or 5xx, after the SDK's own retries. Wait [retryAfter] if the server gave one. */
+    /**
+     * 429, 5xx, or a 409 while the first try still runs, after the SDK's own retries. Wait
+     * [retryAfter] if the server gave one, and use the same [IdempotencyKey].
+     */
     public class Busy(
         status: Int,
         code: String?,

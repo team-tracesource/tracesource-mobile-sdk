@@ -1,16 +1,21 @@
 package co.tracesource.sdk
 
 import kotlinx.coroutines.test.runTest
+import kotlinx.io.files.Path
+import kotlinx.io.files.SystemFileSystem
+import kotlinx.io.files.SystemTemporaryDirectory
 import kotlinx.serialization.builtins.serializer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 class SessionStoreTest {
     private val type = String.serializer()
-    private val folder = newFolder()
+    private val path = Path(SystemTemporaryDirectory, "sdk-${IdempotencyKey.random()}")
+    private val folder = StorageFolder(path.toString())
     private fun open(person: Person, mode: DataMode = DataMode.Test, url: String = "https://a.example.com") =
         TraceSource(TraceSourceConfig(url, mode), folder) { error("no call here") }.session(person)
 
@@ -46,6 +51,17 @@ class SessionStoreTest {
         assertFailsWith<TraceSourceException.SignedOut> { anna.store.update("x", type) { "late" } }
         assertNull(open(ANNA).store.read("x", type))
         assertEquals("noor", open(NOOR).store.read("x", type))
+        // Not even a folder is left: its name is the person's id.
+        assertEquals(listOf(NOOR.userId), foldersNamedLike("emp-"))
+        open(NOOR).signOut()
+        assertEquals(emptyList(), foldersNamedLike("hotel-"))
+        assertTrue(SystemFileSystem.exists(path))
+    }
+
+    private fun foldersNamedLike(start: String): List<String> {
+        fun all(at: Path): List<Path> = SystemFileSystem.list(at)
+            .flatMap { if (SystemFileSystem.metadataOrNull(it)?.isDirectory == true) all(it) + it else emptyList() }
+        return all(path).map { it.name }.filter { it != "_" }.map { it.hexToByteArray().decodeToString() }.filter { it.startsWith(start) }
     }
 
     @Test

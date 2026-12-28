@@ -16,7 +16,7 @@ import kotlinx.serialization.KSerializer
 
 /** Small JSON files for one person at one customer. */
 @InternalTraceSourceApi
-public class SessionStore internal constructor(private val folder: Path) {
+public class SessionStore internal constructor(private val folder: Path, private val root: Path) {
     private var closed = false
 
     /** A file that is missing or cannot be read counts as nothing saved, never as a crash. */
@@ -36,6 +36,12 @@ public class SessionStore internal constructor(private val folder: Path) {
     internal suspend fun closeAndDelete() = locked(evenIfClosed = true) {
         closed = true
         deleteTree(folder)
+        // The folders above are named after the person's id, so they go too, unless someone else is in them.
+        var above = folder.parent
+        while (above != null && above != root && SystemFileSystem.exists(above) && SystemFileSystem.list(above).isEmpty()) {
+            SystemFileSystem.delete(above)
+            above = above.parent
+        }
     }
 
     private fun <T : Any> load(name: String, type: KSerializer<T>): T? {

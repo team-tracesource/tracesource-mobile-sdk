@@ -107,7 +107,7 @@ public class ApiClient internal constructor(
                 reply == null -> delay(backoff(attempt++))
                 status!! in 200..299 -> return reply
                 status == 401 && refused == null -> refused = token
-                status in BUSY -> {
+                reply.isBusy() -> {
                     val wait = reply.retryAfter()
                     if (attempt >= MAX_ATTEMPTS || (wait != null && wait > LONGEST_WAIT)) throw problem(reply)
                     delay(wait ?: backoff(attempt))
@@ -156,6 +156,7 @@ public class ApiClient internal constructor(
         val code = error?.code
         val id = error?.requestId
         val text = error?.message
+        if (reply.isBusy()) return TraceSourceException.Busy(status, code, id, text, reply.retryAfter())
         return when (status) {
             400, 413, 422 -> TraceSourceException.Invalid(
                 status, code, id, text,
@@ -165,10 +166,13 @@ public class ApiClient internal constructor(
             403 -> TraceSourceException.NotAllowed(code, id, text)
             404 -> TraceSourceException.NotFound(code, id, text)
             409 -> TraceSourceException.Conflict(code, id, text)
-            429, in 500..599 -> TraceSourceException.Busy(status, code, id, text, reply.retryAfter())
+            in 500..599 -> TraceSourceException.Busy(status, code, id, text, reply.retryAfter())
             else -> TraceSourceException.UnexpectedAnswer(status, id)
         }
     }
+
+    /** A 409 with a wait means the first try with this key still runs. Its answer comes later. */
+    private fun HttpResponse.isBusy() = status.value in BUSY || (status.value == 409 && retryAfter() != null)
 
     private fun HttpResponse.retryAfter(): Duration? {
         val value = headers[HttpHeaders.RetryAfter]?.trim() ?: return null

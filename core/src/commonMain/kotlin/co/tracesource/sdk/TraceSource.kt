@@ -46,7 +46,7 @@ public class TraceSource @InternalTraceSourceApi constructor(
         return Session(
             person = person,
             clock = clock,
-            store = SessionStore(storage.folderFor(config, person)),
+            store = storage.storeFor(config, person),
             api = ApiClient(config.baseUrl, http, tokens, clock),
             scope = scope,
             onSignedOut = { ended -> sessions.update { all -> all.filterValues { it !== ended } } },

@@ -27,7 +27,7 @@ public struct TraceSourceError: Error, LocalizedError, Sendable, CustomStringCon
         case conflict
         /// 400, 413 or 422: see ``TraceSourceError/fields``.
         case invalid
-        /// 429 or 5xx, after the SDK's own retries.
+        /// 429, 5xx, or a 409 while the first try still runs, after the SDK's own retries.
         case busy
         /// A setting or a value you passed cannot be used. `code` says why.
         case badSetup

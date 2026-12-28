@@ -12,7 +12,9 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
 import kotlinx.io.IOException
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemTemporaryDirectory
@@ -32,6 +34,7 @@ class Sent(val method: String, val path: String, val query: Map<String, String>,
 class FakeApi(now: String = "2027-03-01T06:00:00Z") {
     val clock = TestClock(moment(now))
     val sent = mutableListOf<Sent>()
+    var retryAfter: String? = null
     var answer: (Sent) -> Pair<Int, String>? = { null }
     private val folder = StorageFolder(Path(SystemTemporaryDirectory, "sdk-${IdempotencyKey.random()}").toString())
 
@@ -52,7 +55,7 @@ class FakeApi(now: String = "2027-03-01T06:00:00Z") {
             )
             sent += call
             val (status, body) = answer(call) ?: throw IOException("offline")
-            respond(body, HttpStatusCode.fromValue(status))
+            respond(body, HttpStatusCode.fromValue(status), retryAfter?.let { headersOf(HttpHeaders.RetryAfter, it) } ?: headersOf())
         }) { expectSuccess = false },
     ).session(Person("hotel-12", "emp-101"))
 }

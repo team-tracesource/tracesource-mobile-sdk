@@ -107,6 +107,18 @@ class ClockQueueTest {
     }
 
     @Test
+    fun aTapTheServerIsStillBusyWithIsKept() = runTest {
+        val client = api.open()
+        api.answer = { refusal(409, "IDEMPOTENCY_KEY_IN_USE") }
+        api.retryAfter = "1"
+        assertEquals(ClockDelivery.Waiting, client.clockIn())
+        assertFalse(client.clockStatus.first().unsent.single().isRefused)
+        answerAll()
+        client.sendWaitingClocks()
+        assertTrue(client.clockStatus.first().unsent.isEmpty())
+    }
+
+    @Test
     fun statusCountsTapsThatStillWait() = runTest {
         val client = api.open()
         assertFalse(client.clockStatus.first().isAtWork)
