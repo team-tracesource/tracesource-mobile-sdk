@@ -3,6 +3,7 @@ agp = "9.1.0"
 android-compileSdk = "36"
 android-minSdk = "24"
 kotlin = "2.4.20"
+kotlin-oldest-stdlib = "2.2.21" # what an app gets from us: newer would shut out older Kotlin
 coroutines = "1.10.2"
 serialization = "1.9.0"
 datetime = "0.7.1"

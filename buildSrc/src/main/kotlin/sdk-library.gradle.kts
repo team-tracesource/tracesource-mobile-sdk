@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
 // What every published Kotlin module shares: Android 24, a deliberate public API, and a check on it.
@@ -14,6 +15,15 @@ fun version(name: String) = catalog.findVersion(name).get().requiredVersion
 @OptIn(ExperimentalAbiValidation::class)
 kotlin {
     explicitApi()
+
+    // So apps on an older Kotlin can use us. The app in tests/oldest-kotlin proves it.
+    compilerOptions {
+        languageVersion.set(KotlinVersion.KOTLIN_2_2)
+        apiVersion.set(KotlinVersion.KOTLIN_2_2)
+        optIn.add("kotlin.time.ExperimentalTime")
+    }
+    coreLibrariesVersion = version("kotlin-oldest-stdlib")
+
     sourceSets.all { languageSettings.optIn("co.tracesource.sdk.InternalTraceSourceApi") }
 
     // `check` fails when the public API changes. If you meant it: ./gradlew updateKotlinAbi
