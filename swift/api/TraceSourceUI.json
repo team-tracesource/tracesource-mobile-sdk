@@ -650,10 +650,6 @@
             "usr": "s:13TraceSourceUI0aB5ThemeV4text05SwiftC05ColorVvp",
             "mangledName": "$s13TraceSourceUI0aB5ThemeV4text05SwiftC05ColorVvp",
             "moduleName": "TraceSourceUI",
-            "declAttributes": [
-              "HasStorage"
-            ],
-            "hasStorage": true,
             "accessors": [
               {
                 "kind": "Accessor",
@@ -671,10 +667,6 @@
                 "usr": "s:13TraceSourceUI0aB5ThemeV4text05SwiftC05ColorVvg",
                 "mangledName": "$s13TraceSourceUI0aB5ThemeV4text05SwiftC05ColorVvg",
                 "moduleName": "TraceSourceUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
                 "accessorKind": "get"
               },
               {
@@ -698,10 +690,6 @@
                 "usr": "s:13TraceSourceUI0aB5ThemeV4text05SwiftC05ColorVvs",
                 "mangledName": "$s13TraceSourceUI0aB5ThemeV4text05SwiftC05ColorVvs",
                 "moduleName": "TraceSourceUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
                 "accessorKind": "set"
               }
             ]
@@ -722,10 +710,6 @@
             "usr": "s:13TraceSourceUI0aB5ThemeV9quietText05SwiftC05ColorVvp",
             "mangledName": "$s13TraceSourceUI0aB5ThemeV9quietText05SwiftC05ColorVvp",
             "moduleName": "TraceSourceUI",
-            "declAttributes": [
-              "HasStorage"
-            ],
-            "hasStorage": true,
             "accessors": [
               {
                 "kind": "Accessor",
@@ -743,10 +727,6 @@
                 "usr": "s:13TraceSourceUI0aB5ThemeV9quietText05SwiftC05ColorVvg",
                 "mangledName": "$s13TraceSourceUI0aB5ThemeV9quietText05SwiftC05ColorVvg",
                 "moduleName": "TraceSourceUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
                 "accessorKind": "get"
               },
               {
@@ -770,10 +750,6 @@
                 "usr": "s:13TraceSourceUI0aB5ThemeV9quietText05SwiftC05ColorVvs",
                 "mangledName": "$s13TraceSourceUI0aB5ThemeV9quietText05SwiftC05ColorVvs",
                 "moduleName": "TraceSourceUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
                 "accessorKind": "set"
               }
             ]
@@ -794,10 +770,6 @@
             "usr": "s:13TraceSourceUI0aB5ThemeV4line05SwiftC05ColorVvp",
             "mangledName": "$s13TraceSourceUI0aB5ThemeV4line05SwiftC05ColorVvp",
             "moduleName": "TraceSourceUI",
-            "declAttributes": [
-              "HasStorage"
-            ],
-            "hasStorage": true,
             "accessors": [
               {
                 "kind": "Accessor",
@@ -815,10 +787,6 @@
                 "usr": "s:13TraceSourceUI0aB5ThemeV4line05SwiftC05ColorVvg",
                 "mangledName": "$s13TraceSourceUI0aB5ThemeV4line05SwiftC05ColorVvg",
                 "moduleName": "TraceSourceUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
                 "accessorKind": "get"
               },
               {
@@ -842,10 +810,6 @@
                 "usr": "s:13TraceSourceUI0aB5ThemeV4line05SwiftC05ColorVvs",
                 "mangledName": "$s13TraceSourceUI0aB5ThemeV4line05SwiftC05ColorVvs",
                 "moduleName": "TraceSourceUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
                 "accessorKind": "set"
               }
             ]
@@ -938,10 +902,6 @@
             "usr": "s:13TraceSourceUI0aB5ThemeV8onAccent05SwiftC05ColorVvp",
             "mangledName": "$s13TraceSourceUI0aB5ThemeV8onAccent05SwiftC05ColorVvp",
             "moduleName": "TraceSourceUI",
-            "declAttributes": [
-              "HasStorage"
-            ],
-            "hasStorage": true,
             "accessors": [
               {
                 "kind": "Accessor",
@@ -959,10 +919,6 @@
                 "usr": "s:13TraceSourceUI0aB5ThemeV8onAccent05SwiftC05ColorVvg",
                 "mangledName": "$s13TraceSourceUI0aB5ThemeV8onAccent05SwiftC05ColorVvg",
                 "moduleName": "TraceSourceUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
                 "accessorKind": "get"
               },
               {
@@ -986,10 +942,6 @@
                 "usr": "s:13TraceSourceUI0aB5ThemeV8onAccent05SwiftC05ColorVvs",
                 "mangledName": "$s13TraceSourceUI0aB5ThemeV8onAccent05SwiftC05ColorVvs",
                 "moduleName": "TraceSourceUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
                 "accessorKind": "set"
               }
             ]
@@ -1082,10 +1034,6 @@
             "usr": "s:13TraceSourceUI0aB5ThemeV8onNotice05SwiftC05ColorVvp",
             "mangledName": "$s13TraceSourceUI0aB5ThemeV8onNotice05SwiftC05ColorVvp",
             "moduleName": "TraceSourceUI",
-            "declAttributes": [
-              "HasStorage"
-            ],
-            "hasStorage": true,
             "accessors": [
               {
                 "kind": "Accessor",
@@ -1103,10 +1051,6 @@
                 "usr": "s:13TraceSourceUI0aB5ThemeV8onNotice05SwiftC05ColorVvg",
                 "mangledName": "$s13TraceSourceUI0aB5ThemeV8onNotice05SwiftC05ColorVvg",
                 "moduleName": "TraceSourceUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
                 "accessorKind": "get"
               },
               {
@@ -1130,10 +1074,6 @@
                 "usr": "s:13TraceSourceUI0aB5ThemeV8onNotice05SwiftC05ColorVvs",
                 "mangledName": "$s13TraceSourceUI0aB5ThemeV8onNotice05SwiftC05ColorVvs",
                 "moduleName": "TraceSourceUI",
-                "implicit": true,
-                "declAttributes": [
-                  "Transparent"
-                ],
                 "accessorKind": "set"
               }
             ]
@@ -1652,31 +1592,48 @@
               },
               {
                 "kind": "TypeNominal",
-                "name": "Color",
-                "printedName": "SwiftUI.Color",
+                "name": "Optional",
+                "printedName": "SwiftUI.Color?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Color",
+                    "printedName": "SwiftUI.Color",
+                    "usr": "s:7SwiftUI5ColorV"
+                  }
+                ],
                 "hasDefaultArg": true,
-                "usr": "s:7SwiftUI5ColorV"
+                "usr": "s:Sq"
               },
               {
                 "kind": "TypeNominal",
-                "name": "Color",
-                "printedName": "SwiftUI.Color",
+                "name": "Optional",
+                "printedName": "SwiftUI.Color?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Color",
+                    "printedName": "SwiftUI.Color",
+                    "usr": "s:7SwiftUI5ColorV"
+                  }
+                ],
                 "hasDefaultArg": true,
-                "usr": "s:7SwiftUI5ColorV"
+                "usr": "s:Sq"
               },
               {
                 "kind": "TypeNominal",
-                "name": "Color",
-                "printedName": "SwiftUI.Color",
+                "name": "Optional",
+                "printedName": "SwiftUI.Color?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Color",
+                    "printedName": "SwiftUI.Color",
+                    "usr": "s:7SwiftUI5ColorV"
+                  }
+                ],
                 "hasDefaultArg": true,
-                "usr": "s:7SwiftUI5ColorV"
-              },
-              {
-                "kind": "TypeNominal",
-                "name": "Color",
-                "printedName": "SwiftUI.Color",
-                "hasDefaultArg": true,
-                "usr": "s:7SwiftUI5ColorV"
+                "usr": "s:Sq"
               },
               {
                 "kind": "TypeNominal",
@@ -1702,10 +1659,33 @@
               },
               {
                 "kind": "TypeNominal",
-                "name": "Color",
-                "printedName": "SwiftUI.Color",
+                "name": "Optional",
+                "printedName": "SwiftUI.Color?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Color",
+                    "printedName": "SwiftUI.Color",
+                    "usr": "s:7SwiftUI5ColorV"
+                  }
+                ],
                 "hasDefaultArg": true,
-                "usr": "s:7SwiftUI5ColorV"
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "SwiftUI.Color?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Color",
+                    "printedName": "SwiftUI.Color",
+                    "usr": "s:7SwiftUI5ColorV"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
               },
               {
                 "kind": "TypeNominal",
@@ -1772,8 +1752,8 @@
               }
             ],
             "declKind": "Constructor",
-            "usr": "s:13TraceSourceUI0aB5ThemeV10background4card4text9quietText4line6accent8onAccent6notice0L6Notice6states16cameraBackground0L6Camera0F6Radius06buttonT04fontAC05SwiftC05ColorVSg_Av5uvuA11StateColorsVAvU14CoreFoundation7CGFloatVA_AS4FontVA1_0I5StyleOYbctcfc",
-            "mangledName": "$s13TraceSourceUI0aB5ThemeV10background4card4text9quietText4line6accent8onAccent6notice0L6Notice6states16cameraBackground0L6Camera0F6Radius06buttonT04fontAC05SwiftC05ColorVSg_Av5uvuA11StateColorsVAvU12CoreGraphics7CGFloatVA_AS4FontVA1_0I5StyleOYbctcfc",
+            "usr": "s:13TraceSourceUI0aB5ThemeV10background4card4text9quietText4line6accent8onAccent6notice0L6Notice6states16cameraBackground0L6Camera0F6Radius06buttonT04fontAC05SwiftC05ColorVSg_A4vu3vA11StateColorsVAvU14CoreFoundation7CGFloatVA_AS4FontVA1_0I5StyleOYbctcfc",
+            "mangledName": "$s13TraceSourceUI0aB5ThemeV10background4card4text9quietText4line6accent8onAccent6notice0L6Notice6states16cameraBackground0L6Camera0F6Radius06buttonT04fontAC05SwiftC05ColorVSg_A4vu3vA11StateColorsVAvU12CoreGraphics7CGFloatVA_AS4FontVA1_0I5StyleOYbctcfc",
             "moduleName": "TraceSourceUI",
             "init_kind": "Designated"
           }
@@ -2391,6 +2371,110 @@
             "printedName": "Escapable",
             "usr": "s:s9EscapableP",
             "mangledName": "$ss9EscapableP"
+          }
+        ]
+      },
+      {
+        "kind": "TypeDecl",
+        "name": "EnvironmentValues",
+        "printedName": "EnvironmentValues",
+        "children": [
+          {
+            "kind": "Var",
+            "name": "isTight",
+            "printedName": "isTight",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:7SwiftUI17EnvironmentValuesV011TraceSourceB0E7isTightSbvp",
+            "mangledName": "$s7SwiftUI17EnvironmentValuesV011TraceSourceB0E7isTightSbvp",
+            "moduleName": "TraceSourceUI",
+            "isInternal": true,
+            "isFromExtension": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Bool",
+                    "printedName": "Swift.Bool",
+                    "usr": "s:Sb"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:7SwiftUI17EnvironmentValuesV011TraceSourceB0E7isTightSbvg",
+                "mangledName": "$s7SwiftUI17EnvironmentValuesV011TraceSourceB0E7isTightSbvg",
+                "moduleName": "TraceSourceUI",
+                "isInternal": true,
+                "isFromExtension": true,
+                "accessorKind": "get"
+              }
+            ]
+          }
+        ],
+        "declKind": "Struct",
+        "usr": "s:7SwiftUI17EnvironmentValuesV",
+        "mangledName": "$s7SwiftUI17EnvironmentValuesV",
+        "moduleName": "SwiftUICore",
+        "intro_Macosx": "10.15",
+        "intro_iOS": "13.0",
+        "intro_tvOS": "13.0",
+        "intro_watchOS": "6.0",
+        "declAttributes": [
+          "OriginallyDefinedIn",
+          "OriginallyDefinedIn",
+          "OriginallyDefinedIn",
+          "OriginallyDefinedIn",
+          "Available",
+          "Available",
+          "Available",
+          "Available"
+        ],
+        "isExternal": true,
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "CustomStringConvertible",
+            "printedName": "CustomStringConvertible",
+            "usr": "s:s23CustomStringConvertibleP",
+            "mangledName": "$ss23CustomStringConvertibleP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Sendable",
+            "printedName": "Sendable",
+            "usr": "s:s8SendableP",
+            "mangledName": "$ss8SendableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "SendableMetatype",
+            "printedName": "SendableMetatype",
+            "usr": "s:s16SendableMetatypeP",
+            "mangledName": "$ss16SendableMetatypeP"
           }
         ]
       },

@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 
@@ -30,18 +31,21 @@ public class TraceSourceTheme(
     public val buttonShape: Shape,
 ) {
     public companion object {
-        /** Your [MaterialTheme], with anything you want different, also in dark mode. Fonts always come from it. */
+        /**
+         * Your [MaterialTheme], with anything you want different, also in dark mode. Fonts always come from it.
+         * A text colour you leave out stays readable on the colours you set.
+         */
         @Composable
         public fun fromMaterial(
             background: Color = MaterialTheme.colorScheme.background,
             card: Color = MaterialTheme.colorScheme.surfaceContainer,
-            text: Color = MaterialTheme.colorScheme.onSurface,
-            quietText: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+            text: Color = MaterialTheme.colorScheme.onSurface.readableOn(card, background),
+            quietText: Color = MaterialTheme.colorScheme.onSurfaceVariant.readableOn(card, background),
             line: Color = MaterialTheme.colorScheme.outlineVariant,
             accent: Color = MaterialTheme.colorScheme.primary,
-            onAccent: Color = MaterialTheme.colorScheme.onPrimary,
+            onAccent: Color = MaterialTheme.colorScheme.onPrimary.readableOn(accent),
             notice: Color = MaterialTheme.colorScheme.secondaryContainer,
-            onNotice: Color = MaterialTheme.colorScheme.onSecondaryContainer,
+            onNotice: Color = MaterialTheme.colorScheme.onSecondaryContainer.readableOn(notice),
             states: StateColors = if (background.luminance() > 0.5f) StateColors.Light else StateColors.Dark,
             cameraBackground: Color = Color(0xFF1C1917),
             onCamera: Color = Color.White,
@@ -73,4 +77,13 @@ public class StateColors(
             unsure = Color(0xFFFCD34D), unsureTint = Color(0xFF45290A),
         )
     }
+}
+
+/** This colour, or black or white where it is hard to read on [paper] or [other]. */
+internal fun Color.readableOn(paper: Color, other: Color = paper): Color {
+    fun worst(ink: Color) = listOf(paper, other).minOf { under ->
+        val (text, back) = ink.compositeOver(under).luminance() to under.luminance()
+        (maxOf(text, back) + 0.05f) / (minOf(text, back) + 0.05f)
+    }
+    return if (worst(this) >= 3f) this else listOf(Color.Black, Color.White).maxBy(::worst)
 }

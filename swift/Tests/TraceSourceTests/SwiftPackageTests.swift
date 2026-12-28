@@ -186,6 +186,25 @@ final class SwiftPackageTests: MockTestCase {
         XCTAssertEqual(try picture(of: shared), try picture(of: empty))
     }
 
+    /// A partner who sets only light colours, on a phone in dark mode, and the other way round.
+    func testTextStaysReadableOnThePartnersColours() throws {
+        let light = TraceSourceTheme(background: .white, card: Color(rgb: 0xF0F5ED), accent: Color(rgb: 0xFFE066), notice: Color(rgb: 0xFFF3C4))
+        let dark = TraceSourceTheme(background: .black, card: Color(rgb: 0x101820), accent: Color(rgb: 0x0B5C3B), notice: Color(rgb: 0x302000))
+        for name in [NSAppearance.Name.aqua, .darkAqua] {
+            for color in [light.text, light.quietText, light.onAccent, light.onNotice] { XCTAssertLessThan(try brightness(color, name), 0.4) }
+            for color in [dark.text, dark.quietText, dark.onAccent, dark.onNotice] { XCTAssertGreaterThan(try brightness(color, name), 0.6) }
+        }
+        XCTAssertEqual(TraceSourceTheme(text: .red).text, .red)
+        XCTAssertLessThan(try brightness(TraceSourceTheme().text, .aqua), 0.4)
+        XCTAssertGreaterThan(try brightness(TraceSourceTheme().text, .darkAqua), 0.6)
+    }
+
+    private func brightness(_ color: Color, _ look: NSAppearance.Name) throws -> CGFloat {
+        var seen: NSColor?
+        try XCTUnwrap(NSAppearance(named: look)).performAsCurrentDrawingAppearance { seen = NSColor(color).usingColorSpace(.sRGB) }
+        return try XCTUnwrap(seen).brightnessComponent
+    }
+
     @MainActor
     func testTheScreenDrawsEveryState() async throws {
         let online = MyShiftsModel(try session("emp-101").scheduling)
@@ -206,6 +225,7 @@ final class SwiftPackageTests: MockTestCase {
             font: { .system($0, design: .rounded) }
         )
         try await draw(online.state, "own-theme", own)
+        try await draw(online.state, "own-theme-dark", own, in: .dark)
 
         let empty = MyShiftsModel(try session(newPerson()).scheduling)
         empty.refresh()
@@ -237,7 +257,7 @@ final class SwiftPackageTests: MockTestCase {
 
     /// Drawn by SwiftUI on the Mac at the size of an iPhone. It cannot draw the loading spinner. Set SDK_SHOTS to a folder to keep them.
     @MainActor
-    private func draw(_ state: MyShiftsState, _ name: String, _ theme: TraceSourceTheme = TraceSourceTheme(), _ text: DynamicTypeSize = .large) async throws {
+    private func draw(_ state: MyShiftsState, _ name: String, _ theme: TraceSourceTheme = TraceSourceTheme(), _ text: DynamicTypeSize = .large, in scheme: ColorScheme = .light) async throws {
         let names = ShiftNames { $0.replacingOccurrences(of: "-", with: " ").capitalizedFirst } site: {
             $0.replacingOccurrences(of: "-", with: " ").capitalized
         }
@@ -252,7 +272,7 @@ final class SwiftPackageTests: MockTestCase {
         .clipped()
         .background(theme.background)
         .dynamicTypeSize(text)
-        .environment(\.colorScheme, .light)
+        .environment(\.colorScheme, scheme)
         try await save(view, "swiftui-\(name)")
     }
 }

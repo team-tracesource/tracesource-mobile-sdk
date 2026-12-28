@@ -5,12 +5,14 @@ import android.graphics.Canvas
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
@@ -33,6 +35,7 @@ import co.tracesource.sdk.scheduling.scheduling
 import co.tracesource.sdk.ui.TraceSourceTheme
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -197,6 +200,21 @@ class MyShiftsScreenTest {
         compose.onNodeWithText("Clock in").performClick()
         waitFor("already clocked in")
         picture("clock-refused")
+    }
+
+    @Test
+    fun textStaysReadableOnThePartnersColours() {
+        lateinit var light: TraceSourceTheme
+        lateinit var plain: TraceSourceTheme
+        compose.setContent {
+            MaterialTheme(darkColorScheme()) {
+                plain = TraceSourceTheme.fromMaterial()
+                light = TraceSourceTheme.fromMaterial(background = Color.White, card = Color(0xFFF0F5ED), accent = Color(0xFFFFE066), notice = Color(0xFFFFF3C4))
+            }
+        }
+        compose.waitForIdle()
+        listOf(light.text, light.quietText, light.onAccent, light.onNotice).forEach { assertTrue("$it", it.luminance() < 0.2f) }
+        assertEquals(darkColorScheme().onSurface, plain.text)
     }
 
     @Test
