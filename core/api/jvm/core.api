@@ -1,0 +1,145 @@
+public final class co/tracesource/sdk/DataMode : java/lang/Enum {
+	public static final field Live Lco/tracesource/sdk/DataMode;
+	public static final field Test Lco/tracesource/sdk/DataMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lco/tracesource/sdk/DataMode;
+	public static fun values ()[Lco/tracesource/sdk/DataMode;
+}
+
+public final class co/tracesource/sdk/EndUserToken {
+	public fun <init> (Ljava/lang/String;Lkotlin/time/Instant;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun getCustomerId ()Ljava/lang/String;
+	public final fun getExpiresAt ()Lkotlin/time/Instant;
+	public final fun getToken ()Ljava/lang/String;
+	public final fun getUserId ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/FieldProblem {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun getCode ()Ljava/lang/String;
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getPath ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/IdempotencyKey {
+	public static final field Companion Lco/tracesource/sdk/IdempotencyKey$Companion;
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/IdempotencyKey$Companion {
+	public final fun random ()Lco/tracesource/sdk/IdempotencyKey;
+}
+
+public abstract interface annotation class co/tracesource/sdk/InternalTraceSourceApi : java/lang/annotation/Annotation {
+}
+
+public final class co/tracesource/sdk/Page {
+	public final fun getItems ()Ljava/util/List;
+	public final fun getNextCursor ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/Person {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCustomerId ()Ljava/lang/String;
+	public final fun getUserId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/Session {
+	public final fun getPerson ()Lco/tracesource/sdk/Person;
+	public final fun signOut (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class co/tracesource/sdk/StorageFolder {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public abstract interface class co/tracesource/sdk/TokenProvider {
+	public abstract fun fetchToken (Lco/tracesource/sdk/Person;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class co/tracesource/sdk/TraceSource {
+	public fun <init> (Lco/tracesource/sdk/TraceSourceConfig;Lco/tracesource/sdk/StorageFolder;Lco/tracesource/sdk/TokenProvider;)V
+	public final fun session (Lco/tracesource/sdk/Person;)Lco/tracesource/sdk/Session;
+}
+
+public final class co/tracesource/sdk/TraceSourceConfig {
+	public fun <init> (Ljava/lang/String;Lco/tracesource/sdk/DataMode;)V
+	public final fun getBaseUrl ()Ljava/lang/String;
+	public final fun getMode ()Lco/tracesource/sdk/DataMode;
+}
+
+public abstract class co/tracesource/sdk/TraceSourceException : java/lang/Exception {
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class co/tracesource/sdk/TraceSourceException$Busy : co/tracesource/sdk/TraceSourceException$Refused {
+	public synthetic fun <init> (ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/time/Duration;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getRetryAfter-FghU774 ()Lkotlin/time/Duration;
+}
+
+public final class co/tracesource/sdk/TraceSourceException$Conflict : co/tracesource/sdk/TraceSourceException$Refused {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+}
+
+public final class co/tracesource/sdk/TraceSourceException$ConnectionFailed : co/tracesource/sdk/TraceSourceException {
+	public fun <init> ()V
+}
+
+public final class co/tracesource/sdk/TraceSourceException$Invalid : co/tracesource/sdk/TraceSourceException$Refused {
+	public fun <init> (ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public final fun getFields ()Ljava/util/List;
+}
+
+public final class co/tracesource/sdk/TraceSourceException$NotAllowed : co/tracesource/sdk/TraceSourceException$Refused {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+}
+
+public final class co/tracesource/sdk/TraceSourceException$NotFound : co/tracesource/sdk/TraceSourceException$Refused {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+}
+
+public final class co/tracesource/sdk/TraceSourceException$NotSignedIn : co/tracesource/sdk/TraceSourceException$Refused {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+}
+
+public abstract class co/tracesource/sdk/TraceSourceException$Refused : co/tracesource/sdk/TraceSourceException {
+	public synthetic fun <init> (ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCode ()Ljava/lang/String;
+	public final fun getRequestId ()Ljava/lang/String;
+	public final fun getServerMessage ()Ljava/lang/String;
+	public final fun getStatus ()I
+}
+
+public final class co/tracesource/sdk/TraceSourceException$SignedOut : co/tracesource/sdk/TraceSourceException {
+	public fun <init> ()V
+}
+
+public final class co/tracesource/sdk/TraceSourceException$StorageFailed : co/tracesource/sdk/TraceSourceException {
+	public fun <init> ()V
+}
+
+public final class co/tracesource/sdk/TraceSourceException$TokenUnavailable : co/tracesource/sdk/TraceSourceException {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class co/tracesource/sdk/TraceSourceException$UnexpectedAnswer : co/tracesource/sdk/TraceSourceException {
+	public fun <init> (ILjava/lang/String;)V
+	public final fun getRequestId ()Ljava/lang/String;
+	public final fun getStatus ()I
+}
+
+public final class co/tracesource/sdk/TraceSourceException$WrongPerson : co/tracesource/sdk/TraceSourceException {
+	public fun <init> ()V
+}
+

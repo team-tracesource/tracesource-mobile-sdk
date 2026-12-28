@@ -1,0 +1,90 @@
+package co.tracesource.sdk.internal
+
+import co.tracesource.sdk.InternalTraceSourceApi
+import co.tracesource.sdk.TraceSourceException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.io.IOException
+import kotlinx.io.buffered
+import kotlinx.io.files.Path
+import kotlinx.io.files.SystemFileSystem
+import kotlinx.io.readString
+import kotlinx.io.writeString
+import kotlinx.serialization.KSerializer
+
+/** Small JSON files for one person at one customer. */
+@InternalTraceSourceApi
+public class SessionStore internal constructor(private val folder: Path) {
+    private var closed = false
+
+    /** A file that is missing or cannot be read counts as nothing saved, never as a crash. */
+    public suspend fun <T : Any> read(name: String, type: KSerializer<T>): T? = locked { load(name, type) }
+
+    /** Reads, changes and writes in one step. Returning `null` from [change] deletes the file. */
+    public suspend fun <T : Any> update(name: String, type: KSerializer<T>, change: (T?) -> T?): T? = locked {
+        val old = load(name, type)
+        val new = change(old)
+        when {
+            new == null -> SystemFileSystem.delete(file(name), mustExist = false)
+            new != old -> save(name, ApiClient.json.encodeToString(type, new))
+        }
+        new
+    }
+
+    internal suspend fun closeAndDelete() = locked(evenIfClosed = true) {
+        closed = true
+        deleteTree(folder)
+    }
+
+    private fun <T : Any> load(name: String, type: KSerializer<T>): T? {
+        val text = try {
+            if (!SystemFileSystem.exists(file(name))) return null
+            SystemFileSystem.source(file(name)).buffered().use { it.readString() }
+        } catch (_: IOException) {
+            return null
+        }
+        return try {
+            ApiClient.json.decodeFromString(type, text)
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+    }
+
+    /** Writes beside the old file and swaps, so a crash half-way keeps the old one. */
+    private fun save(name: String, text: String) {
+        SystemFileSystem.createDirectories(folder)
+        val draft = Path(folder, "$name.new")
+        SystemFileSystem.sink(draft).buffered().use { it.writeString(text) }
+        SystemFileSystem.atomicMove(draft, file(name))
+    }
+
+    private fun deleteTree(path: Path) {
+        if (!SystemFileSystem.exists(path)) return
+        if (SystemFileSystem.metadataOrNull(path)?.isDirectory == true) {
+            SystemFileSystem.list(path).forEach(::deleteTree)
+        }
+        SystemFileSystem.delete(path, mustExist = false)
+    }
+
+    private fun file(name: String) = Path(folder, "$name.json")
+
+    /** Not cancellable: a saved clock-in must not depend on the screen staying open. */
+    private suspend fun <T> locked(evenIfClosed: Boolean = false, block: () -> T): T =
+        withContext(NonCancellable + fileDispatcher) {
+            LOCK.withLock {
+                if (closed && !evenIfClosed) throw TraceSourceException.SignedOut()
+                try {
+                    block()
+                } catch (_: IOException) {
+                    throw TraceSourceException.StorageFailed()
+                }
+            }
+        }
+
+    private companion object {
+        // One for the whole app: two TraceSource objects may point at the same files.
+        val LOCK = Mutex()
+    }
+}

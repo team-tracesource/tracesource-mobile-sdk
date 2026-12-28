@@ -1,0 +1,395 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, macosArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <co.tracesource.sdk:scheduling>
+final enum class co.tracesource.sdk.scheduling.myshifts/MyShiftsProblem : kotlin/Enum<co.tracesource.sdk.scheduling.myshifts/MyShiftsProblem> { // co.tracesource.sdk.scheduling.myshifts/MyShiftsProblem|null[0]
+    enum entry ClockRefused // co.tracesource.sdk.scheduling.myshifts/MyShiftsProblem.ClockRefused|null[0]
+    enum entry NotAllowed // co.tracesource.sdk.scheduling.myshifts/MyShiftsProblem.NotAllowed|null[0]
+    enum entry Offline // co.tracesource.sdk.scheduling.myshifts/MyShiftsProblem.Offline|null[0]
+    enum entry Other // co.tracesource.sdk.scheduling.myshifts/MyShiftsProblem.Other|null[0]
+    enum entry SignInNeeded // co.tracesource.sdk.scheduling.myshifts/MyShiftsProblem.SignInNeeded|null[0]
+
+    final val entries // co.tracesource.sdk.scheduling.myshifts/MyShiftsProblem.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<co.tracesource.sdk.scheduling.myshifts/MyShiftsProblem> // co.tracesource.sdk.scheduling.myshifts/MyShiftsProblem.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): co.tracesource.sdk.scheduling.myshifts/MyShiftsProblem // co.tracesource.sdk.scheduling.myshifts/MyShiftsProblem.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<co.tracesource.sdk.scheduling.myshifts/MyShiftsProblem> // co.tracesource.sdk.scheduling.myshifts/MyShiftsProblem.values|values#static(){}[0]
+}
+
+final enum class co.tracesource.sdk.scheduling/ClockDelivery : kotlin/Enum<co.tracesource.sdk.scheduling/ClockDelivery> { // co.tracesource.sdk.scheduling/ClockDelivery|null[0]
+    enum entry Sent // co.tracesource.sdk.scheduling/ClockDelivery.Sent|null[0]
+    enum entry Waiting // co.tracesource.sdk.scheduling/ClockDelivery.Waiting|null[0]
+
+    final val entries // co.tracesource.sdk.scheduling/ClockDelivery.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<co.tracesource.sdk.scheduling/ClockDelivery> // co.tracesource.sdk.scheduling/ClockDelivery.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): co.tracesource.sdk.scheduling/ClockDelivery // co.tracesource.sdk.scheduling/ClockDelivery.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<co.tracesource.sdk.scheduling/ClockDelivery> // co.tracesource.sdk.scheduling/ClockDelivery.values|values#static(){}[0]
+}
+
+final enum class co.tracesource.sdk.scheduling/ClockDirection : kotlin/Enum<co.tracesource.sdk.scheduling/ClockDirection> { // co.tracesource.sdk.scheduling/ClockDirection|null[0]
+    enum entry In // co.tracesource.sdk.scheduling/ClockDirection.In|null[0]
+    enum entry Out // co.tracesource.sdk.scheduling/ClockDirection.Out|null[0]
+
+    final val entries // co.tracesource.sdk.scheduling/ClockDirection.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<co.tracesource.sdk.scheduling/ClockDirection> // co.tracesource.sdk.scheduling/ClockDirection.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): co.tracesource.sdk.scheduling/ClockDirection // co.tracesource.sdk.scheduling/ClockDirection.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<co.tracesource.sdk.scheduling/ClockDirection> // co.tracesource.sdk.scheduling/ClockDirection.values|values#static(){}[0]
+}
+
+final enum class co.tracesource.sdk.scheduling/RequestStatus : kotlin/Enum<co.tracesource.sdk.scheduling/RequestStatus> { // co.tracesource.sdk.scheduling/RequestStatus|null[0]
+    enum entry Approved // co.tracesource.sdk.scheduling/RequestStatus.Approved|null[0]
+    enum entry Declined // co.tracesource.sdk.scheduling/RequestStatus.Declined|null[0]
+    enum entry Expired // co.tracesource.sdk.scheduling/RequestStatus.Expired|null[0]
+    enum entry Open // co.tracesource.sdk.scheduling/RequestStatus.Open|null[0]
+    enum entry Unknown // co.tracesource.sdk.scheduling/RequestStatus.Unknown|null[0]
+    enum entry Waiting // co.tracesource.sdk.scheduling/RequestStatus.Waiting|null[0]
+    enum entry Withdrawn // co.tracesource.sdk.scheduling/RequestStatus.Withdrawn|null[0]
+
+    final val entries // co.tracesource.sdk.scheduling/RequestStatus.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<co.tracesource.sdk.scheduling/RequestStatus> // co.tracesource.sdk.scheduling/RequestStatus.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): co.tracesource.sdk.scheduling/RequestStatus // co.tracesource.sdk.scheduling/RequestStatus.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<co.tracesource.sdk.scheduling/RequestStatus> // co.tracesource.sdk.scheduling/RequestStatus.values|values#static(){}[0]
+}
+
+final enum class co.tracesource.sdk.scheduling/RequestType : kotlin/Enum<co.tracesource.sdk.scheduling/RequestType> { // co.tracesource.sdk.scheduling/RequestType|null[0]
+    enum entry Leave // co.tracesource.sdk.scheduling/RequestType.Leave|null[0]
+    enum entry Swap // co.tracesource.sdk.scheduling/RequestType.Swap|null[0]
+    enum entry Unknown // co.tracesource.sdk.scheduling/RequestType.Unknown|null[0]
+
+    final val entries // co.tracesource.sdk.scheduling/RequestType.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<co.tracesource.sdk.scheduling/RequestType> // co.tracesource.sdk.scheduling/RequestType.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): co.tracesource.sdk.scheduling/RequestType // co.tracesource.sdk.scheduling/RequestType.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<co.tracesource.sdk.scheduling/RequestType> // co.tracesource.sdk.scheduling/RequestType.values|values#static(){}[0]
+}
+
+sealed interface co.tracesource.sdk.scheduling.myshifts/ClockAction { // co.tracesource.sdk.scheduling.myshifts/ClockAction|null[0]
+    final class ClockIn : co.tracesource.sdk.scheduling.myshifts/ClockAction { // co.tracesource.sdk.scheduling.myshifts/ClockAction.ClockIn|null[0]
+        final val shift // co.tracesource.sdk.scheduling.myshifts/ClockAction.ClockIn.shift|{}shift[0]
+            final fun <get-shift>(): co.tracesource.sdk.scheduling/Shift // co.tracesource.sdk.scheduling.myshifts/ClockAction.ClockIn.shift.<get-shift>|<get-shift>(){}[0]
+    }
+
+    final class ClockOut : co.tracesource.sdk.scheduling.myshifts/ClockAction { // co.tracesource.sdk.scheduling.myshifts/ClockAction.ClockOut|null[0]
+        final val since // co.tracesource.sdk.scheduling.myshifts/ClockAction.ClockOut.since|{}since[0]
+            final fun <get-since>(): kotlin.time/Instant // co.tracesource.sdk.scheduling.myshifts/ClockAction.ClockOut.since.<get-since>|<get-since>(){}[0]
+    }
+}
+
+final class co.tracesource.sdk.scheduling.myshifts/MyShiftsOptions { // co.tracesource.sdk.scheduling.myshifts/MyShiftsOptions|null[0]
+    constructor <init>(kotlin.time/Duration, kotlin/Boolean) // co.tracesource.sdk.scheduling.myshifts/MyShiftsOptions.<init>|<init>(kotlin.time.Duration;kotlin.Boolean){}[0]
+
+    final val clockInOpens // co.tracesource.sdk.scheduling.myshifts/MyShiftsOptions.clockInOpens|{}clockInOpens[0]
+        final fun <get-clockInOpens>(): kotlin.time/Duration // co.tracesource.sdk.scheduling.myshifts/MyShiftsOptions.clockInOpens.<get-clockInOpens>|<get-clockInOpens>(){}[0]
+    final val showClock // co.tracesource.sdk.scheduling.myshifts/MyShiftsOptions.showClock|{}showClock[0]
+        final fun <get-showClock>(): kotlin/Boolean // co.tracesource.sdk.scheduling.myshifts/MyShiftsOptions.showClock.<get-showClock>|<get-showClock>(){}[0]
+}
+
+final class co.tracesource.sdk.scheduling.myshifts/MyShiftsPresenter { // co.tracesource.sdk.scheduling.myshifts/MyShiftsPresenter|null[0]
+    constructor <init>(co.tracesource.sdk.scheduling/SchedulingClient, kotlinx.coroutines/CoroutineScope, co.tracesource.sdk.scheduling.myshifts/MyShiftsOptions = ...) // co.tracesource.sdk.scheduling.myshifts/MyShiftsPresenter.<init>|<init>(co.tracesource.sdk.scheduling.SchedulingClient;kotlinx.coroutines.CoroutineScope;co.tracesource.sdk.scheduling.myshifts.MyShiftsOptions){}[0]
+
+    final val state // co.tracesource.sdk.scheduling.myshifts/MyShiftsPresenter.state|{}state[0]
+        final fun <get-state>(): kotlinx.coroutines.flow/StateFlow<co.tracesource.sdk.scheduling.myshifts/MyShiftsState> // co.tracesource.sdk.scheduling.myshifts/MyShiftsPresenter.state.<get-state>|<get-state>(){}[0]
+
+    final fun dismissProblem() // co.tracesource.sdk.scheduling.myshifts/MyShiftsPresenter.dismissProblem|dismissProblem(){}[0]
+    final fun loadMore() // co.tracesource.sdk.scheduling.myshifts/MyShiftsPresenter.loadMore|loadMore(){}[0]
+    final fun refresh() // co.tracesource.sdk.scheduling.myshifts/MyShiftsPresenter.refresh|refresh(){}[0]
+    final fun tapClock() // co.tracesource.sdk.scheduling.myshifts/MyShiftsPresenter.tapClock|tapClock(){}[0]
+}
+
+final class co.tracesource.sdk.scheduling.myshifts/MyShiftsState { // co.tracesource.sdk.scheduling.myshifts/MyShiftsState|null[0]
+    final val clock // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.clock|{}clock[0]
+        final fun <get-clock>(): co.tracesource.sdk.scheduling/ClockStatus? // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.clock.<get-clock>|<get-clock>(){}[0]
+    final val clockAction // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.clockAction|{}clockAction[0]
+        final fun <get-clockAction>(): co.tracesource.sdk.scheduling.myshifts/ClockAction? // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.clockAction.<get-clockAction>|<get-clockAction>(){}[0]
+    final val days // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.days|{}days[0]
+        final fun <get-days>(): kotlin.collections/List<co.tracesource.sdk.scheduling.myshifts/ShiftDay> // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.days.<get-days>|<get-days>(){}[0]
+    final val isClocking // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.isClocking|{}isClocking[0]
+        final fun <get-isClocking>(): kotlin/Boolean // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.isClocking.<get-isClocking>|<get-isClocking>(){}[0]
+    final val isLoading // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.isLoading|{}isLoading[0]
+        final fun <get-isLoading>(): kotlin/Boolean // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.isLoading.<get-isLoading>|<get-isLoading>(){}[0]
+    final val isLoadingMore // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.isLoadingMore|{}isLoadingMore[0]
+        final fun <get-isLoadingMore>(): kotlin/Boolean // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.isLoadingMore.<get-isLoadingMore>|<get-isLoadingMore>(){}[0]
+    final val offlineSince // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.offlineSince|{}offlineSince[0]
+        final fun <get-offlineSince>(): kotlin.time/Instant? // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.offlineSince.<get-offlineSince>|<get-offlineSince>(){}[0]
+    final val problem // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.problem|{}problem[0]
+        final fun <get-problem>(): co.tracesource.sdk.scheduling.myshifts/MyShiftsProblem? // co.tracesource.sdk.scheduling.myshifts/MyShiftsState.problem.<get-problem>|<get-problem>(){}[0]
+}
+
+final class co.tracesource.sdk.scheduling.myshifts/ShiftDay { // co.tracesource.sdk.scheduling.myshifts/ShiftDay|null[0]
+    final val date // co.tracesource.sdk.scheduling.myshifts/ShiftDay.date|{}date[0]
+        final fun <get-date>(): kotlinx.datetime/LocalDate // co.tracesource.sdk.scheduling.myshifts/ShiftDay.date.<get-date>|<get-date>(){}[0]
+    final val shifts // co.tracesource.sdk.scheduling.myshifts/ShiftDay.shifts|{}shifts[0]
+        final fun <get-shifts>(): kotlin.collections/List<co.tracesource.sdk.scheduling/Shift> // co.tracesource.sdk.scheduling.myshifts/ShiftDay.shifts.<get-shifts>|<get-shifts>(){}[0]
+}
+
+final class co.tracesource.sdk.scheduling/Availability { // co.tracesource.sdk.scheduling/Availability|null[0]
+    final val days // co.tracesource.sdk.scheduling/Availability.days|{}days[0]
+        final fun <get-days>(): kotlin.collections/List<co.tracesource.sdk.scheduling/UnavailableDay> // co.tracesource.sdk.scheduling/Availability.days.<get-days>|<get-days>(){}[0]
+    final val timeZone // co.tracesource.sdk.scheduling/Availability.timeZone|{}timeZone[0]
+        final fun <get-timeZone>(): kotlinx.datetime/TimeZone // co.tracesource.sdk.scheduling/Availability.timeZone.<get-timeZone>|<get-timeZone>(){}[0]
+
+    final fun component1(): kotlinx.datetime/TimeZone // co.tracesource.sdk.scheduling/Availability.component1|component1(){}[0]
+    final fun component2(): kotlin.collections/List<co.tracesource.sdk.scheduling/UnavailableDay> // co.tracesource.sdk.scheduling/Availability.component2|component2(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.scheduling/Availability.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.scheduling/Availability.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.scheduling/Availability.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.scheduling/ClockStatus { // co.tracesource.sdk.scheduling/ClockStatus|null[0]
+    final val clockedInAt // co.tracesource.sdk.scheduling/ClockStatus.clockedInAt|{}clockedInAt[0]
+        final fun <get-clockedInAt>(): kotlin.time/Instant? // co.tracesource.sdk.scheduling/ClockStatus.clockedInAt.<get-clockedInAt>|<get-clockedInAt>(){}[0]
+    final val isAtWork // co.tracesource.sdk.scheduling/ClockStatus.isAtWork|{}isAtWork[0]
+        final fun <get-isAtWork>(): kotlin/Boolean // co.tracesource.sdk.scheduling/ClockStatus.isAtWork.<get-isAtWork>|<get-isAtWork>(){}[0]
+    final val shiftId // co.tracesource.sdk.scheduling/ClockStatus.shiftId|{}shiftId[0]
+        final fun <get-shiftId>(): kotlin/String? // co.tracesource.sdk.scheduling/ClockStatus.shiftId.<get-shiftId>|<get-shiftId>(){}[0]
+    final val unsent // co.tracesource.sdk.scheduling/ClockStatus.unsent|{}unsent[0]
+        final fun <get-unsent>(): kotlin.collections/List<co.tracesource.sdk.scheduling/UnsentClock> // co.tracesource.sdk.scheduling/ClockStatus.unsent.<get-unsent>|<get-unsent>(){}[0]
+
+    final fun component1(): kotlin.time/Instant? // co.tracesource.sdk.scheduling/ClockStatus.component1|component1(){}[0]
+    final fun component2(): kotlin/String? // co.tracesource.sdk.scheduling/ClockStatus.component2|component2(){}[0]
+    final fun component3(): kotlin.collections/List<co.tracesource.sdk.scheduling/UnsentClock> // co.tracesource.sdk.scheduling/ClockStatus.component3|component3(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.scheduling/ClockStatus.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.scheduling/ClockStatus.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.scheduling/ClockStatus.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.scheduling/Leave { // co.tracesource.sdk.scheduling/Leave|null[0]
+    final val clashingShiftIds // co.tracesource.sdk.scheduling/Leave.clashingShiftIds|{}clashingShiftIds[0]
+        final fun <get-clashingShiftIds>(): kotlin.collections/List<kotlin/String> // co.tracesource.sdk.scheduling/Leave.clashingShiftIds.<get-clashingShiftIds>|<get-clashingShiftIds>(){}[0]
+    final val firstDay // co.tracesource.sdk.scheduling/Leave.firstDay|{}firstDay[0]
+        final fun <get-firstDay>(): kotlinx.datetime/LocalDate // co.tracesource.sdk.scheduling/Leave.firstDay.<get-firstDay>|<get-firstDay>(){}[0]
+    final val lastDay // co.tracesource.sdk.scheduling/Leave.lastDay|{}lastDay[0]
+        final fun <get-lastDay>(): kotlinx.datetime/LocalDate // co.tracesource.sdk.scheduling/Leave.lastDay.<get-lastDay>|<get-lastDay>(){}[0]
+
+    final fun component1(): kotlinx.datetime/LocalDate // co.tracesource.sdk.scheduling/Leave.component1|component1(){}[0]
+    final fun component2(): kotlinx.datetime/LocalDate // co.tracesource.sdk.scheduling/Leave.component2|component2(){}[0]
+    final fun component3(): kotlin.collections/List<kotlin/String> // co.tracesource.sdk.scheduling/Leave.component3|component3(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.scheduling/Leave.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.scheduling/Leave.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.scheduling/Leave.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.scheduling/SchedulingClient { // co.tracesource.sdk.scheduling/SchedulingClient|null[0]
+    final val clockStatus // co.tracesource.sdk.scheduling/SchedulingClient.clockStatus|{}clockStatus[0]
+        final fun <get-clockStatus>(): kotlinx.coroutines.flow/Flow<co.tracesource.sdk.scheduling/ClockStatus> // co.tracesource.sdk.scheduling/SchedulingClient.clockStatus.<get-clockStatus>|<get-clockStatus>(){}[0]
+
+    final suspend fun availability(): co.tracesource.sdk.scheduling/Availability // co.tracesource.sdk.scheduling/SchedulingClient.availability|availability(){}[0]
+    final suspend fun clearUnavailable(kotlinx.datetime/LocalDate) // co.tracesource.sdk.scheduling/SchedulingClient.clearUnavailable|clearUnavailable(kotlinx.datetime.LocalDate){}[0]
+    final suspend fun clockIn(kotlin/String? = ..., kotlin.time/Instant = ...): co.tracesource.sdk.scheduling/ClockDelivery // co.tracesource.sdk.scheduling/SchedulingClient.clockIn|clockIn(kotlin.String?;kotlin.time.Instant){}[0]
+    final suspend fun clockOut(kotlin.time/Instant = ...): co.tracesource.sdk.scheduling/ClockDelivery // co.tracesource.sdk.scheduling/SchedulingClient.clockOut|clockOut(kotlin.time.Instant){}[0]
+    final suspend fun dismissRefusedClock(kotlin/String) // co.tracesource.sdk.scheduling/SchedulingClient.dismissRefusedClock|dismissRefusedClock(kotlin.String){}[0]
+    final suspend fun markUnavailable(kotlinx.datetime/LocalDate, co.tracesource.sdk.scheduling/UnavailableHours? = ...): co.tracesource.sdk.scheduling/Availability // co.tracesource.sdk.scheduling/SchedulingClient.markUnavailable|markUnavailable(kotlinx.datetime.LocalDate;co.tracesource.sdk.scheduling.UnavailableHours?){}[0]
+    final suspend fun offerShift(kotlin/String, co.tracesource.sdk/IdempotencyKey = ...): co.tracesource.sdk.scheduling/StaffRequest // co.tracesource.sdk.scheduling/SchedulingClient.offerShift|offerShift(kotlin.String;co.tracesource.sdk.IdempotencyKey){}[0]
+    final suspend fun refreshClockStatus(): co.tracesource.sdk.scheduling/ClockStatus // co.tracesource.sdk.scheduling/SchedulingClient.refreshClockStatus|refreshClockStatus(){}[0]
+    final suspend fun requestLeave(kotlinx.datetime/LocalDate, kotlinx.datetime/LocalDate, co.tracesource.sdk/IdempotencyKey = ...): co.tracesource.sdk.scheduling/StaffRequest // co.tracesource.sdk.scheduling/SchedulingClient.requestLeave|requestLeave(kotlinx.datetime.LocalDate;kotlinx.datetime.LocalDate;co.tracesource.sdk.IdempotencyKey){}[0]
+    final suspend fun requests(kotlin/String? = ...): co.tracesource.sdk/Page<co.tracesource.sdk.scheduling/StaffRequest> // co.tracesource.sdk.scheduling/SchedulingClient.requests|requests(kotlin.String?){}[0]
+    final suspend fun savedShifts(kotlin.time/Instant, kotlin.time/Instant): co.tracesource.sdk.scheduling/ShiftList? // co.tracesource.sdk.scheduling/SchedulingClient.savedShifts|savedShifts(kotlin.time.Instant;kotlin.time.Instant){}[0]
+    final suspend fun sendWaitingClocks() // co.tracesource.sdk.scheduling/SchedulingClient.sendWaitingClocks|sendWaitingClocks(){}[0]
+    final suspend fun shifts(kotlin.time/Instant, kotlin.time/Instant): co.tracesource.sdk.scheduling/ShiftList // co.tracesource.sdk.scheduling/SchedulingClient.shifts|shifts(kotlin.time.Instant;kotlin.time.Instant){}[0]
+    final suspend fun swapOffers(kotlin/String? = ...): co.tracesource.sdk/Page<co.tracesource.sdk.scheduling/SwapOffer> // co.tracesource.sdk.scheduling/SchedulingClient.swapOffers|swapOffers(kotlin.String?){}[0]
+    final suspend fun takeSwapOffer(kotlin/String, co.tracesource.sdk/IdempotencyKey = ...): co.tracesource.sdk.scheduling/StaffRequest // co.tracesource.sdk.scheduling/SchedulingClient.takeSwapOffer|takeSwapOffer(kotlin.String;co.tracesource.sdk.IdempotencyKey){}[0]
+    final suspend fun timeEntries(kotlin/String? = ...): co.tracesource.sdk/Page<co.tracesource.sdk.scheduling/TimeEntry> // co.tracesource.sdk.scheduling/SchedulingClient.timeEntries|timeEntries(kotlin.String?){}[0]
+    final suspend fun withdrawRequest(kotlin/String) // co.tracesource.sdk.scheduling/SchedulingClient.withdrawRequest|withdrawRequest(kotlin.String){}[0]
+}
+
+final class co.tracesource.sdk.scheduling/Shift { // co.tracesource.sdk.scheduling/Shift|null[0]
+    final val day // co.tracesource.sdk.scheduling/Shift.day|{}day[0]
+        final fun <get-day>(): kotlinx.datetime/LocalDate // co.tracesource.sdk.scheduling/Shift.day.<get-day>|<get-day>(){}[0]
+    final val duration // co.tracesource.sdk.scheduling/Shift.duration|{}duration[0]
+        final fun <get-duration>(): kotlin.time/Duration // co.tracesource.sdk.scheduling/Shift.duration.<get-duration>|<get-duration>(){}[0]
+    final val endsAt // co.tracesource.sdk.scheduling/Shift.endsAt|{}endsAt[0]
+        final fun <get-endsAt>(): kotlin.time/Instant // co.tracesource.sdk.scheduling/Shift.endsAt.<get-endsAt>|<get-endsAt>(){}[0]
+    final val endsOnLaterDay // co.tracesource.sdk.scheduling/Shift.endsOnLaterDay|{}endsOnLaterDay[0]
+        final fun <get-endsOnLaterDay>(): kotlin/Boolean // co.tracesource.sdk.scheduling/Shift.endsOnLaterDay.<get-endsOnLaterDay>|<get-endsOnLaterDay>(){}[0]
+    final val id // co.tracesource.sdk.scheduling/Shift.id|{}id[0]
+        final fun <get-id>(): kotlin/String // co.tracesource.sdk.scheduling/Shift.id.<get-id>|<get-id>(){}[0]
+    final val localEnd // co.tracesource.sdk.scheduling/Shift.localEnd|{}localEnd[0]
+        final fun <get-localEnd>(): kotlinx.datetime/LocalDateTime // co.tracesource.sdk.scheduling/Shift.localEnd.<get-localEnd>|<get-localEnd>(){}[0]
+    final val localStart // co.tracesource.sdk.scheduling/Shift.localStart|{}localStart[0]
+        final fun <get-localStart>(): kotlinx.datetime/LocalDateTime // co.tracesource.sdk.scheduling/Shift.localStart.<get-localStart>|<get-localStart>(){}[0]
+    final val roleId // co.tracesource.sdk.scheduling/Shift.roleId|{}roleId[0]
+        final fun <get-roleId>(): kotlin/String // co.tracesource.sdk.scheduling/Shift.roleId.<get-roleId>|<get-roleId>(){}[0]
+    final val siteId // co.tracesource.sdk.scheduling/Shift.siteId|{}siteId[0]
+        final fun <get-siteId>(): kotlin/String // co.tracesource.sdk.scheduling/Shift.siteId.<get-siteId>|<get-siteId>(){}[0]
+    final val startsAt // co.tracesource.sdk.scheduling/Shift.startsAt|{}startsAt[0]
+        final fun <get-startsAt>(): kotlin.time/Instant // co.tracesource.sdk.scheduling/Shift.startsAt.<get-startsAt>|<get-startsAt>(){}[0]
+    final val timeZone // co.tracesource.sdk.scheduling/Shift.timeZone|{}timeZone[0]
+        final fun <get-timeZone>(): kotlinx.datetime/TimeZone // co.tracesource.sdk.scheduling/Shift.timeZone.<get-timeZone>|<get-timeZone>(){}[0]
+    final val updatedAt // co.tracesource.sdk.scheduling/Shift.updatedAt|{}updatedAt[0]
+        final fun <get-updatedAt>(): kotlin.time/Instant // co.tracesource.sdk.scheduling/Shift.updatedAt.<get-updatedAt>|<get-updatedAt>(){}[0]
+
+    final fun component1(): kotlin/String // co.tracesource.sdk.scheduling/Shift.component1|component1(){}[0]
+    final fun component2(): kotlin/String // co.tracesource.sdk.scheduling/Shift.component2|component2(){}[0]
+    final fun component3(): kotlin/String // co.tracesource.sdk.scheduling/Shift.component3|component3(){}[0]
+    final fun component4(): kotlinx.datetime/TimeZone // co.tracesource.sdk.scheduling/Shift.component4|component4(){}[0]
+    final fun component5(): kotlin.time/Instant // co.tracesource.sdk.scheduling/Shift.component5|component5(){}[0]
+    final fun component6(): kotlin.time/Instant // co.tracesource.sdk.scheduling/Shift.component6|component6(){}[0]
+    final fun component7(): kotlin.time/Instant // co.tracesource.sdk.scheduling/Shift.component7|component7(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.scheduling/Shift.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.scheduling/Shift.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.scheduling/Shift.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.scheduling/ShiftList { // co.tracesource.sdk.scheduling/ShiftList|null[0]
+    final val isOfflineCopy // co.tracesource.sdk.scheduling/ShiftList.isOfflineCopy|{}isOfflineCopy[0]
+        final fun <get-isOfflineCopy>(): kotlin/Boolean // co.tracesource.sdk.scheduling/ShiftList.isOfflineCopy.<get-isOfflineCopy>|<get-isOfflineCopy>(){}[0]
+    final val knownUntil // co.tracesource.sdk.scheduling/ShiftList.knownUntil|{}knownUntil[0]
+        final fun <get-knownUntil>(): kotlin.time/Instant // co.tracesource.sdk.scheduling/ShiftList.knownUntil.<get-knownUntil>|<get-knownUntil>(){}[0]
+    final val savedAt // co.tracesource.sdk.scheduling/ShiftList.savedAt|{}savedAt[0]
+        final fun <get-savedAt>(): kotlin.time/Instant // co.tracesource.sdk.scheduling/ShiftList.savedAt.<get-savedAt>|<get-savedAt>(){}[0]
+    final val shifts // co.tracesource.sdk.scheduling/ShiftList.shifts|{}shifts[0]
+        final fun <get-shifts>(): kotlin.collections/List<co.tracesource.sdk.scheduling/Shift> // co.tracesource.sdk.scheduling/ShiftList.shifts.<get-shifts>|<get-shifts>(){}[0]
+
+    final fun component1(): kotlin.collections/List<co.tracesource.sdk.scheduling/Shift> // co.tracesource.sdk.scheduling/ShiftList.component1|component1(){}[0]
+    final fun component2(): kotlin.time/Instant // co.tracesource.sdk.scheduling/ShiftList.component2|component2(){}[0]
+    final fun component3(): kotlin/Boolean // co.tracesource.sdk.scheduling/ShiftList.component3|component3(){}[0]
+    final fun component4(): kotlin.time/Instant // co.tracesource.sdk.scheduling/ShiftList.component4|component4(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.scheduling/ShiftList.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.scheduling/ShiftList.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.scheduling/ShiftList.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.scheduling/StaffRequest { // co.tracesource.sdk.scheduling/StaffRequest|null[0]
+    final val createdAt // co.tracesource.sdk.scheduling/StaffRequest.createdAt|{}createdAt[0]
+        final fun <get-createdAt>(): kotlin.time/Instant // co.tracesource.sdk.scheduling/StaffRequest.createdAt.<get-createdAt>|<get-createdAt>(){}[0]
+    final val decidedAt // co.tracesource.sdk.scheduling/StaffRequest.decidedAt|{}decidedAt[0]
+        final fun <get-decidedAt>(): kotlin.time/Instant? // co.tracesource.sdk.scheduling/StaffRequest.decidedAt.<get-decidedAt>|<get-decidedAt>(){}[0]
+    final val id // co.tracesource.sdk.scheduling/StaffRequest.id|{}id[0]
+        final fun <get-id>(): kotlin/String // co.tracesource.sdk.scheduling/StaffRequest.id.<get-id>|<get-id>(){}[0]
+    final val leave // co.tracesource.sdk.scheduling/StaffRequest.leave|{}leave[0]
+        final fun <get-leave>(): co.tracesource.sdk.scheduling/Leave? // co.tracesource.sdk.scheduling/StaffRequest.leave.<get-leave>|<get-leave>(){}[0]
+    final val status // co.tracesource.sdk.scheduling/StaffRequest.status|{}status[0]
+        final fun <get-status>(): co.tracesource.sdk.scheduling/RequestStatus // co.tracesource.sdk.scheduling/StaffRequest.status.<get-status>|<get-status>(){}[0]
+    final val swap // co.tracesource.sdk.scheduling/StaffRequest.swap|{}swap[0]
+        final fun <get-swap>(): co.tracesource.sdk.scheduling/Swap? // co.tracesource.sdk.scheduling/StaffRequest.swap.<get-swap>|<get-swap>(){}[0]
+    final val type // co.tracesource.sdk.scheduling/StaffRequest.type|{}type[0]
+        final fun <get-type>(): co.tracesource.sdk.scheduling/RequestType // co.tracesource.sdk.scheduling/StaffRequest.type.<get-type>|<get-type>(){}[0]
+
+    final fun component1(): kotlin/String // co.tracesource.sdk.scheduling/StaffRequest.component1|component1(){}[0]
+    final fun component2(): co.tracesource.sdk.scheduling/RequestType // co.tracesource.sdk.scheduling/StaffRequest.component2|component2(){}[0]
+    final fun component3(): co.tracesource.sdk.scheduling/RequestStatus // co.tracesource.sdk.scheduling/StaffRequest.component3|component3(){}[0]
+    final fun component4(): kotlin.time/Instant // co.tracesource.sdk.scheduling/StaffRequest.component4|component4(){}[0]
+    final fun component5(): kotlin.time/Instant? // co.tracesource.sdk.scheduling/StaffRequest.component5|component5(){}[0]
+    final fun component6(): co.tracesource.sdk.scheduling/Leave? // co.tracesource.sdk.scheduling/StaffRequest.component6|component6(){}[0]
+    final fun component7(): co.tracesource.sdk.scheduling/Swap? // co.tracesource.sdk.scheduling/StaffRequest.component7|component7(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.scheduling/StaffRequest.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.scheduling/StaffRequest.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.scheduling/StaffRequest.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.scheduling/Swap { // co.tracesource.sdk.scheduling/Swap|null[0]
+    final val isTaken // co.tracesource.sdk.scheduling/Swap.isTaken|{}isTaken[0]
+        final fun <get-isTaken>(): kotlin/Boolean // co.tracesource.sdk.scheduling/Swap.isTaken.<get-isTaken>|<get-isTaken>(){}[0]
+    final val shift // co.tracesource.sdk.scheduling/Swap.shift|{}shift[0]
+        final fun <get-shift>(): co.tracesource.sdk.scheduling/Shift // co.tracesource.sdk.scheduling/Swap.shift.<get-shift>|<get-shift>(){}[0]
+
+    final fun component1(): co.tracesource.sdk.scheduling/Shift // co.tracesource.sdk.scheduling/Swap.component1|component1(){}[0]
+    final fun component2(): kotlin/Boolean // co.tracesource.sdk.scheduling/Swap.component2|component2(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.scheduling/Swap.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.scheduling/Swap.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.scheduling/Swap.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.scheduling/SwapOffer { // co.tracesource.sdk.scheduling/SwapOffer|null[0]
+    final val offeredByName // co.tracesource.sdk.scheduling/SwapOffer.offeredByName|{}offeredByName[0]
+        final fun <get-offeredByName>(): kotlin/String? // co.tracesource.sdk.scheduling/SwapOffer.offeredByName.<get-offeredByName>|<get-offeredByName>(){}[0]
+    final val requestId // co.tracesource.sdk.scheduling/SwapOffer.requestId|{}requestId[0]
+        final fun <get-requestId>(): kotlin/String // co.tracesource.sdk.scheduling/SwapOffer.requestId.<get-requestId>|<get-requestId>(){}[0]
+    final val shift // co.tracesource.sdk.scheduling/SwapOffer.shift|{}shift[0]
+        final fun <get-shift>(): co.tracesource.sdk.scheduling/Shift // co.tracesource.sdk.scheduling/SwapOffer.shift.<get-shift>|<get-shift>(){}[0]
+
+    final fun component1(): kotlin/String // co.tracesource.sdk.scheduling/SwapOffer.component1|component1(){}[0]
+    final fun component2(): co.tracesource.sdk.scheduling/Shift // co.tracesource.sdk.scheduling/SwapOffer.component2|component2(){}[0]
+    final fun component3(): kotlin/String? // co.tracesource.sdk.scheduling/SwapOffer.component3|component3(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.scheduling/SwapOffer.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.scheduling/SwapOffer.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.scheduling/SwapOffer.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.scheduling/TimeEntry { // co.tracesource.sdk.scheduling/TimeEntry|null[0]
+    final val clockedInAt // co.tracesource.sdk.scheduling/TimeEntry.clockedInAt|{}clockedInAt[0]
+        final fun <get-clockedInAt>(): kotlin.time/Instant // co.tracesource.sdk.scheduling/TimeEntry.clockedInAt.<get-clockedInAt>|<get-clockedInAt>(){}[0]
+    final val clockedOutAt // co.tracesource.sdk.scheduling/TimeEntry.clockedOutAt|{}clockedOutAt[0]
+        final fun <get-clockedOutAt>(): kotlin.time/Instant? // co.tracesource.sdk.scheduling/TimeEntry.clockedOutAt.<get-clockedOutAt>|<get-clockedOutAt>(){}[0]
+    final val id // co.tracesource.sdk.scheduling/TimeEntry.id|{}id[0]
+        final fun <get-id>(): kotlin/String // co.tracesource.sdk.scheduling/TimeEntry.id.<get-id>|<get-id>(){}[0]
+    final val sentLate // co.tracesource.sdk.scheduling/TimeEntry.sentLate|{}sentLate[0]
+        final fun <get-sentLate>(): kotlin/Boolean // co.tracesource.sdk.scheduling/TimeEntry.sentLate.<get-sentLate>|<get-sentLate>(){}[0]
+    final val shiftId // co.tracesource.sdk.scheduling/TimeEntry.shiftId|{}shiftId[0]
+        final fun <get-shiftId>(): kotlin/String? // co.tracesource.sdk.scheduling/TimeEntry.shiftId.<get-shiftId>|<get-shiftId>(){}[0]
+
+    final fun component1(): kotlin/String // co.tracesource.sdk.scheduling/TimeEntry.component1|component1(){}[0]
+    final fun component2(): kotlin/String? // co.tracesource.sdk.scheduling/TimeEntry.component2|component2(){}[0]
+    final fun component3(): kotlin.time/Instant // co.tracesource.sdk.scheduling/TimeEntry.component3|component3(){}[0]
+    final fun component4(): kotlin.time/Instant? // co.tracesource.sdk.scheduling/TimeEntry.component4|component4(){}[0]
+    final fun component5(): kotlin/Boolean // co.tracesource.sdk.scheduling/TimeEntry.component5|component5(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.scheduling/TimeEntry.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.scheduling/TimeEntry.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.scheduling/TimeEntry.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.scheduling/UnavailableDay { // co.tracesource.sdk.scheduling/UnavailableDay|null[0]
+    final val clashingShiftIds // co.tracesource.sdk.scheduling/UnavailableDay.clashingShiftIds|{}clashingShiftIds[0]
+        final fun <get-clashingShiftIds>(): kotlin.collections/List<kotlin/String> // co.tracesource.sdk.scheduling/UnavailableDay.clashingShiftIds.<get-clashingShiftIds>|<get-clashingShiftIds>(){}[0]
+    final val date // co.tracesource.sdk.scheduling/UnavailableDay.date|{}date[0]
+        final fun <get-date>(): kotlinx.datetime/LocalDate // co.tracesource.sdk.scheduling/UnavailableDay.date.<get-date>|<get-date>(){}[0]
+    final val hours // co.tracesource.sdk.scheduling/UnavailableDay.hours|{}hours[0]
+        final fun <get-hours>(): co.tracesource.sdk.scheduling/UnavailableHours? // co.tracesource.sdk.scheduling/UnavailableDay.hours.<get-hours>|<get-hours>(){}[0]
+
+    final fun component1(): kotlinx.datetime/LocalDate // co.tracesource.sdk.scheduling/UnavailableDay.component1|component1(){}[0]
+    final fun component2(): co.tracesource.sdk.scheduling/UnavailableHours? // co.tracesource.sdk.scheduling/UnavailableDay.component2|component2(){}[0]
+    final fun component3(): kotlin.collections/List<kotlin/String> // co.tracesource.sdk.scheduling/UnavailableDay.component3|component3(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.scheduling/UnavailableDay.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.scheduling/UnavailableDay.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.scheduling/UnavailableDay.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.scheduling/UnavailableHours { // co.tracesource.sdk.scheduling/UnavailableHours|null[0]
+    constructor <init>(kotlinx.datetime/LocalTime, kotlinx.datetime/LocalTime) // co.tracesource.sdk.scheduling/UnavailableHours.<init>|<init>(kotlinx.datetime.LocalTime;kotlinx.datetime.LocalTime){}[0]
+
+    final val end // co.tracesource.sdk.scheduling/UnavailableHours.end|{}end[0]
+        final fun <get-end>(): kotlinx.datetime/LocalTime // co.tracesource.sdk.scheduling/UnavailableHours.end.<get-end>|<get-end>(){}[0]
+    final val start // co.tracesource.sdk.scheduling/UnavailableHours.start|{}start[0]
+        final fun <get-start>(): kotlinx.datetime/LocalTime // co.tracesource.sdk.scheduling/UnavailableHours.start.<get-start>|<get-start>(){}[0]
+
+    final fun component1(): kotlinx.datetime/LocalTime // co.tracesource.sdk.scheduling/UnavailableHours.component1|component1(){}[0]
+    final fun component2(): kotlinx.datetime/LocalTime // co.tracesource.sdk.scheduling/UnavailableHours.component2|component2(){}[0]
+    final fun copy(kotlinx.datetime/LocalTime = ..., kotlinx.datetime/LocalTime = ...): co.tracesource.sdk.scheduling/UnavailableHours // co.tracesource.sdk.scheduling/UnavailableHours.copy|copy(kotlinx.datetime.LocalTime;kotlinx.datetime.LocalTime){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.scheduling/UnavailableHours.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.scheduling/UnavailableHours.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.scheduling/UnavailableHours.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.scheduling/UnsentClock { // co.tracesource.sdk.scheduling/UnsentClock|null[0]
+    final val at // co.tracesource.sdk.scheduling/UnsentClock.at|{}at[0]
+        final fun <get-at>(): kotlin.time/Instant // co.tracesource.sdk.scheduling/UnsentClock.at.<get-at>|<get-at>(){}[0]
+    final val direction // co.tracesource.sdk.scheduling/UnsentClock.direction|{}direction[0]
+        final fun <get-direction>(): co.tracesource.sdk.scheduling/ClockDirection // co.tracesource.sdk.scheduling/UnsentClock.direction.<get-direction>|<get-direction>(){}[0]
+    final val id // co.tracesource.sdk.scheduling/UnsentClock.id|{}id[0]
+        final fun <get-id>(): kotlin/String // co.tracesource.sdk.scheduling/UnsentClock.id.<get-id>|<get-id>(){}[0]
+    final val isRefused // co.tracesource.sdk.scheduling/UnsentClock.isRefused|{}isRefused[0]
+        final fun <get-isRefused>(): kotlin/Boolean // co.tracesource.sdk.scheduling/UnsentClock.isRefused.<get-isRefused>|<get-isRefused>(){}[0]
+    final val refusedCode // co.tracesource.sdk.scheduling/UnsentClock.refusedCode|{}refusedCode[0]
+        final fun <get-refusedCode>(): kotlin/String? // co.tracesource.sdk.scheduling/UnsentClock.refusedCode.<get-refusedCode>|<get-refusedCode>(){}[0]
+    final val shiftId // co.tracesource.sdk.scheduling/UnsentClock.shiftId|{}shiftId[0]
+        final fun <get-shiftId>(): kotlin/String? // co.tracesource.sdk.scheduling/UnsentClock.shiftId.<get-shiftId>|<get-shiftId>(){}[0]
+
+    final fun component1(): kotlin/String // co.tracesource.sdk.scheduling/UnsentClock.component1|component1(){}[0]
+    final fun component2(): co.tracesource.sdk.scheduling/ClockDirection // co.tracesource.sdk.scheduling/UnsentClock.component2|component2(){}[0]
+    final fun component3(): kotlin.time/Instant // co.tracesource.sdk.scheduling/UnsentClock.component3|component3(){}[0]
+    final fun component4(): kotlin/String? // co.tracesource.sdk.scheduling/UnsentClock.component4|component4(){}[0]
+    final fun component5(): kotlin/String? // co.tracesource.sdk.scheduling/UnsentClock.component5|component5(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.scheduling/UnsentClock.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.scheduling/UnsentClock.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.scheduling/UnsentClock.toString|toString(){}[0]
+}
+
+final val co.tracesource.sdk.scheduling/scheduling // co.tracesource.sdk.scheduling/scheduling|@co.tracesource.sdk.Session{}scheduling[0]
+    final fun (co.tracesource.sdk/Session).<get-scheduling>(): co.tracesource.sdk.scheduling/SchedulingClient // co.tracesource.sdk.scheduling/scheduling.<get-scheduling>|<get-scheduling>@co.tracesource.sdk.Session(){}[0]

@@ -1,0 +1,66 @@
+package co.tracesource.sdk.scheduling
+
+import co.tracesource.sdk.DataMode
+import co.tracesource.sdk.EndUserToken
+import co.tracesource.sdk.IdempotencyKey
+import co.tracesource.sdk.Person
+import co.tracesource.sdk.StorageFolder
+import co.tracesource.sdk.TraceSource
+import co.tracesource.sdk.TraceSourceConfig
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.engine.mock.toByteArray
+import io.ktor.http.HttpStatusCode
+import kotlinx.io.IOException
+import kotlinx.io.files.Path
+import kotlinx.io.files.SystemTemporaryDirectory
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Instant
+
+fun moment(text: String) = Instant.parse(text)
+
+class TestClock(var time: Instant) : Clock {
+    override fun now() = time
+}
+
+class Sent(val method: String, val path: String, val query: Map<String, String>, val key: String?, val body: String)
+
+/** Answers by path. An answer that is not set is a lost connection. */
+class FakeApi(now: String = "2027-03-01T06:00:00Z") {
+    val clock = TestClock(moment(now))
+    val sent = mutableListOf<Sent>()
+    var answer: (Sent) -> Pair<Int, String>? = { null }
+    private val folder = StorageFolder(Path(SystemTemporaryDirectory, "sdk-${IdempotencyKey.random()}").toString())
+
+    /** A new one each time, as after the app was closed and opened. */
+    fun open(): SchedulingClient = TraceSource(
+        TraceSourceConfig("https://api.example.com", DataMode.Test),
+        { EndUserToken("t", clock.now() + 1.hours, it.customerId, it.userId) },
+        folder, clock,
+        HttpClient(MockEngine { request ->
+            val call = Sent(
+                request.method.value,
+                request.url.encodedPath.removePrefix("/scheduling/me/"),
+                request.url.parameters.entries().associate { it.key to it.value.first() },
+                request.headers["Idempotency-Key"],
+                request.body.toByteArray().decodeToString(),
+            )
+            sent += call
+            val (status, body) = answer(call) ?: throw IOException("offline")
+            respond(body, HttpStatusCode.fromValue(status))
+        }) { expectSuccess = false },
+    ).session(Person("hotel-12", "emp-101")).scheduling
+}
+
+fun page(vararg rows: String, next: String? = null) =
+    200 to """{"data":{"items":[${rows.joinToString()}],"nextCursor":${next?.let { "\"$it\"" }}}}"""
+
+fun shiftJson(id: String, start: String, end: String, zone: String = "Europe/Stockholm") =
+    """{"shiftId":"$id","roleId":"desk","siteId":"city","timeZone":"$zone","startsAt":"$start","endsAt":"$end","updatedAt":"2027-02-01T00:00:00Z"}"""
+
+fun entryJson(inAt: String, outAt: String? = null, shift: String? = null) =
+    """{"entryId":"tim_1","staffId":"emp-101","shiftId":${shift?.let { "\"$it\"" }},"clockedInAt":"$inAt","clockedOutAt":${outAt?.let { "\"$it\"" }},"sentLate":false}"""
+
+fun refusal(status: Int, code: String) = status to """{"error":{"code":"$code","message":"no"}}"""
