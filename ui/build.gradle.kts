@@ -8,6 +8,7 @@ kotlin {
     android {}
     sourceSets {
         androidMain.dependencies {
+            implementation(project(":core"))
             api(project.dependencies.platform(libs.compose.bom))
             api(libs.compose.material3)
         }

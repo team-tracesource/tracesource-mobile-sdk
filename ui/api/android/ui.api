@@ -1,0 +1,41 @@
+public final class co/tracesource/sdk/ui/StateColors {
+	public static final field $stable I
+	public static final field Companion Lco/tracesource/sdk/ui/StateColors$Companion;
+	public synthetic fun <init> (JJJJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getGood-0d7_KjU ()J
+	public final fun getGoodTint-0d7_KjU ()J
+	public final fun getUnsure-0d7_KjU ()J
+	public final fun getUnsureTint-0d7_KjU ()J
+	public final fun getWrong-0d7_KjU ()J
+	public final fun getWrongTint-0d7_KjU ()J
+}
+
+public final class co/tracesource/sdk/ui/StateColors$Companion {
+	public final fun getDark ()Lco/tracesource/sdk/ui/StateColors;
+	public final fun getLight ()Lco/tracesource/sdk/ui/StateColors;
+}
+
+public final class co/tracesource/sdk/ui/TraceSourceTheme {
+	public static final field $stable I
+	public static final field Companion Lco/tracesource/sdk/ui/TraceSourceTheme$Companion;
+	public synthetic fun <init> (JJJJJJJJJLco/tracesource/sdk/ui/StateColors;JJLandroidx/compose/ui/graphics/Shape;Landroidx/compose/ui/graphics/Shape;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAccent-0d7_KjU ()J
+	public final fun getBackground-0d7_KjU ()J
+	public final fun getButtonShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getCameraBackground-0d7_KjU ()J
+	public final fun getCard-0d7_KjU ()J
+	public final fun getCardShape ()Landroidx/compose/ui/graphics/Shape;
+	public final fun getLine-0d7_KjU ()J
+	public final fun getNotice-0d7_KjU ()J
+	public final fun getOnAccent-0d7_KjU ()J
+	public final fun getOnCamera-0d7_KjU ()J
+	public final fun getOnNotice-0d7_KjU ()J
+	public final fun getQuietText-0d7_KjU ()J
+	public final fun getStates ()Lco/tracesource/sdk/ui/StateColors;
+	public final fun getText-0d7_KjU ()J
+}
+
+public final class co/tracesource/sdk/ui/TraceSourceTheme$Companion {
+	public final fun fromMaterial-HkLy8-Y (JJJJJJJJJLco/tracesource/sdk/ui/StateColors;JJLandroidx/compose/ui/graphics/Shape;Landroidx/compose/ui/graphics/Shape;Landroidx/compose/runtime/Composer;III)Lco/tracesource/sdk/ui/TraceSourceTheme;
+}
+

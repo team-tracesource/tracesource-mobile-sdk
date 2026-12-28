@@ -14,6 +14,7 @@ fun version(name: String) = catalog.findVersion(name).get().requiredVersion
 @OptIn(ExperimentalAbiValidation::class)
 kotlin {
     explicitApi()
+    sourceSets.all { languageSettings.optIn("co.tracesource.sdk.InternalTraceSourceApi") }
 
     // `check` fails when the public API changes. If you meant it: ./gradlew updateKotlinAbi
     abiValidation {

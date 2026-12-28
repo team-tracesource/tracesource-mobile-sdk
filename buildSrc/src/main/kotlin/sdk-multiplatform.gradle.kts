@@ -17,7 +17,6 @@ kotlin {
     jvm { compilerOptions { jvmTarget.set(JvmTarget.JVM_11) } } // fast tests
 
     sourceSets {
-        all { languageSettings.optIn("co.tracesource.sdk.InternalTraceSourceApi") }
         commonTest.dependencies {
             implementation(library("kotlin-test"))
             implementation(library("coroutines-test"))

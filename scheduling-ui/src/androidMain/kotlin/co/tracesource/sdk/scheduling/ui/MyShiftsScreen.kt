@@ -18,7 +18,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -26,14 +25,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -48,6 +44,9 @@ import co.tracesource.sdk.scheduling.myshifts.MyShiftsPresenter
 import co.tracesource.sdk.scheduling.myshifts.MyShiftsProblem
 import co.tracesource.sdk.scheduling.myshifts.MyShiftsState
 import co.tracesource.sdk.scheduling.myshifts.ShiftDay
+import co.tracesource.sdk.ui.TraceSourceTheme
+import co.tracesource.sdk.ui.internal.Notice
+import co.tracesource.sdk.ui.internal.TextOnlyButton
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -64,7 +63,7 @@ import kotlin.time.Duration.Companion.hours
 public fun MyShiftsScreen(
     scheduling: SchedulingClient,
     modifier: Modifier = Modifier,
-    theme: MyShiftsTheme = MyShiftsTheme.fromMaterial(),
+    theme: TraceSourceTheme = TraceSourceTheme.fromMaterial(),
     names: ShiftNames = remember { ShiftNames() },
     options: MyShiftsOptions = remember { MyShiftsOptions(clockInOpens = 1.hours, showClock = true) },
     contentPadding: PaddingValues = PaddingValues(16.dp),
@@ -91,7 +90,7 @@ public fun MyShiftsContent(
     onClock: () -> Unit,
     onDismissProblem: () -> Unit,
     modifier: Modifier = Modifier,
-    theme: MyShiftsTheme = MyShiftsTheme.fromMaterial(),
+    theme: TraceSourceTheme = TraceSourceTheme.fromMaterial(),
     names: ShiftNames = remember { ShiftNames() },
     contentPadding: PaddingValues = PaddingValues(16.dp),
 ) {
@@ -154,7 +153,7 @@ public fun MyShiftsContent(
                     if (state.isLoadingMore) {
                         CircularProgressIndicator(color = theme.accent)
                     } else {
-                        QuietButton(stringResource(R.string.tracesource_show_more), onLoadMore, theme.accent)
+                        TextOnlyButton(stringResource(R.string.tracesource_show_more), onLoadMore, theme.accent)
                     }
                 }
             }
@@ -164,7 +163,7 @@ public fun MyShiftsContent(
 
 private fun LazyListScope.dayItems(
     day: ShiftDay,
-    theme: MyShiftsTheme,
+    theme: TraceSourceTheme,
     names: ShiftNames,
     format: ShiftFormat,
 ) {
@@ -187,7 +186,7 @@ private fun LazyListScope.dayItems(
 }
 
 @Composable
-private fun ShiftCard(shift: Shift, theme: MyShiftsTheme, names: ShiftNames, format: ShiftFormat) {
+private fun ShiftCard(shift: Shift, theme: TraceSourceTheme, names: ShiftNames, format: ShiftFormat) {
     val note = listOfNotNull(
         stringResource(R.string.tracesource_next_day).takeIf { shift.endsOnLaterDay },
         format.otherZone(shift)?.let { stringResource(R.string.tracesource_local_time, it) },
@@ -228,7 +227,7 @@ private fun ClockCard(
     waits: Boolean,
     isBusy: Boolean,
     onClock: () -> Unit,
-    theme: MyShiftsTheme,
+    theme: TraceSourceTheme,
     names: ShiftNames,
     format: ShiftFormat,
     today: LocalDate,
@@ -262,34 +261,10 @@ private fun ClockCard(
 }
 
 @Composable
-private fun Notice(text: String, action: String, onAction: () -> Unit, theme: MyShiftsTheme) {
-    Row(
-        Modifier.fillMaxWidth().clip(theme.cardShape).background(theme.notice)
-            .padding(start = 16.dp, end = 4.dp).semantics { liveRegion = LiveRegionMode.Polite },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text,
-            Modifier.weight(1f).padding(vertical = 12.dp),
-            color = theme.onNotice,
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        QuietButton(action, onAction, theme.onNotice)
-    }
-}
-
-@Composable
-private fun Message(text: String, action: String?, onAction: () -> Unit, theme: MyShiftsTheme) {
+private fun Message(text: String, action: String?, onAction: () -> Unit, theme: TraceSourceTheme) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(text, color = theme.text, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium)
-        if (action != null) QuietButton(action, onAction, theme.accent)
-    }
-}
-
-@Composable
-private fun QuietButton(text: String, onClick: () -> Unit, color: Color) {
-    TextButton(onClick, Modifier.heightIn(min = 48.dp), colors = ButtonDefaults.textButtonColors(contentColor = color)) {
-        Text(text)
+        if (action != null) TextOnlyButton(action, onAction, theme.accent)
     }
 }
 

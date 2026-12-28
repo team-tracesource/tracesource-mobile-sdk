@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An app can change or translate any of these by declaring the same name. -->
+<resources>
+    <string name="tracesource_sight_test">Test</string>
+    <string name="tracesource_sight_close">Close</string>
+    <string name="tracesource_sight_ok">OK</string>
+    <string name="tracesource_sight_opening">Opening the camera</string>
+    <string name="tracesource_sight_camera_view">What the camera sees</string>
+    <string name="tracesource_sight_photo">The photo</string>
+
+    <string name="tracesource_sight_take_photo">Take the photo</string>
+    <string name="tracesource_sight_focus_held">Focus held</string>
+    <string name="tracesource_sight_focus_again">Focus again</string>
+    <string name="tracesource_sight_take_again">Take it again</string>
+    <string name="tracesource_sight_try_again">Try again</string>
+    <string name="tracesource_sight_next_item">Next item</string>
+    <string name="tracesource_sight_check_again">Fixed, check again</string>
+    <string name="tracesource_sight_ask_someone_else">Ask someone else</string>
+    <string name="tracesource_sight_open_settings">Open settings</string>
+
+    <string name="tracesource_sight_sending">Sending</string>
+    <string name="tracesource_sight_checking">Looking</string>
+    <string name="tracesource_sight_saved_on_phone">The photo is saved on this phone</string>
+    <string name="tracesource_sight_result_not_here">The result is not here yet</string>
+    <!-- %1$d photos, %2$d days -->
+    <plurals name="tracesource_sight_expired">
+        <item quantity="one">%1$d unsent photo was deleted after %2$d days</item>
+        <item quantity="other">%1$d unsent photos were deleted after %2$d days</item>
+    </plurals>
+
+    <string name="tracesource_sight_passed">Passed</string>
+    <string name="tracesource_sight_not_right">Not right</string>
+    <string name="tracesource_sight_person_must_look">A person must look</string>
+    <string name="tracesource_sight_is_it_right">Is it right?</string>
+    <string name="tracesource_sight_it_is_right">It is right</string>
+    <string name="tracesource_sight_it_is_not_right">It is not right</string>
+    <string name="tracesource_sight_saving">Saving</string>
+    <!-- %1$s says why -->
+    <string name="tracesource_sight_not_saved">%1$s. Not saved, try again.</string>
+    <string name="tracesource_sight_decided_right">Saved as right</string>
+    <string name="tracesource_sight_decided_not_right">Saved as not right</string>
+    <!-- Only the regions that were set up. It says nothing about the rest of the item. -->
+    <plurals name="tracesource_sight_regions_right">
+        <item quantity="one">%1$d region looks right</item>
+        <item quantity="other">%1$d regions look right</item>
+    </plurals>
+    <string name="tracesource_sight_more">%1$d more</string>
+
+    <string name="tracesource_sight_camera_is_off">The camera is off</string>
+    <string name="tracesource_sight_allow_camera">Allow it for this app</string>
+    <string name="tracesource_sight_no_camera">No camera here</string>
+
+    <string name="tracesource_sight_hint_too_dark">It is too dark</string>
+    <string name="tracesource_sight_hint_too_bright">There is too much light</string>
+    <string name="tracesource_sight_hint_shine">Tilt it a little, there is a shine</string>
+    <string name="tracesource_sight_hint_closer">Move a little closer</string>
+    <string name="tracesource_sight_hint_back">Move back a little</string>
+    <string name="tracesource_sight_hint_into_frame">Move it into the frame</string>
+    <string name="tracesource_sight_hint_hold_still">Hold still</string>
+
+    <string name="tracesource_sight_retake_blur">It is blurred. Hold still</string>
+    <string name="tracesource_sight_retake_light">The light is not right</string>
+    <string name="tracesource_sight_retake_shine">There is a shine on it</string>
+    <string name="tracesource_sight_retake_frame">It is not in the frame</string>
+    <string name="tracesource_sight_retake_line_up">Line it up with the outline</string>
+    <string name="tracesource_sight_retake_other">This photo cannot be used</string>
+
+    <string name="tracesource_sight_region_right">Right</string>
+    <string name="tracesource_sight_region_not_right">Not right</string>
+    <string name="tracesource_sight_region_not_sure">Not sure</string>
+    <string name="tracesource_sight_wrong_colour">Wrong colour</string>
+    <string name="tracesource_sight_looks_different">Looks different</string>
+    <string name="tracesource_sight_upside_down">Upside down</string>
+    <string name="tracesource_sight_out_of_place">Out of place</string>
+    <string name="tracesource_sight_wrong_position">Wrong position</string>
+    <string name="tracesource_sight_cannot_see">Cannot see it</string>
+    <string name="tracesource_sight_not_found">Not found</string>
+
+    <string name="tracesource_sight_offline">No connection</string>
+    <string name="tracesource_sight_busy">TraceSight is busy</string>
+    <string name="tracesource_sight_sign_in">Sign in again</string>
+    <string name="tracesource_sight_still_looking">Still looking</string>
+    <string name="tracesource_sight_not_allowed">You cannot do this</string>
+    <string name="tracesource_sight_not_here">It is not here</string>
+    <string name="tracesource_sight_not_ready">This product is not ready yet</string>
+    <string name="tracesource_sight_phone_full">No room on this phone</string>
+    <string name="tracesource_sight_waited_too_long">The photo waited too long</string>
+    <string name="tracesource_sight_did_not_work">That did not work</string>
+</resources>
