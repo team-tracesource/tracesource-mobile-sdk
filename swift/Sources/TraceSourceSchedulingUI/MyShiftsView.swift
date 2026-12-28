@@ -11,7 +11,7 @@ public struct MyShiftsView: View {
     /// - Parameter clockInOpens: how long before a shift the clock-in button appears.
     public init(
         scheduling: SchedulingClient,
-        theme: MyShiftsTheme = MyShiftsTheme(),
+        theme: TraceSourceTheme = TraceSourceTheme(),
         names: ShiftNames = ShiftNames(),
         texts: MyShiftsTexts = MyShiftsTexts(),
         clockInOpens: TimeInterval = 3600,
@@ -48,7 +48,7 @@ public struct MyShiftsView: View {
 }
 
 struct Look {
-    let theme: MyShiftsTheme
+    let theme: TraceSourceTheme
     let names: ShiftNames
     let texts: MyShiftsTexts
     var format = ShiftFormat()
@@ -76,7 +76,7 @@ struct MyShiftsContent: View {
     let tapClock: () -> Void
     let dismissProblem: () -> Void
 
-    private var theme: MyShiftsTheme { look.theme }
+    private var theme: TraceSourceTheme { look.theme }
     private var texts: MyShiftsTexts { look.texts }
 
     var body: some View {
@@ -95,7 +95,7 @@ struct MyShiftsContent: View {
                     ForEach(day.shifts, content: card)
                 }
                 Group {
-                    if state.isLoadingMore { ProgressView() } else { quietButton(texts.showMore, theme.accent, loadMore) }
+                    if state.isLoadingMore { ProgressView() } else { TextOnlyButton(text: texts.showMore, color: theme.accent, theme: theme, action: loadMore) }
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -104,11 +104,11 @@ struct MyShiftsContent: View {
 
     @ViewBuilder private var notice: some View {
         if let saved = state.savedAt, state.problem == nil {
-            noticeRow(texts.notUpdated(look.format.phoneTime(saved)), texts.tryAgain, refresh)
+            Notice(text: texts.notUpdated(look.format.phoneTime(saved)), action: texts.tryAgain, onAction: refresh, theme: theme)
         } else if state.problem == .clockRefused {
-            noticeRow(texts.clockRefused, texts.ok, dismissProblem)
+            Notice(text: texts.clockRefused, action: texts.ok, onAction: dismissProblem, theme: theme)
         } else if let problem = state.problem, !state.days.isEmpty {
-            noticeRow(look.text(problem), texts.tryAgain, refresh)
+            Notice(text: look.text(problem), action: texts.tryAgain, onAction: refresh, theme: theme)
         }
     }
 
@@ -169,28 +169,10 @@ struct MyShiftsContent: View {
         .background(theme.card, in: RoundedRectangle(cornerRadius: theme.cardRadius))
     }
 
-    private func noticeRow(_ text: String, _ button: String, _ action: @escaping () -> Void) -> some View {
-        HStack {
-            Text(text).font(theme.font(.subheadline)).foregroundColor(theme.onNotice)
-            Spacer(minLength: 8)
-            quietButton(button, theme.onNotice, action)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 2)
-        .background(theme.notice, in: RoundedRectangle(cornerRadius: theme.cardRadius))
-    }
-
     private func message(_ text: String, _ button: String?, _ action: @escaping () -> Void) -> some View {
         VStack(spacing: 4) {
             Text(text).font(theme.font(.headline)).foregroundColor(theme.text).multilineTextAlignment(.center)
-            if let button { quietButton(button, theme.accent, action) }
+            if let button { TextOnlyButton(text: button, color: theme.accent, theme: theme, action: action) }
         }
-    }
-
-    private func quietButton(_ text: String, _ color: Color, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(text).font(theme.font(.subheadline).weight(.semibold)).foregroundColor(color).frame(minHeight: 44)
-        }
-        .buttonStyle(.plain)
     }
 }

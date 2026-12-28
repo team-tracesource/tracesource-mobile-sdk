@@ -50,9 +50,9 @@ public final class SchedulingClient: @unchecked Sendable {
     // MARK: Leave and swaps
 
     /// Leave and swaps this person asked for, newest first.
-    public func requests(cursor: String? = nil) async throws -> Page<StaffRequest> {
+    public func requests(cursor: String? = nil) async throws -> TraceSourceCore.Page<StaffRequest> {
         let page = try await answer { self.bridge.requests(cursor: cursor, done: $0) }
-        return Page(items: page.items.map { StaffRequest($0) }, nextCursor: page.nextCursor)
+        return TraceSourceCore.Page(items: page.items.map { StaffRequest($0) }, nextCursor: page.nextCursor)
     }
 
     /// Asks a manager for leave. There is no field for a reason, on purpose.
@@ -60,7 +60,7 @@ public final class SchedulingClient: @unchecked Sendable {
     public func requestLeave(
         firstDay: CalendarDay,
         lastDay: CalendarDay,
-        key: IdempotencyKey = IdempotencyKey()
+        key: TraceSourceCore.IdempotencyKey = .init()
     ) async throws -> StaffRequest {
         StaffRequest(try await answer {
             self.bridge.requestLeave(
@@ -75,21 +75,21 @@ public final class SchedulingClient: @unchecked Sendable {
     }
 
     /// Colleagues' shifts this person may take, earliest first.
-    public func swapOffers(cursor: String? = nil) async throws -> Page<SwapOffer> {
+    public func swapOffers(cursor: String? = nil) async throws -> TraceSourceCore.Page<SwapOffer> {
         let page = try await answer { self.bridge.swapOffers(cursor: cursor, done: $0) }
-        return Page(items: page.items.map { SwapOffer($0) }, nextCursor: page.nextCursor)
+        return TraceSourceCore.Page(items: page.items.map { SwapOffer($0) }, nextCursor: page.nextCursor)
     }
 
     /// Offers one of the person's own shifts. It stays theirs until the swap is approved.
     @discardableResult
-    public func offerShift(id: String, key: IdempotencyKey = IdempotencyKey()) async throws -> StaffRequest {
+    public func offerShift(id: String, key: TraceSourceCore.IdempotencyKey = .init()) async throws -> StaffRequest {
         StaffRequest(try await answer { self.bridge.offerShift(shiftId: id, key: key.value, done: $0) })
     }
 
     /// Takes a colleague's shift. First come, first served: an error of kind `conflict` with
     /// `OFFER_GONE` means someone was faster, `SWAP_BREAKS_RULES` that it no longer fits.
     @discardableResult
-    public func takeSwapOffer(id: String, key: IdempotencyKey = IdempotencyKey()) async throws -> StaffRequest {
+    public func takeSwapOffer(id: String, key: TraceSourceCore.IdempotencyKey = .init()) async throws -> StaffRequest {
         StaffRequest(try await answer { self.bridge.takeSwapOffer(id: id, key: key.value, done: $0) })
     }
 
@@ -134,9 +134,9 @@ public final class SchedulingClient: @unchecked Sendable {
     }
 
     /// Clocked time, newest first. Taps that still wait are not in it.
-    public func timeEntries(cursor: String? = nil) async throws -> Page<TimeEntry> {
+    public func timeEntries(cursor: String? = nil) async throws -> TraceSourceCore.Page<TimeEntry> {
         let page = try await answer { self.bridge.timeEntries(cursor: cursor, done: $0) }
-        return Page(items: page.items.map { TimeEntry($0) }, nextCursor: page.nextCursor)
+        return TraceSourceCore.Page(items: page.items.map { TimeEntry($0) }, nextCursor: page.nextCursor)
     }
 }
 

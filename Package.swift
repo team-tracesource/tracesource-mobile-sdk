@@ -12,6 +12,8 @@ let package = Package(
     products: [
         .library(name: "TraceSourceScheduling", targets: ["TraceSourceScheduling"]),
         .library(name: "TraceSourceSchedulingUI", targets: ["TraceSourceSchedulingUI"]),
+        .library(name: "TraceSight", targets: ["TraceSight"]),
+        .library(name: "TraceSightUI", targets: ["TraceSightUI"]),
     ],
     targets: [
         .binaryTarget(
@@ -31,12 +33,26 @@ let package = Package(
         ),
         .target(
             name: "TraceSourceSchedulingUI",
-            dependencies: ["TraceSourceScheduling"],
+            dependencies: ["TraceSourceScheduling", "TraceSourceUI"],
             path: "swift/Sources/TraceSourceSchedulingUI"
+        ),
+        // The one look that every ready screen takes.
+        .target(name: "TraceSourceUI", path: "swift/Sources/TraceSourceUI"),
+        // The only target with a camera in it: an app that leaves it out needs no camera text.
+        .target(
+            name: "TraceSight",
+            dependencies: ["TraceSourceCore", "TraceSourceKit"],
+            path: "swift/Sources/TraceSight",
+            resources: [.process("PrivacyInfo.xcprivacy")]
+        ),
+        .target(
+            name: "TraceSightUI",
+            dependencies: ["TraceSight", "TraceSourceUI"],
+            path: "swift/Sources/TraceSightUI"
         ),
         .testTarget(
             name: "TraceSourceTests",
-            dependencies: ["TraceSourceSchedulingUI"],
+            dependencies: ["TraceSourceSchedulingUI", "TraceSightUI"],
             path: "swift/Tests/TraceSourceTests"
         ),
     ]

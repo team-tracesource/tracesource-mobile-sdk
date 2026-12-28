@@ -3,6 +3,7 @@ package co.tracesource.sdk.bridge
 import co.tracesource.sdk.FieldProblem
 import co.tracesource.sdk.TraceSourceException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -10,6 +11,10 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 
 // Swift cannot catch a Kotlin exception: one that escapes ends the app. So nothing in this package
 // throws. Every call hands Swift a BridgeResult, and the Swift package turns it into a Swift error.
@@ -43,7 +48,7 @@ public class BridgeTask internal constructor(private val job: Job) {
 /** The last net: without it, a mistake of ours in a coroutine would end the partner's app. */
 private val quiet = CoroutineExceptionHandler { _, _ -> }
 
-internal fun newBridgeScope() = CoroutineScope(SupervisorJob() + Dispatchers.Default + quiet)
+internal fun newBridgeScope(on: CoroutineDispatcher = Dispatchers.Default) = CoroutineScope(SupervisorJob() + on + quiet)
 
 /** Never cancelled as a whole, so every call is certain to answer. */
 internal val bridgeScope = newBridgeScope()
@@ -57,6 +62,10 @@ internal fun <T : Any> answer(done: (BridgeResult<T>) -> Unit, block: suspend ()
     }
     return BridgeTask(work)
 }
+
+/** A flow that fails ends quietly: an exception here would end the app. */
+internal fun <T> Flow<T>.watchIn(scope: CoroutineScope, each: (T) -> Unit): BridgeTask =
+    BridgeTask(onEach { each(it) }.catch { }.launchIn(scope))
 
 /** For the few things that do not wait. */
 internal fun <T : Any> guarded(block: () -> T): BridgeResult<T> = try {

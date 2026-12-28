@@ -93,8 +93,8 @@ public final class Session: @unchecked Sendable {
         self.bridge = bridge
     }
 
-    /// Forgets the token and deletes this person's offline copy, including clock-ins that were not
-    /// sent yet. Calls still running end with an error of kind `signedOut`.
+    /// Forgets the token and deletes this person's offline copy, including clock-ins and photos
+    /// that were not sent yet. Calls still running end with an error of kind `signedOut`.
     public func signOut() async throws {
         try await finish { self.bridge.signOut(done: $0) }
     }

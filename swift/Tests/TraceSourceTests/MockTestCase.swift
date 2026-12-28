@@ -1,0 +1,80 @@
+import SwiftUI
+import TraceSourceCore
+import XCTest
+
+/// The Swift package on the real Kotlin binary and the mock server. Run it with
+/// scripts/test-swift.sh, which starts the mock.
+class MockTestCase: XCTestCase {
+    private(set) var mock = Mock(address: URL(string: "http://127.0.0.1")!)
+    private(set) var folder = FileManager.default.temporaryDirectory
+
+    override func setUpWithError() throws {
+        let address = try XCTUnwrap(ProcessInfo.processInfo.environment["TRACESOURCE_MOCK"], "Run scripts/test-swift.sh")
+        mock = Mock(address: try XCTUnwrap(URL(string: address)))
+        folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    }
+
+    override func tearDown() { try? FileManager.default.removeItem(at: folder) }
+
+    private struct Token: Decodable {
+        let token, expiresAt, customerId, userId: String
+    }
+
+    func session(_ user: String, at address: URL? = nil) throws -> Session {
+        let mock = mock.address
+        let sdk = try TraceSource(
+            baseURL: (address ?? mock).appendingPathComponent("api/v1").absoluteString, mode: .test, storage: folder
+        ) { person in
+            let url = URL(string: "\(mock)/partner/token?customerId=\(person.customerID)&userId=\(person.userID)")!
+            let token = try JSONDecoder().decode(Token.self, from: try await URLSession.shared.data(from: url).0)
+            return EndUserToken(
+                token: token.token, expiresAt: Date().addingTimeInterval(900),
+                customerID: token.customerId, userID: token.userId
+            )
+        }
+        return try sdk.session(for: Person(customerID: "hotel-12", userID: user))
+    }
+
+    /// Draws with SwiftUI on the Mac, at the size of an iPhone. Set SDK_SHOTS to a folder to keep the pictures.
+    @MainActor
+    func save(_ view: some View, _ name: String, size: CGSize = CGSize(width: 393, height: 852)) throws {
+        let host = NSHostingView(rootView: view.frame(width: size.width, height: size.height))
+        host.frame = CGRect(origin: .zero, size: size)
+        let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.contentView = host
+        host.layoutSubtreeIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        let picture = try XCTUnwrap(NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: Int(size.width) * 2, pixelsHigh: Int(size.height) * 2, bitsPerSample: 8,
+            samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
+        ))
+        picture.size = size
+        host.cacheDisplay(in: host.bounds, to: picture)
+        let png = try XCTUnwrap(picture.representation(using: .png, properties: [:]))
+        XCTAssertGreaterThan(png.count, 5_000, "\(name) is empty")
+        guard let shots = ProcessInfo.processInfo.environment["SDK_SHOTS"] else { return }
+        try FileManager.default.createDirectory(atPath: shots, withIntermediateDirectories: true)
+        try png.write(to: URL(fileURLWithPath: shots).appendingPathComponent("\(name).png"))
+    }
+}
+
+/// Asks the mock itself for something, such as `offline`.
+struct Mock: Sendable {
+    let address: URL
+
+    func tell(_ what: String, _ body: String = "") async throws {
+        var request = URLRequest(url: address.appendingPathComponent("mock/\(what)"))
+        request.httpMethod = "POST"
+        request.httpBody = Data(body.utf8)
+        _ = try await URLSession.shared.data(for: request)
+    }
+}
+
+func kind(of work: @Sendable () async throws -> Void) async -> TraceSourceError.Kind? {
+    do {
+        try await work()
+        return nil
+    } catch {
+        return (error as? TraceSourceError)?.kind
+    }
+}

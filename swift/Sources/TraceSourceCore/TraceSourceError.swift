@@ -1,5 +1,5 @@
 import Foundation
-internal import TraceSourceKit
+package import TraceSourceKit
 
 /// Everything a call can fail with, apart from `CancellationError`.
 ///
@@ -67,7 +67,7 @@ public struct TraceSourceError: Error, LocalizedError, Sendable, CustomStringCon
         fields = []
     }
 
-    init(_ error: BridgeError) {
+    package init(_ error: BridgeError) {
         kind = Kind(error.kind)
         status = error.status == 0 ? nil : Int(error.status)
         code = error.code
