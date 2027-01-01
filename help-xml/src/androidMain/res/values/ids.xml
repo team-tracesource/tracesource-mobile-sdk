@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="tracesource_help_target_id" type="id" />
+    <item name="tracesource_help_target_label" type="id" />
+    <item name="tracesource_help_target_section" type="id" />
+</resources>

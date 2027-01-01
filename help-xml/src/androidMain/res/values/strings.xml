@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An app can change or translate any of these by declaring the same name. -->
+<resources>
+    <string name="tracesource_help_xml_pill">Help</string>
+    <string name="tracesource_help_xml_pill_walkthrough">Help · Walkthrough %1$d/%2$d</string>
+    <string name="tracesource_help_xml_title">Help</string>
+    <string name="tracesource_help_xml_close">Close</string>
+    <string name="tracesource_help_xml_tab_guide">Guide</string>
+    <string name="tracesource_help_xml_tab_walkthroughs">Walkthroughs</string>
+    <string name="tracesource_help_xml_tab_report">Report</string>
+    <string name="tracesource_help_xml_step_of">Step %1$d of %2$d</string>
+    <string name="tracesource_help_xml_back">Back</string>
+    <string name="tracesource_help_xml_skip_guide">Skip guide</string>
+    <string name="tracesource_help_xml_next_step">Next step</string>
+    <string name="tracesource_help_xml_done">Done</string>
+    <string name="tracesource_help_xml_ask_hint">Ask how to do something…</string>
+    <string name="tracesource_help_xml_ask_send">Ask</string>
+    <string name="tracesource_help_xml_empty_guide">Ask a question or pick a guide below to highlight controls on this screen.</string>
+    <string name="tracesource_help_xml_source_local">Instant guide</string>
+    <string name="tracesource_help_xml_source_remote">AI guide</string>
+    <string name="tracesource_help_xml_start_walkthrough">Start walkthrough</string>
+    <string name="tracesource_help_xml_start">Start</string>
+    <string name="tracesource_help_xml_replay">Replay</string>
+    <string name="tracesource_help_xml_completed">Completed</string>
+    <string name="tracesource_help_xml_no_walkthroughs">No saved walkthroughs on this screen yet. Ask in Guide to spotlight any control.</string>
+    <string name="tracesource_help_xml_helpful">Helpful</string>
+    <string name="tracesource_help_xml_not_helpful">Not helpful</string>
+    <string name="tracesource_help_xml_thanks">Thanks for the feedback</string>
+    <string name="tracesource_help_xml_report_summary_hint">Short description of the issue</string>
+    <string name="tracesource_help_xml_report_details_hint">What happened and what you expected</string>
+    <string name="tracesource_help_xml_report_submit">Send report</string>
+    <string name="tracesource_help_xml_report_sent">Report sent. Thank you.</string>
+    <string name="tracesource_help_xml_report_failed">Could not send report. Try again.</string>
+    <string name="tracesource_help_xml_report_new">Send another</string>
+    <string name="tracesource_help_xml_problem_offline">No connection. Local guides still work.</string>
+    <string name="tracesource_help_xml_problem_server">Help service is unavailable right now.</string>
+    <string name="tracesource_help_xml_problem_signed_out">Signed out. Sign in again to use help.</string>
+    <string name="tracesource_help_xml_problem_other">Something went wrong.</string>
+</resources>

@@ -1,0 +1,48 @@
+public final class co/tracesource/sdk/help/xml/HelpSpotlightOverlayView : android/widget/FrameLayout {
+	public fun <init> (Landroid/content/Context;Lco/tracesource/sdk/help/HelpHubPresenter;)V
+	public fun onTouchEvent (Landroid/view/MotionEvent;)Z
+	public final fun render (Lco/tracesource/sdk/help/HelpHubState;)V
+}
+
+public final class co/tracesource/sdk/help/xml/HelpXmlHandle {
+	public final fun clearSession ()V
+	public final fun close ()V
+	public final fun detach ()V
+	public final fun getOverlayView ()Lco/tracesource/sdk/help/xml/HelpSpotlightOverlayView;
+	public final fun getPresenter ()Lco/tracesource/sdk/help/HelpHubPresenter;
+	public final fun open (Lco/tracesource/sdk/help/HelpTab;)V
+	public static synthetic fun open$default (Lco/tracesource/sdk/help/xml/HelpXmlHandle;Lco/tracesource/sdk/help/HelpTab;ILjava/lang/Object;)V
+	public final fun refreshTargets ()V
+	public final fun startWalkthrough (Ljava/lang/String;)Z
+}
+
+public final class co/tracesource/sdk/help/xml/HelpXmlTargetScanner {
+	public static final field INSTANCE Lco/tracesource/sdk/help/xml/HelpXmlTargetScanner;
+	public static final field TAG_PREFIX Ljava/lang/String;
+	public final fun parseTag (Ljava/lang/Object;)Lco/tracesource/sdk/help/xml/HelpXmlTargetScanner$ParsedTargetTag;
+	public final fun scan (Landroid/view/View;ZLandroid/view/View;)Ljava/util/List;
+	public static synthetic fun scan$default (Lco/tracesource/sdk/help/xml/HelpXmlTargetScanner;Landroid/view/View;ZLandroid/view/View;ILjava/lang/Object;)Ljava/util/List;
+}
+
+public final class co/tracesource/sdk/help/xml/HelpXmlTargetScanner$ParsedTargetTag {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lco/tracesource/sdk/help/xml/HelpXmlTargetScanner$ParsedTargetTag;
+	public static synthetic fun copy$default (Lco/tracesource/sdk/help/xml/HelpXmlTargetScanner$ParsedTargetTag;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lco/tracesource/sdk/help/xml/HelpXmlTargetScanner$ParsedTargetTag;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getSection ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/help/xml/TraceSourceHelp {
+	public static final field INSTANCE Lco/tracesource/sdk/help/xml/TraceSourceHelp;
+	public final fun attach (Landroid/app/Activity;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;ZLco/tracesource/sdk/help/HelpTransport;Lco/tracesource/sdk/Session;)Lco/tracesource/sdk/help/xml/HelpXmlHandle;
+	public static synthetic fun attach$default (Lco/tracesource/sdk/help/xml/TraceSourceHelp;Landroid/app/Activity;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;ZLco/tracesource/sdk/help/HelpTransport;Lco/tracesource/sdk/Session;ILjava/lang/Object;)Lco/tracesource/sdk/help/xml/HelpXmlHandle;
+}
+

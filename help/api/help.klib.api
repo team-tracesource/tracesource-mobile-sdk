@@ -1,0 +1,614 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, macosArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <co.tracesource.sdk:help>
+final enum class co.tracesource.sdk.help/HelpAnswerSource : kotlin/Enum<co.tracesource.sdk.help/HelpAnswerSource> { // co.tracesource.sdk.help/HelpAnswerSource|null[0]
+    enum entry LOCAL_MATCH // co.tracesource.sdk.help/HelpAnswerSource.LOCAL_MATCH|null[0]
+    enum entry REMOTE_AI // co.tracesource.sdk.help/HelpAnswerSource.REMOTE_AI|null[0]
+
+    final val entries // co.tracesource.sdk.help/HelpAnswerSource.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<co.tracesource.sdk.help/HelpAnswerSource> // co.tracesource.sdk.help/HelpAnswerSource.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): co.tracesource.sdk.help/HelpAnswerSource // co.tracesource.sdk.help/HelpAnswerSource.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<co.tracesource.sdk.help/HelpAnswerSource> // co.tracesource.sdk.help/HelpAnswerSource.values|values#static(){}[0]
+}
+
+final enum class co.tracesource.sdk.help/HelpFeedbackEvent : kotlin/Enum<co.tracesource.sdk.help/HelpFeedbackEvent> { // co.tracesource.sdk.help/HelpFeedbackEvent|null[0]
+    enum entry HELPFUL // co.tracesource.sdk.help/HelpFeedbackEvent.HELPFUL|null[0]
+    enum entry NOT_HELPFUL // co.tracesource.sdk.help/HelpFeedbackEvent.NOT_HELPFUL|null[0]
+    enum entry WALKTHROUGH_COMPLETED // co.tracesource.sdk.help/HelpFeedbackEvent.WALKTHROUGH_COMPLETED|null[0]
+    enum entry WALKTHROUGH_SKIPPED // co.tracesource.sdk.help/HelpFeedbackEvent.WALKTHROUGH_SKIPPED|null[0]
+    enum entry WALKTHROUGH_STARTED // co.tracesource.sdk.help/HelpFeedbackEvent.WALKTHROUGH_STARTED|null[0]
+
+    final val entries // co.tracesource.sdk.help/HelpFeedbackEvent.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<co.tracesource.sdk.help/HelpFeedbackEvent> // co.tracesource.sdk.help/HelpFeedbackEvent.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val wireValue // co.tracesource.sdk.help/HelpFeedbackEvent.wireValue|{}wireValue[0]
+        final fun <get-wireValue>(): kotlin/String // co.tracesource.sdk.help/HelpFeedbackEvent.wireValue.<get-wireValue>|<get-wireValue>(){}[0]
+
+    final fun valueOf(kotlin/String): co.tracesource.sdk.help/HelpFeedbackEvent // co.tracesource.sdk.help/HelpFeedbackEvent.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<co.tracesource.sdk.help/HelpFeedbackEvent> // co.tracesource.sdk.help/HelpFeedbackEvent.values|values#static(){}[0]
+}
+
+final enum class co.tracesource.sdk.help/HelpPlatform : kotlin/Enum<co.tracesource.sdk.help/HelpPlatform> { // co.tracesource.sdk.help/HelpPlatform|null[0]
+    enum entry ANDROID_COMPOSE // co.tracesource.sdk.help/HelpPlatform.ANDROID_COMPOSE|null[0]
+    enum entry ANDROID_XML // co.tracesource.sdk.help/HelpPlatform.ANDROID_XML|null[0]
+    enum entry IOS_SWIFTUI // co.tracesource.sdk.help/HelpPlatform.IOS_SWIFTUI|null[0]
+
+    final val entries // co.tracesource.sdk.help/HelpPlatform.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<co.tracesource.sdk.help/HelpPlatform> // co.tracesource.sdk.help/HelpPlatform.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val wireValue // co.tracesource.sdk.help/HelpPlatform.wireValue|{}wireValue[0]
+        final fun <get-wireValue>(): kotlin/String // co.tracesource.sdk.help/HelpPlatform.wireValue.<get-wireValue>|<get-wireValue>(){}[0]
+
+    final fun valueOf(kotlin/String): co.tracesource.sdk.help/HelpPlatform // co.tracesource.sdk.help/HelpPlatform.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<co.tracesource.sdk.help/HelpPlatform> // co.tracesource.sdk.help/HelpPlatform.values|values#static(){}[0]
+}
+
+final enum class co.tracesource.sdk.help/HelpProblem : kotlin/Enum<co.tracesource.sdk.help/HelpProblem> { // co.tracesource.sdk.help/HelpProblem|null[0]
+    enum entry OFFLINE // co.tracesource.sdk.help/HelpProblem.OFFLINE|null[0]
+    enum entry OTHER // co.tracesource.sdk.help/HelpProblem.OTHER|null[0]
+    enum entry SERVER_ERROR // co.tracesource.sdk.help/HelpProblem.SERVER_ERROR|null[0]
+    enum entry SIGNED_OUT // co.tracesource.sdk.help/HelpProblem.SIGNED_OUT|null[0]
+
+    final val entries // co.tracesource.sdk.help/HelpProblem.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<co.tracesource.sdk.help/HelpProblem> // co.tracesource.sdk.help/HelpProblem.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): co.tracesource.sdk.help/HelpProblem // co.tracesource.sdk.help/HelpProblem.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<co.tracesource.sdk.help/HelpProblem> // co.tracesource.sdk.help/HelpProblem.values|values#static(){}[0]
+}
+
+final enum class co.tracesource.sdk.help/HelpReportStatus : kotlin/Enum<co.tracesource.sdk.help/HelpReportStatus> { // co.tracesource.sdk.help/HelpReportStatus|null[0]
+    enum entry FAILED // co.tracesource.sdk.help/HelpReportStatus.FAILED|null[0]
+    enum entry IDLE // co.tracesource.sdk.help/HelpReportStatus.IDLE|null[0]
+    enum entry SUBMITTED // co.tracesource.sdk.help/HelpReportStatus.SUBMITTED|null[0]
+    enum entry SUBMITTING // co.tracesource.sdk.help/HelpReportStatus.SUBMITTING|null[0]
+
+    final val entries // co.tracesource.sdk.help/HelpReportStatus.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<co.tracesource.sdk.help/HelpReportStatus> // co.tracesource.sdk.help/HelpReportStatus.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): co.tracesource.sdk.help/HelpReportStatus // co.tracesource.sdk.help/HelpReportStatus.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<co.tracesource.sdk.help/HelpReportStatus> // co.tracesource.sdk.help/HelpReportStatus.values|values#static(){}[0]
+}
+
+final enum class co.tracesource.sdk.help/HelpTab : kotlin/Enum<co.tracesource.sdk.help/HelpTab> { // co.tracesource.sdk.help/HelpTab|null[0]
+    enum entry GUIDE // co.tracesource.sdk.help/HelpTab.GUIDE|null[0]
+    enum entry REPORT // co.tracesource.sdk.help/HelpTab.REPORT|null[0]
+    enum entry WALKTHROUGHS // co.tracesource.sdk.help/HelpTab.WALKTHROUGHS|null[0]
+
+    final val entries // co.tracesource.sdk.help/HelpTab.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<co.tracesource.sdk.help/HelpTab> // co.tracesource.sdk.help/HelpTab.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): co.tracesource.sdk.help/HelpTab // co.tracesource.sdk.help/HelpTab.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<co.tracesource.sdk.help/HelpTab> // co.tracesource.sdk.help/HelpTab.values|values#static(){}[0]
+}
+
+abstract interface co.tracesource.sdk.help/HelpTransport { // co.tracesource.sdk.help/HelpTransport|null[0]
+    abstract suspend fun answer(co.tracesource.sdk.help/HelpAnswerRequest): co.tracesource.sdk.help/HelpAnswerResponse // co.tracesource.sdk.help/HelpTransport.answer|answer(co.tracesource.sdk.help.HelpAnswerRequest){}[0]
+    abstract suspend fun feedback(co.tracesource.sdk.help/HelpFeedbackRequest) // co.tracesource.sdk.help/HelpTransport.feedback|feedback(co.tracesource.sdk.help.HelpFeedbackRequest){}[0]
+    abstract suspend fun report(co.tracesource.sdk.help/HelpReportRequest) // co.tracesource.sdk.help/HelpTransport.report|report(co.tracesource.sdk.help.HelpReportRequest){}[0]
+}
+
+sealed interface co.tracesource.sdk.help/HelpMatchResult { // co.tracesource.sdk.help/HelpMatchResult|null[0]
+    final class SynthesizedTargetMatch : co.tracesource.sdk.help/HelpMatchResult { // co.tracesource.sdk.help/HelpMatchResult.SynthesizedTargetMatch|null[0]
+        constructor <init>(co.tracesource.sdk.help/HelpWalkthrough, kotlin.collections/List<co.tracesource.sdk.help/HelpScreenTarget>, kotlin/Double) // co.tracesource.sdk.help/HelpMatchResult.SynthesizedTargetMatch.<init>|<init>(co.tracesource.sdk.help.HelpWalkthrough;kotlin.collections.List<co.tracesource.sdk.help.HelpScreenTarget>;kotlin.Double){}[0]
+
+        final val score // co.tracesource.sdk.help/HelpMatchResult.SynthesizedTargetMatch.score|{}score[0]
+            final fun <get-score>(): kotlin/Double // co.tracesource.sdk.help/HelpMatchResult.SynthesizedTargetMatch.score.<get-score>|<get-score>(){}[0]
+        final val targets // co.tracesource.sdk.help/HelpMatchResult.SynthesizedTargetMatch.targets|{}targets[0]
+            final fun <get-targets>(): kotlin.collections/List<co.tracesource.sdk.help/HelpScreenTarget> // co.tracesource.sdk.help/HelpMatchResult.SynthesizedTargetMatch.targets.<get-targets>|<get-targets>(){}[0]
+        final val walkthrough // co.tracesource.sdk.help/HelpMatchResult.SynthesizedTargetMatch.walkthrough|{}walkthrough[0]
+            final fun <get-walkthrough>(): co.tracesource.sdk.help/HelpWalkthrough // co.tracesource.sdk.help/HelpMatchResult.SynthesizedTargetMatch.walkthrough.<get-walkthrough>|<get-walkthrough>(){}[0]
+
+        final fun component1(): co.tracesource.sdk.help/HelpWalkthrough // co.tracesource.sdk.help/HelpMatchResult.SynthesizedTargetMatch.component1|component1(){}[0]
+        final fun component2(): kotlin.collections/List<co.tracesource.sdk.help/HelpScreenTarget> // co.tracesource.sdk.help/HelpMatchResult.SynthesizedTargetMatch.component2|component2(){}[0]
+        final fun component3(): kotlin/Double // co.tracesource.sdk.help/HelpMatchResult.SynthesizedTargetMatch.component3|component3(){}[0]
+        final fun copy(co.tracesource.sdk.help/HelpWalkthrough = ..., kotlin.collections/List<co.tracesource.sdk.help/HelpScreenTarget> = ..., kotlin/Double = ...): co.tracesource.sdk.help/HelpMatchResult.SynthesizedTargetMatch // co.tracesource.sdk.help/HelpMatchResult.SynthesizedTargetMatch.copy|copy(co.tracesource.sdk.help.HelpWalkthrough;kotlin.collections.List<co.tracesource.sdk.help.HelpScreenTarget>;kotlin.Double){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.help/HelpMatchResult.SynthesizedTargetMatch.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // co.tracesource.sdk.help/HelpMatchResult.SynthesizedTargetMatch.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // co.tracesource.sdk.help/HelpMatchResult.SynthesizedTargetMatch.toString|toString(){}[0]
+    }
+
+    final class WalkthroughMatch : co.tracesource.sdk.help/HelpMatchResult { // co.tracesource.sdk.help/HelpMatchResult.WalkthroughMatch|null[0]
+        constructor <init>(co.tracesource.sdk.help/HelpWalkthrough, kotlin/Double) // co.tracesource.sdk.help/HelpMatchResult.WalkthroughMatch.<init>|<init>(co.tracesource.sdk.help.HelpWalkthrough;kotlin.Double){}[0]
+
+        final val score // co.tracesource.sdk.help/HelpMatchResult.WalkthroughMatch.score|{}score[0]
+            final fun <get-score>(): kotlin/Double // co.tracesource.sdk.help/HelpMatchResult.WalkthroughMatch.score.<get-score>|<get-score>(){}[0]
+        final val walkthrough // co.tracesource.sdk.help/HelpMatchResult.WalkthroughMatch.walkthrough|{}walkthrough[0]
+            final fun <get-walkthrough>(): co.tracesource.sdk.help/HelpWalkthrough // co.tracesource.sdk.help/HelpMatchResult.WalkthroughMatch.walkthrough.<get-walkthrough>|<get-walkthrough>(){}[0]
+
+        final fun component1(): co.tracesource.sdk.help/HelpWalkthrough // co.tracesource.sdk.help/HelpMatchResult.WalkthroughMatch.component1|component1(){}[0]
+        final fun component2(): kotlin/Double // co.tracesource.sdk.help/HelpMatchResult.WalkthroughMatch.component2|component2(){}[0]
+        final fun copy(co.tracesource.sdk.help/HelpWalkthrough = ..., kotlin/Double = ...): co.tracesource.sdk.help/HelpMatchResult.WalkthroughMatch // co.tracesource.sdk.help/HelpMatchResult.WalkthroughMatch.copy|copy(co.tracesource.sdk.help.HelpWalkthrough;kotlin.Double){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.help/HelpMatchResult.WalkthroughMatch.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // co.tracesource.sdk.help/HelpMatchResult.WalkthroughMatch.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // co.tracesource.sdk.help/HelpMatchResult.WalkthroughMatch.toString|toString(){}[0]
+    }
+
+    final object NoMatch : co.tracesource.sdk.help/HelpMatchResult { // co.tracesource.sdk.help/HelpMatchResult.NoMatch|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.help/HelpMatchResult.NoMatch.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // co.tracesource.sdk.help/HelpMatchResult.NoMatch.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // co.tracesource.sdk.help/HelpMatchResult.NoMatch.toString|toString(){}[0]
+    }
+}
+
+final class co.tracesource.sdk.help/HelpAnswerRequest { // co.tracesource.sdk.help/HelpAnswerRequest|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/String, kotlin/String? = ..., kotlin/String? = ..., co.tracesource.sdk.help/HelpScreenContext) // co.tracesource.sdk.help/HelpAnswerRequest.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.String?;kotlin.String?;co.tracesource.sdk.help.HelpScreenContext){}[0]
+
+    final val conversationId // co.tracesource.sdk.help/HelpAnswerRequest.conversationId|{}conversationId[0]
+        final fun <get-conversationId>(): kotlin/String? // co.tracesource.sdk.help/HelpAnswerRequest.conversationId.<get-conversationId>|<get-conversationId>(){}[0]
+    final val key // co.tracesource.sdk.help/HelpAnswerRequest.key|{}key[0]
+        final fun <get-key>(): kotlin/String // co.tracesource.sdk.help/HelpAnswerRequest.key.<get-key>|<get-key>(){}[0]
+    final val locale // co.tracesource.sdk.help/HelpAnswerRequest.locale|{}locale[0]
+        final fun <get-locale>(): kotlin/String? // co.tracesource.sdk.help/HelpAnswerRequest.locale.<get-locale>|<get-locale>(){}[0]
+    final val question // co.tracesource.sdk.help/HelpAnswerRequest.question|{}question[0]
+        final fun <get-question>(): kotlin/String // co.tracesource.sdk.help/HelpAnswerRequest.question.<get-question>|<get-question>(){}[0]
+    final val route // co.tracesource.sdk.help/HelpAnswerRequest.route|{}route[0]
+        final fun <get-route>(): kotlin/String // co.tracesource.sdk.help/HelpAnswerRequest.route.<get-route>|<get-route>(){}[0]
+    final val screenContext // co.tracesource.sdk.help/HelpAnswerRequest.screenContext|{}screenContext[0]
+        final fun <get-screenContext>(): co.tracesource.sdk.help/HelpScreenContext // co.tracesource.sdk.help/HelpAnswerRequest.screenContext.<get-screenContext>|<get-screenContext>(){}[0]
+
+    final fun component1(): kotlin/String // co.tracesource.sdk.help/HelpAnswerRequest.component1|component1(){}[0]
+    final fun component2(): kotlin/String // co.tracesource.sdk.help/HelpAnswerRequest.component2|component2(){}[0]
+    final fun component3(): kotlin/String // co.tracesource.sdk.help/HelpAnswerRequest.component3|component3(){}[0]
+    final fun component4(): kotlin/String? // co.tracesource.sdk.help/HelpAnswerRequest.component4|component4(){}[0]
+    final fun component5(): kotlin/String? // co.tracesource.sdk.help/HelpAnswerRequest.component5|component5(){}[0]
+    final fun component6(): co.tracesource.sdk.help/HelpScreenContext // co.tracesource.sdk.help/HelpAnswerRequest.component6|component6(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String? = ..., kotlin/String? = ..., co.tracesource.sdk.help/HelpScreenContext = ...): co.tracesource.sdk.help/HelpAnswerRequest // co.tracesource.sdk.help/HelpAnswerRequest.copy|copy(kotlin.String;kotlin.String;kotlin.String;kotlin.String?;kotlin.String?;co.tracesource.sdk.help.HelpScreenContext){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.help/HelpAnswerRequest.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.help/HelpAnswerRequest.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.help/HelpAnswerRequest.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.help/HelpAnswerResponse { // co.tracesource.sdk.help/HelpAnswerResponse|null[0]
+    constructor <init>(kotlin/String, kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/List<kotlin/String> = ..., kotlin.collections/List<co.tracesource.sdk.help/HelpWalkthroughStep> = ...) // co.tracesource.sdk.help/HelpAnswerResponse.<init>|<init>(kotlin.String;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.collections.List<kotlin.String>;kotlin.collections.List<co.tracesource.sdk.help.HelpWalkthroughStep>){}[0]
+
+    final val answer // co.tracesource.sdk.help/HelpAnswerResponse.answer|{}answer[0]
+        final fun <get-answer>(): kotlin/String // co.tracesource.sdk.help/HelpAnswerResponse.answer.<get-answer>|<get-answer>(){}[0]
+    final val conversationId // co.tracesource.sdk.help/HelpAnswerResponse.conversationId|{}conversationId[0]
+        final fun <get-conversationId>(): kotlin/String? // co.tracesource.sdk.help/HelpAnswerResponse.conversationId.<get-conversationId>|<get-conversationId>(){}[0]
+    final val steps // co.tracesource.sdk.help/HelpAnswerResponse.steps|{}steps[0]
+        final fun <get-steps>(): kotlin.collections/List<co.tracesource.sdk.help/HelpWalkthroughStep> // co.tracesource.sdk.help/HelpAnswerResponse.steps.<get-steps>|<get-steps>(){}[0]
+    final val suggestedTargetIds // co.tracesource.sdk.help/HelpAnswerResponse.suggestedTargetIds|{}suggestedTargetIds[0]
+        final fun <get-suggestedTargetIds>(): kotlin.collections/List<kotlin/String> // co.tracesource.sdk.help/HelpAnswerResponse.suggestedTargetIds.<get-suggestedTargetIds>|<get-suggestedTargetIds>(){}[0]
+    final val suggestedWalkthroughId // co.tracesource.sdk.help/HelpAnswerResponse.suggestedWalkthroughId|{}suggestedWalkthroughId[0]
+        final fun <get-suggestedWalkthroughId>(): kotlin/String? // co.tracesource.sdk.help/HelpAnswerResponse.suggestedWalkthroughId.<get-suggestedWalkthroughId>|<get-suggestedWalkthroughId>(){}[0]
+    final val suggestedWalkthroughTitle // co.tracesource.sdk.help/HelpAnswerResponse.suggestedWalkthroughTitle|{}suggestedWalkthroughTitle[0]
+        final fun <get-suggestedWalkthroughTitle>(): kotlin/String? // co.tracesource.sdk.help/HelpAnswerResponse.suggestedWalkthroughTitle.<get-suggestedWalkthroughTitle>|<get-suggestedWalkthroughTitle>(){}[0]
+
+    final fun component1(): kotlin/String // co.tracesource.sdk.help/HelpAnswerResponse.component1|component1(){}[0]
+    final fun component2(): kotlin/String? // co.tracesource.sdk.help/HelpAnswerResponse.component2|component2(){}[0]
+    final fun component3(): kotlin/String? // co.tracesource.sdk.help/HelpAnswerResponse.component3|component3(){}[0]
+    final fun component4(): kotlin/String? // co.tracesource.sdk.help/HelpAnswerResponse.component4|component4(){}[0]
+    final fun component5(): kotlin.collections/List<kotlin/String> // co.tracesource.sdk.help/HelpAnswerResponse.component5|component5(){}[0]
+    final fun component6(): kotlin.collections/List<co.tracesource.sdk.help/HelpWalkthroughStep> // co.tracesource.sdk.help/HelpAnswerResponse.component6|component6(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/List<kotlin/String> = ..., kotlin.collections/List<co.tracesource.sdk.help/HelpWalkthroughStep> = ...): co.tracesource.sdk.help/HelpAnswerResponse // co.tracesource.sdk.help/HelpAnswerResponse.copy|copy(kotlin.String;kotlin.String?;kotlin.String?;kotlin.String?;kotlin.collections.List<kotlin.String>;kotlin.collections.List<co.tracesource.sdk.help.HelpWalkthroughStep>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.help/HelpAnswerResponse.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.help/HelpAnswerResponse.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.help/HelpAnswerResponse.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.help/HelpConfig { // co.tracesource.sdk.help/HelpConfig|null[0]
+    constructor <init>(kotlin/String, kotlin/String = ..., kotlin/Boolean = ..., kotlin/String? = ...) // co.tracesource.sdk.help/HelpConfig.<init>|<init>(kotlin.String;kotlin.String;kotlin.Boolean;kotlin.String?){}[0]
+
+    final val autoDiscover // co.tracesource.sdk.help/HelpConfig.autoDiscover|{}autoDiscover[0]
+        final fun <get-autoDiscover>(): kotlin/Boolean // co.tracesource.sdk.help/HelpConfig.autoDiscover.<get-autoDiscover>|<get-autoDiscover>(){}[0]
+    final val baseUrl // co.tracesource.sdk.help/HelpConfig.baseUrl|{}baseUrl[0]
+        final fun <get-baseUrl>(): kotlin/String // co.tracesource.sdk.help/HelpConfig.baseUrl.<get-baseUrl>|<get-baseUrl>(){}[0]
+    final val locale // co.tracesource.sdk.help/HelpConfig.locale|{}locale[0]
+        final fun <get-locale>(): kotlin/String? // co.tracesource.sdk.help/HelpConfig.locale.<get-locale>|<get-locale>(){}[0]
+    final val normalizedBaseUrl // co.tracesource.sdk.help/HelpConfig.normalizedBaseUrl|{}normalizedBaseUrl[0]
+        final fun <get-normalizedBaseUrl>(): kotlin/String // co.tracesource.sdk.help/HelpConfig.normalizedBaseUrl.<get-normalizedBaseUrl>|<get-normalizedBaseUrl>(){}[0]
+    final val siteKey // co.tracesource.sdk.help/HelpConfig.siteKey|{}siteKey[0]
+        final fun <get-siteKey>(): kotlin/String // co.tracesource.sdk.help/HelpConfig.siteKey.<get-siteKey>|<get-siteKey>(){}[0]
+
+    final fun component1(): kotlin/String // co.tracesource.sdk.help/HelpConfig.component1|component1(){}[0]
+    final fun component2(): kotlin/String // co.tracesource.sdk.help/HelpConfig.component2|component2(){}[0]
+    final fun component3(): kotlin/Boolean // co.tracesource.sdk.help/HelpConfig.component3|component3(){}[0]
+    final fun component4(): kotlin/String? // co.tracesource.sdk.help/HelpConfig.component4|component4(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/Boolean = ..., kotlin/String? = ...): co.tracesource.sdk.help/HelpConfig // co.tracesource.sdk.help/HelpConfig.copy|copy(kotlin.String;kotlin.String;kotlin.Boolean;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.help/HelpConfig.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.help/HelpConfig.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.help/HelpConfig.toString|toString(){}[0]
+
+    final object Companion { // co.tracesource.sdk.help/HelpConfig.Companion|null[0]
+        final const val DEFAULT_BASE_URL // co.tracesource.sdk.help/HelpConfig.Companion.DEFAULT_BASE_URL|{}DEFAULT_BASE_URL[0]
+            final fun <get-DEFAULT_BASE_URL>(): kotlin/String // co.tracesource.sdk.help/HelpConfig.Companion.DEFAULT_BASE_URL.<get-DEFAULT_BASE_URL>|<get-DEFAULT_BASE_URL>(){}[0]
+    }
+}
+
+final class co.tracesource.sdk.help/HelpFeedbackRequest { // co.tracesource.sdk.help/HelpFeedbackRequest|null[0]
+    constructor <init>(kotlin/String, co.tracesource.sdk.help/HelpFeedbackEvent, kotlin/String? = ..., kotlin/String) // co.tracesource.sdk.help/HelpFeedbackRequest.<init>|<init>(kotlin.String;co.tracesource.sdk.help.HelpFeedbackEvent;kotlin.String?;kotlin.String){}[0]
+
+    final val event // co.tracesource.sdk.help/HelpFeedbackRequest.event|{}event[0]
+        final fun <get-event>(): co.tracesource.sdk.help/HelpFeedbackEvent // co.tracesource.sdk.help/HelpFeedbackRequest.event.<get-event>|<get-event>(){}[0]
+    final val key // co.tracesource.sdk.help/HelpFeedbackRequest.key|{}key[0]
+        final fun <get-key>(): kotlin/String // co.tracesource.sdk.help/HelpFeedbackRequest.key.<get-key>|<get-key>(){}[0]
+    final val route // co.tracesource.sdk.help/HelpFeedbackRequest.route|{}route[0]
+        final fun <get-route>(): kotlin/String // co.tracesource.sdk.help/HelpFeedbackRequest.route.<get-route>|<get-route>(){}[0]
+    final val walkthroughId // co.tracesource.sdk.help/HelpFeedbackRequest.walkthroughId|{}walkthroughId[0]
+        final fun <get-walkthroughId>(): kotlin/String? // co.tracesource.sdk.help/HelpFeedbackRequest.walkthroughId.<get-walkthroughId>|<get-walkthroughId>(){}[0]
+
+    final fun component1(): kotlin/String // co.tracesource.sdk.help/HelpFeedbackRequest.component1|component1(){}[0]
+    final fun component2(): co.tracesource.sdk.help/HelpFeedbackEvent // co.tracesource.sdk.help/HelpFeedbackRequest.component2|component2(){}[0]
+    final fun component3(): kotlin/String? // co.tracesource.sdk.help/HelpFeedbackRequest.component3|component3(){}[0]
+    final fun component4(): kotlin/String // co.tracesource.sdk.help/HelpFeedbackRequest.component4|component4(){}[0]
+    final fun copy(kotlin/String = ..., co.tracesource.sdk.help/HelpFeedbackEvent = ..., kotlin/String? = ..., kotlin/String = ...): co.tracesource.sdk.help/HelpFeedbackRequest // co.tracesource.sdk.help/HelpFeedbackRequest.copy|copy(kotlin.String;co.tracesource.sdk.help.HelpFeedbackEvent;kotlin.String?;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.help/HelpFeedbackRequest.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.help/HelpFeedbackRequest.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.help/HelpFeedbackRequest.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.help/HelpHubPresenter { // co.tracesource.sdk.help/HelpHubPresenter|null[0]
+    constructor <init>(co.tracesource.sdk.help/HelpConfig, kotlinx.coroutines/CoroutineScope, co.tracesource.sdk.help/HelpPlatform = ..., kotlin.collections/List<co.tracesource.sdk.help/HelpWalkthrough> = ..., co.tracesource.sdk.help/HelpTransport = ..., co.tracesource.sdk.help/HelpWalkthroughMatcher = ..., co.tracesource.sdk/Session? = ...) // co.tracesource.sdk.help/HelpHubPresenter.<init>|<init>(co.tracesource.sdk.help.HelpConfig;kotlinx.coroutines.CoroutineScope;co.tracesource.sdk.help.HelpPlatform;kotlin.collections.List<co.tracesource.sdk.help.HelpWalkthrough>;co.tracesource.sdk.help.HelpTransport;co.tracesource.sdk.help.HelpWalkthroughMatcher;co.tracesource.sdk.Session?){}[0]
+
+    final val config // co.tracesource.sdk.help/HelpHubPresenter.config|{}config[0]
+        final fun <get-config>(): co.tracesource.sdk.help/HelpConfig // co.tracesource.sdk.help/HelpHubPresenter.config.<get-config>|<get-config>(){}[0]
+    final val platform // co.tracesource.sdk.help/HelpHubPresenter.platform|{}platform[0]
+        final fun <get-platform>(): co.tracesource.sdk.help/HelpPlatform // co.tracesource.sdk.help/HelpHubPresenter.platform.<get-platform>|<get-platform>(){}[0]
+    final val state // co.tracesource.sdk.help/HelpHubPresenter.state|{}state[0]
+        final fun <get-state>(): kotlinx.coroutines.flow/StateFlow<co.tracesource.sdk.help/HelpHubState> // co.tracesource.sdk.help/HelpHubPresenter.state.<get-state>|<get-state>(){}[0]
+
+    final fun ask(kotlin/String) // co.tracesource.sdk.help/HelpHubPresenter.ask|ask(kotlin.String){}[0]
+    final fun askRemote(kotlin/String) // co.tracesource.sdk.help/HelpHubPresenter.askRemote|askRemote(kotlin.String){}[0]
+    final fun bindToSession(co.tracesource.sdk/Session) // co.tracesource.sdk.help/HelpHubPresenter.bindToSession|bindToSession(co.tracesource.sdk.Session){}[0]
+    final fun clearSession() // co.tracesource.sdk.help/HelpHubPresenter.clearSession|clearSession(){}[0]
+    final fun close() // co.tracesource.sdk.help/HelpHubPresenter.close|close(){}[0]
+    final fun dismissProblem() // co.tracesource.sdk.help/HelpHubPresenter.dismissProblem|dismissProblem(){}[0]
+    final fun nextStep() // co.tracesource.sdk.help/HelpHubPresenter.nextStep|nextStep(){}[0]
+    final fun open(co.tracesource.sdk.help/HelpTab? = ...) // co.tracesource.sdk.help/HelpHubPresenter.open|open(co.tracesource.sdk.help.HelpTab?){}[0]
+    final fun previousStep() // co.tracesource.sdk.help/HelpHubPresenter.previousStep|previousStep(){}[0]
+    final fun recordFeedback(co.tracesource.sdk.help/HelpFeedbackEvent, kotlin/String? = ..., kotlin/String? = ...) // co.tracesource.sdk.help/HelpHubPresenter.recordFeedback|recordFeedback(co.tracesource.sdk.help.HelpFeedbackEvent;kotlin.String?;kotlin.String?){}[0]
+    final fun registerTarget(co.tracesource.sdk.help/HelpScreenTarget, co.tracesource.sdk.help/HelpTargetBounds) // co.tracesource.sdk.help/HelpHubPresenter.registerTarget|registerTarget(co.tracesource.sdk.help.HelpScreenTarget;co.tracesource.sdk.help.HelpTargetBounds){}[0]
+    final fun replaceTargets(kotlin.collections/List<co.tracesource.sdk.help/HelpRegisteredTarget>) // co.tracesource.sdk.help/HelpHubPresenter.replaceTargets|replaceTargets(kotlin.collections.List<co.tracesource.sdk.help.HelpRegisteredTarget>){}[0]
+    final fun resetReportStatus() // co.tracesource.sdk.help/HelpHubPresenter.resetReportStatus|resetReportStatus(){}[0]
+    final fun selectTab(co.tracesource.sdk.help/HelpTab) // co.tracesource.sdk.help/HelpHubPresenter.selectTab|selectTab(co.tracesource.sdk.help.HelpTab){}[0]
+    final fun setWalkthroughs(kotlin.collections/List<co.tracesource.sdk.help/HelpWalkthrough>) // co.tracesource.sdk.help/HelpHubPresenter.setWalkthroughs|setWalkthroughs(kotlin.collections.List<co.tracesource.sdk.help.HelpWalkthrough>){}[0]
+    final fun skipWalkthrough() // co.tracesource.sdk.help/HelpHubPresenter.skipWalkthrough|skipWalkthrough(){}[0]
+    final fun startWalkthrough(co.tracesource.sdk.help/HelpWalkthrough) // co.tracesource.sdk.help/HelpHubPresenter.startWalkthrough|startWalkthrough(co.tracesource.sdk.help.HelpWalkthrough){}[0]
+    final fun startWalkthrough(kotlin/String): kotlin/Boolean // co.tracesource.sdk.help/HelpHubPresenter.startWalkthrough|startWalkthrough(kotlin.String){}[0]
+    final fun submitReport(kotlin/String, kotlin/String) // co.tracesource.sdk.help/HelpHubPresenter.submitReport|submitReport(kotlin.String;kotlin.String){}[0]
+    final fun toggle() // co.tracesource.sdk.help/HelpHubPresenter.toggle|toggle(){}[0]
+    final fun unregisterTarget(kotlin/String) // co.tracesource.sdk.help/HelpHubPresenter.unregisterTarget|unregisterTarget(kotlin.String){}[0]
+    final fun updateScreen(kotlin/String, kotlin/String = ...) // co.tracesource.sdk.help/HelpHubPresenter.updateScreen|updateScreen(kotlin.String;kotlin.String){}[0]
+}
+
+final class co.tracesource.sdk.help/HelpHubState { // co.tracesource.sdk.help/HelpHubState|null[0]
+    constructor <init>(kotlin/Boolean = ..., co.tracesource.sdk.help/HelpTab = ..., kotlin.collections/List<co.tracesource.sdk.help/HelpTurn> = ..., kotlin/Boolean = ..., co.tracesource.sdk.help/HelpProblem? = ..., kotlin.collections/List<co.tracesource.sdk.help/HelpWalkthrough> = ..., kotlin.collections/Set<kotlin/String> = ..., co.tracesource.sdk.help/HelpWalkthrough? = ..., kotlin/Int = ..., kotlin.collections/Map<kotlin/String, co.tracesource.sdk.help/HelpRegisteredTarget> = ..., kotlin/String = ..., kotlin/String = ..., co.tracesource.sdk.help/HelpReportStatus = ..., kotlin/String? = ..., kotlin/Boolean = ...) // co.tracesource.sdk.help/HelpHubState.<init>|<init>(kotlin.Boolean;co.tracesource.sdk.help.HelpTab;kotlin.collections.List<co.tracesource.sdk.help.HelpTurn>;kotlin.Boolean;co.tracesource.sdk.help.HelpProblem?;kotlin.collections.List<co.tracesource.sdk.help.HelpWalkthrough>;kotlin.collections.Set<kotlin.String>;co.tracesource.sdk.help.HelpWalkthrough?;kotlin.Int;kotlin.collections.Map<kotlin.String,co.tracesource.sdk.help.HelpRegisteredTarget>;kotlin.String;kotlin.String;co.tracesource.sdk.help.HelpReportStatus;kotlin.String?;kotlin.Boolean){}[0]
+
+    final val activeTab // co.tracesource.sdk.help/HelpHubState.activeTab|{}activeTab[0]
+        final fun <get-activeTab>(): co.tracesource.sdk.help/HelpTab // co.tracesource.sdk.help/HelpHubState.activeTab.<get-activeTab>|<get-activeTab>(){}[0]
+    final val activeTargetBounds // co.tracesource.sdk.help/HelpHubState.activeTargetBounds|{}activeTargetBounds[0]
+        final fun <get-activeTargetBounds>(): co.tracesource.sdk.help/HelpTargetBounds? // co.tracesource.sdk.help/HelpHubState.activeTargetBounds.<get-activeTargetBounds>|<get-activeTargetBounds>(){}[0]
+    final val activeWalkthrough // co.tracesource.sdk.help/HelpHubState.activeWalkthrough|{}activeWalkthrough[0]
+        final fun <get-activeWalkthrough>(): co.tracesource.sdk.help/HelpWalkthrough? // co.tracesource.sdk.help/HelpHubState.activeWalkthrough.<get-activeWalkthrough>|<get-activeWalkthrough>(){}[0]
+    final val completedIds // co.tracesource.sdk.help/HelpHubState.completedIds|{}completedIds[0]
+        final fun <get-completedIds>(): kotlin.collections/Set<kotlin/String> // co.tracesource.sdk.help/HelpHubState.completedIds.<get-completedIds>|<get-completedIds>(){}[0]
+    final val conversationId // co.tracesource.sdk.help/HelpHubState.conversationId|{}conversationId[0]
+        final fun <get-conversationId>(): kotlin/String? // co.tracesource.sdk.help/HelpHubState.conversationId.<get-conversationId>|<get-conversationId>(){}[0]
+    final val currentStep // co.tracesource.sdk.help/HelpHubState.currentStep|{}currentStep[0]
+        final fun <get-currentStep>(): co.tracesource.sdk.help/HelpWalkthroughStep? // co.tracesource.sdk.help/HelpHubState.currentStep.<get-currentStep>|<get-currentStep>(){}[0]
+    final val currentStepIndex // co.tracesource.sdk.help/HelpHubState.currentStepIndex|{}currentStepIndex[0]
+        final fun <get-currentStepIndex>(): kotlin/Int // co.tracesource.sdk.help/HelpHubState.currentStepIndex.<get-currentStepIndex>|<get-currentStepIndex>(){}[0]
+    final val isAsking // co.tracesource.sdk.help/HelpHubState.isAsking|{}isAsking[0]
+        final fun <get-isAsking>(): kotlin/Boolean // co.tracesource.sdk.help/HelpHubState.isAsking.<get-isAsking>|<get-isAsking>(){}[0]
+    final val isOpen // co.tracesource.sdk.help/HelpHubState.isOpen|{}isOpen[0]
+        final fun <get-isOpen>(): kotlin/Boolean // co.tracesource.sdk.help/HelpHubState.isOpen.<get-isOpen>|<get-isOpen>(){}[0]
+    final val isSignedOut // co.tracesource.sdk.help/HelpHubState.isSignedOut|{}isSignedOut[0]
+        final fun <get-isSignedOut>(): kotlin/Boolean // co.tracesource.sdk.help/HelpHubState.isSignedOut.<get-isSignedOut>|<get-isSignedOut>(){}[0]
+    final val problem // co.tracesource.sdk.help/HelpHubState.problem|{}problem[0]
+        final fun <get-problem>(): co.tracesource.sdk.help/HelpProblem? // co.tracesource.sdk.help/HelpHubState.problem.<get-problem>|<get-problem>(){}[0]
+    final val registeredTargets // co.tracesource.sdk.help/HelpHubState.registeredTargets|{}registeredTargets[0]
+        final fun <get-registeredTargets>(): kotlin.collections/Map<kotlin/String, co.tracesource.sdk.help/HelpRegisteredTarget> // co.tracesource.sdk.help/HelpHubState.registeredTargets.<get-registeredTargets>|<get-registeredTargets>(){}[0]
+    final val reportStatus // co.tracesource.sdk.help/HelpHubState.reportStatus|{}reportStatus[0]
+        final fun <get-reportStatus>(): co.tracesource.sdk.help/HelpReportStatus // co.tracesource.sdk.help/HelpHubState.reportStatus.<get-reportStatus>|<get-reportStatus>(){}[0]
+    final val route // co.tracesource.sdk.help/HelpHubState.route|{}route[0]
+        final fun <get-route>(): kotlin/String // co.tracesource.sdk.help/HelpHubState.route.<get-route>|<get-route>(){}[0]
+    final val screenTitle // co.tracesource.sdk.help/HelpHubState.screenTitle|{}screenTitle[0]
+        final fun <get-screenTitle>(): kotlin/String // co.tracesource.sdk.help/HelpHubState.screenTitle.<get-screenTitle>|<get-screenTitle>(){}[0]
+    final val turns // co.tracesource.sdk.help/HelpHubState.turns|{}turns[0]
+        final fun <get-turns>(): kotlin.collections/List<co.tracesource.sdk.help/HelpTurn> // co.tracesource.sdk.help/HelpHubState.turns.<get-turns>|<get-turns>(){}[0]
+    final val walkthroughs // co.tracesource.sdk.help/HelpHubState.walkthroughs|{}walkthroughs[0]
+        final fun <get-walkthroughs>(): kotlin.collections/List<co.tracesource.sdk.help/HelpWalkthrough> // co.tracesource.sdk.help/HelpHubState.walkthroughs.<get-walkthroughs>|<get-walkthroughs>(){}[0]
+
+    final fun component1(): kotlin/Boolean // co.tracesource.sdk.help/HelpHubState.component1|component1(){}[0]
+    final fun component10(): kotlin.collections/Map<kotlin/String, co.tracesource.sdk.help/HelpRegisteredTarget> // co.tracesource.sdk.help/HelpHubState.component10|component10(){}[0]
+    final fun component11(): kotlin/String // co.tracesource.sdk.help/HelpHubState.component11|component11(){}[0]
+    final fun component12(): kotlin/String // co.tracesource.sdk.help/HelpHubState.component12|component12(){}[0]
+    final fun component13(): co.tracesource.sdk.help/HelpReportStatus // co.tracesource.sdk.help/HelpHubState.component13|component13(){}[0]
+    final fun component14(): kotlin/String? // co.tracesource.sdk.help/HelpHubState.component14|component14(){}[0]
+    final fun component15(): kotlin/Boolean // co.tracesource.sdk.help/HelpHubState.component15|component15(){}[0]
+    final fun component2(): co.tracesource.sdk.help/HelpTab // co.tracesource.sdk.help/HelpHubState.component2|component2(){}[0]
+    final fun component3(): kotlin.collections/List<co.tracesource.sdk.help/HelpTurn> // co.tracesource.sdk.help/HelpHubState.component3|component3(){}[0]
+    final fun component4(): kotlin/Boolean // co.tracesource.sdk.help/HelpHubState.component4|component4(){}[0]
+    final fun component5(): co.tracesource.sdk.help/HelpProblem? // co.tracesource.sdk.help/HelpHubState.component5|component5(){}[0]
+    final fun component6(): kotlin.collections/List<co.tracesource.sdk.help/HelpWalkthrough> // co.tracesource.sdk.help/HelpHubState.component6|component6(){}[0]
+    final fun component7(): kotlin.collections/Set<kotlin/String> // co.tracesource.sdk.help/HelpHubState.component7|component7(){}[0]
+    final fun component8(): co.tracesource.sdk.help/HelpWalkthrough? // co.tracesource.sdk.help/HelpHubState.component8|component8(){}[0]
+    final fun component9(): kotlin/Int // co.tracesource.sdk.help/HelpHubState.component9|component9(){}[0]
+    final fun copy(kotlin/Boolean = ..., co.tracesource.sdk.help/HelpTab = ..., kotlin.collections/List<co.tracesource.sdk.help/HelpTurn> = ..., kotlin/Boolean = ..., co.tracesource.sdk.help/HelpProblem? = ..., kotlin.collections/List<co.tracesource.sdk.help/HelpWalkthrough> = ..., kotlin.collections/Set<kotlin/String> = ..., co.tracesource.sdk.help/HelpWalkthrough? = ..., kotlin/Int = ..., kotlin.collections/Map<kotlin/String, co.tracesource.sdk.help/HelpRegisteredTarget> = ..., kotlin/String = ..., kotlin/String = ..., co.tracesource.sdk.help/HelpReportStatus = ..., kotlin/String? = ..., kotlin/Boolean = ...): co.tracesource.sdk.help/HelpHubState // co.tracesource.sdk.help/HelpHubState.copy|copy(kotlin.Boolean;co.tracesource.sdk.help.HelpTab;kotlin.collections.List<co.tracesource.sdk.help.HelpTurn>;kotlin.Boolean;co.tracesource.sdk.help.HelpProblem?;kotlin.collections.List<co.tracesource.sdk.help.HelpWalkthrough>;kotlin.collections.Set<kotlin.String>;co.tracesource.sdk.help.HelpWalkthrough?;kotlin.Int;kotlin.collections.Map<kotlin.String,co.tracesource.sdk.help.HelpRegisteredTarget>;kotlin.String;kotlin.String;co.tracesource.sdk.help.HelpReportStatus;kotlin.String?;kotlin.Boolean){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.help/HelpHubState.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.help/HelpHubState.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.help/HelpHubState.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.help/HelpRegisteredTarget { // co.tracesource.sdk.help/HelpRegisteredTarget|null[0]
+    constructor <init>(co.tracesource.sdk.help/HelpScreenTarget, co.tracesource.sdk.help/HelpTargetBounds) // co.tracesource.sdk.help/HelpRegisteredTarget.<init>|<init>(co.tracesource.sdk.help.HelpScreenTarget;co.tracesource.sdk.help.HelpTargetBounds){}[0]
+
+    final val bounds // co.tracesource.sdk.help/HelpRegisteredTarget.bounds|{}bounds[0]
+        final fun <get-bounds>(): co.tracesource.sdk.help/HelpTargetBounds // co.tracesource.sdk.help/HelpRegisteredTarget.bounds.<get-bounds>|<get-bounds>(){}[0]
+    final val target // co.tracesource.sdk.help/HelpRegisteredTarget.target|{}target[0]
+        final fun <get-target>(): co.tracesource.sdk.help/HelpScreenTarget // co.tracesource.sdk.help/HelpRegisteredTarget.target.<get-target>|<get-target>(){}[0]
+
+    final fun component1(): co.tracesource.sdk.help/HelpScreenTarget // co.tracesource.sdk.help/HelpRegisteredTarget.component1|component1(){}[0]
+    final fun component2(): co.tracesource.sdk.help/HelpTargetBounds // co.tracesource.sdk.help/HelpRegisteredTarget.component2|component2(){}[0]
+    final fun copy(co.tracesource.sdk.help/HelpScreenTarget = ..., co.tracesource.sdk.help/HelpTargetBounds = ...): co.tracesource.sdk.help/HelpRegisteredTarget // co.tracesource.sdk.help/HelpRegisteredTarget.copy|copy(co.tracesource.sdk.help.HelpScreenTarget;co.tracesource.sdk.help.HelpTargetBounds){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.help/HelpRegisteredTarget.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.help/HelpRegisteredTarget.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.help/HelpRegisteredTarget.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.help/HelpReportRequest { // co.tracesource.sdk.help/HelpReportRequest|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/String, kotlin/String) // co.tracesource.sdk.help/HelpReportRequest.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.String){}[0]
+
+    final val details // co.tracesource.sdk.help/HelpReportRequest.details|{}details[0]
+        final fun <get-details>(): kotlin/String // co.tracesource.sdk.help/HelpReportRequest.details.<get-details>|<get-details>(){}[0]
+    final val key // co.tracesource.sdk.help/HelpReportRequest.key|{}key[0]
+        final fun <get-key>(): kotlin/String // co.tracesource.sdk.help/HelpReportRequest.key.<get-key>|<get-key>(){}[0]
+    final val route // co.tracesource.sdk.help/HelpReportRequest.route|{}route[0]
+        final fun <get-route>(): kotlin/String // co.tracesource.sdk.help/HelpReportRequest.route.<get-route>|<get-route>(){}[0]
+    final val summary // co.tracesource.sdk.help/HelpReportRequest.summary|{}summary[0]
+        final fun <get-summary>(): kotlin/String // co.tracesource.sdk.help/HelpReportRequest.summary.<get-summary>|<get-summary>(){}[0]
+
+    final fun component1(): kotlin/String // co.tracesource.sdk.help/HelpReportRequest.component1|component1(){}[0]
+    final fun component2(): kotlin/String // co.tracesource.sdk.help/HelpReportRequest.component2|component2(){}[0]
+    final fun component3(): kotlin/String // co.tracesource.sdk.help/HelpReportRequest.component3|component3(){}[0]
+    final fun component4(): kotlin/String // co.tracesource.sdk.help/HelpReportRequest.component4|component4(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ...): co.tracesource.sdk.help/HelpReportRequest // co.tracesource.sdk.help/HelpReportRequest.copy|copy(kotlin.String;kotlin.String;kotlin.String;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.help/HelpReportRequest.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.help/HelpReportRequest.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.help/HelpReportRequest.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.help/HelpScreenContext { // co.tracesource.sdk.help/HelpScreenContext|null[0]
+    constructor <init>(kotlin/String, kotlin/String, co.tracesource.sdk.help/HelpPlatform, kotlin.collections/List<co.tracesource.sdk.help/HelpScreenTarget>, kotlin.collections/List<co.tracesource.sdk.help/HelpWalkthroughSummary>) // co.tracesource.sdk.help/HelpScreenContext.<init>|<init>(kotlin.String;kotlin.String;co.tracesource.sdk.help.HelpPlatform;kotlin.collections.List<co.tracesource.sdk.help.HelpScreenTarget>;kotlin.collections.List<co.tracesource.sdk.help.HelpWalkthroughSummary>){}[0]
+
+    final val availableWalkthroughs // co.tracesource.sdk.help/HelpScreenContext.availableWalkthroughs|{}availableWalkthroughs[0]
+        final fun <get-availableWalkthroughs>(): kotlin.collections/List<co.tracesource.sdk.help/HelpWalkthroughSummary> // co.tracesource.sdk.help/HelpScreenContext.availableWalkthroughs.<get-availableWalkthroughs>|<get-availableWalkthroughs>(){}[0]
+    final val platform // co.tracesource.sdk.help/HelpScreenContext.platform|{}platform[0]
+        final fun <get-platform>(): co.tracesource.sdk.help/HelpPlatform // co.tracesource.sdk.help/HelpScreenContext.platform.<get-platform>|<get-platform>(){}[0]
+    final val route // co.tracesource.sdk.help/HelpScreenContext.route|{}route[0]
+        final fun <get-route>(): kotlin/String // co.tracesource.sdk.help/HelpScreenContext.route.<get-route>|<get-route>(){}[0]
+    final val screenTitle // co.tracesource.sdk.help/HelpScreenContext.screenTitle|{}screenTitle[0]
+        final fun <get-screenTitle>(): kotlin/String // co.tracesource.sdk.help/HelpScreenContext.screenTitle.<get-screenTitle>|<get-screenTitle>(){}[0]
+    final val targets // co.tracesource.sdk.help/HelpScreenContext.targets|{}targets[0]
+        final fun <get-targets>(): kotlin.collections/List<co.tracesource.sdk.help/HelpScreenTarget> // co.tracesource.sdk.help/HelpScreenContext.targets.<get-targets>|<get-targets>(){}[0]
+
+    final fun component1(): kotlin/String // co.tracesource.sdk.help/HelpScreenContext.component1|component1(){}[0]
+    final fun component2(): kotlin/String // co.tracesource.sdk.help/HelpScreenContext.component2|component2(){}[0]
+    final fun component3(): co.tracesource.sdk.help/HelpPlatform // co.tracesource.sdk.help/HelpScreenContext.component3|component3(){}[0]
+    final fun component4(): kotlin.collections/List<co.tracesource.sdk.help/HelpScreenTarget> // co.tracesource.sdk.help/HelpScreenContext.component4|component4(){}[0]
+    final fun component5(): kotlin.collections/List<co.tracesource.sdk.help/HelpWalkthroughSummary> // co.tracesource.sdk.help/HelpScreenContext.component5|component5(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., co.tracesource.sdk.help/HelpPlatform = ..., kotlin.collections/List<co.tracesource.sdk.help/HelpScreenTarget> = ..., kotlin.collections/List<co.tracesource.sdk.help/HelpWalkthroughSummary> = ...): co.tracesource.sdk.help/HelpScreenContext // co.tracesource.sdk.help/HelpScreenContext.copy|copy(kotlin.String;kotlin.String;co.tracesource.sdk.help.HelpPlatform;kotlin.collections.List<co.tracesource.sdk.help.HelpScreenTarget>;kotlin.collections.List<co.tracesource.sdk.help.HelpWalkthroughSummary>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.help/HelpScreenContext.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.help/HelpScreenContext.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.help/HelpScreenContext.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.help/HelpScreenTarget { // co.tracesource.sdk.help/HelpScreenTarget|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/String = ..., kotlin/String? = ...) // co.tracesource.sdk.help/HelpScreenTarget.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.String?){}[0]
+
+    final val id // co.tracesource.sdk.help/HelpScreenTarget.id|{}id[0]
+        final fun <get-id>(): kotlin/String // co.tracesource.sdk.help/HelpScreenTarget.id.<get-id>|<get-id>(){}[0]
+    final val label // co.tracesource.sdk.help/HelpScreenTarget.label|{}label[0]
+        final fun <get-label>(): kotlin/String // co.tracesource.sdk.help/HelpScreenTarget.label.<get-label>|<get-label>(){}[0]
+    final val role // co.tracesource.sdk.help/HelpScreenTarget.role|{}role[0]
+        final fun <get-role>(): kotlin/String // co.tracesource.sdk.help/HelpScreenTarget.role.<get-role>|<get-role>(){}[0]
+    final val section // co.tracesource.sdk.help/HelpScreenTarget.section|{}section[0]
+        final fun <get-section>(): kotlin/String? // co.tracesource.sdk.help/HelpScreenTarget.section.<get-section>|<get-section>(){}[0]
+
+    final fun component1(): kotlin/String // co.tracesource.sdk.help/HelpScreenTarget.component1|component1(){}[0]
+    final fun component2(): kotlin/String // co.tracesource.sdk.help/HelpScreenTarget.component2|component2(){}[0]
+    final fun component3(): kotlin/String // co.tracesource.sdk.help/HelpScreenTarget.component3|component3(){}[0]
+    final fun component4(): kotlin/String? // co.tracesource.sdk.help/HelpScreenTarget.component4|component4(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String? = ...): co.tracesource.sdk.help/HelpScreenTarget // co.tracesource.sdk.help/HelpScreenTarget.copy|copy(kotlin.String;kotlin.String;kotlin.String;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.help/HelpScreenTarget.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.help/HelpScreenTarget.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.help/HelpScreenTarget.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.help/HelpTargetBounds { // co.tracesource.sdk.help/HelpTargetBounds|null[0]
+    constructor <init>(kotlin/Float, kotlin/Float, kotlin/Float, kotlin/Float) // co.tracesource.sdk.help/HelpTargetBounds.<init>|<init>(kotlin.Float;kotlin.Float;kotlin.Float;kotlin.Float){}[0]
+
+    final val bottom // co.tracesource.sdk.help/HelpTargetBounds.bottom|{}bottom[0]
+        final fun <get-bottom>(): kotlin/Float // co.tracesource.sdk.help/HelpTargetBounds.bottom.<get-bottom>|<get-bottom>(){}[0]
+    final val centerX // co.tracesource.sdk.help/HelpTargetBounds.centerX|{}centerX[0]
+        final fun <get-centerX>(): kotlin/Float // co.tracesource.sdk.help/HelpTargetBounds.centerX.<get-centerX>|<get-centerX>(){}[0]
+    final val centerY // co.tracesource.sdk.help/HelpTargetBounds.centerY|{}centerY[0]
+        final fun <get-centerY>(): kotlin/Float // co.tracesource.sdk.help/HelpTargetBounds.centerY.<get-centerY>|<get-centerY>(){}[0]
+    final val height // co.tracesource.sdk.help/HelpTargetBounds.height|{}height[0]
+        final fun <get-height>(): kotlin/Float // co.tracesource.sdk.help/HelpTargetBounds.height.<get-height>|<get-height>(){}[0]
+    final val isValid // co.tracesource.sdk.help/HelpTargetBounds.isValid|{}isValid[0]
+        final fun <get-isValid>(): kotlin/Boolean // co.tracesource.sdk.help/HelpTargetBounds.isValid.<get-isValid>|<get-isValid>(){}[0]
+    final val left // co.tracesource.sdk.help/HelpTargetBounds.left|{}left[0]
+        final fun <get-left>(): kotlin/Float // co.tracesource.sdk.help/HelpTargetBounds.left.<get-left>|<get-left>(){}[0]
+    final val right // co.tracesource.sdk.help/HelpTargetBounds.right|{}right[0]
+        final fun <get-right>(): kotlin/Float // co.tracesource.sdk.help/HelpTargetBounds.right.<get-right>|<get-right>(){}[0]
+    final val top // co.tracesource.sdk.help/HelpTargetBounds.top|{}top[0]
+        final fun <get-top>(): kotlin/Float // co.tracesource.sdk.help/HelpTargetBounds.top.<get-top>|<get-top>(){}[0]
+    final val width // co.tracesource.sdk.help/HelpTargetBounds.width|{}width[0]
+        final fun <get-width>(): kotlin/Float // co.tracesource.sdk.help/HelpTargetBounds.width.<get-width>|<get-width>(){}[0]
+
+    final fun component1(): kotlin/Float // co.tracesource.sdk.help/HelpTargetBounds.component1|component1(){}[0]
+    final fun component2(): kotlin/Float // co.tracesource.sdk.help/HelpTargetBounds.component2|component2(){}[0]
+    final fun component3(): kotlin/Float // co.tracesource.sdk.help/HelpTargetBounds.component3|component3(){}[0]
+    final fun component4(): kotlin/Float // co.tracesource.sdk.help/HelpTargetBounds.component4|component4(){}[0]
+    final fun copy(kotlin/Float = ..., kotlin/Float = ..., kotlin/Float = ..., kotlin/Float = ...): co.tracesource.sdk.help/HelpTargetBounds // co.tracesource.sdk.help/HelpTargetBounds.copy|copy(kotlin.Float;kotlin.Float;kotlin.Float;kotlin.Float){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.help/HelpTargetBounds.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.help/HelpTargetBounds.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.help/HelpTargetBounds.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.help/HelpTurn { // co.tracesource.sdk.help/HelpTurn|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/String, co.tracesource.sdk.help/HelpAnswerSource, co.tracesource.sdk.help/HelpWalkthrough? = ..., co.tracesource.sdk.help/HelpFeedbackEvent? = ...) // co.tracesource.sdk.help/HelpTurn.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;co.tracesource.sdk.help.HelpAnswerSource;co.tracesource.sdk.help.HelpWalkthrough?;co.tracesource.sdk.help.HelpFeedbackEvent?){}[0]
+
+    final val answer // co.tracesource.sdk.help/HelpTurn.answer|{}answer[0]
+        final fun <get-answer>(): kotlin/String // co.tracesource.sdk.help/HelpTurn.answer.<get-answer>|<get-answer>(){}[0]
+    final val feedbackGiven // co.tracesource.sdk.help/HelpTurn.feedbackGiven|{}feedbackGiven[0]
+        final fun <get-feedbackGiven>(): co.tracesource.sdk.help/HelpFeedbackEvent? // co.tracesource.sdk.help/HelpTurn.feedbackGiven.<get-feedbackGiven>|<get-feedbackGiven>(){}[0]
+    final val id // co.tracesource.sdk.help/HelpTurn.id|{}id[0]
+        final fun <get-id>(): kotlin/String // co.tracesource.sdk.help/HelpTurn.id.<get-id>|<get-id>(){}[0]
+    final val question // co.tracesource.sdk.help/HelpTurn.question|{}question[0]
+        final fun <get-question>(): kotlin/String // co.tracesource.sdk.help/HelpTurn.question.<get-question>|<get-question>(){}[0]
+    final val source // co.tracesource.sdk.help/HelpTurn.source|{}source[0]
+        final fun <get-source>(): co.tracesource.sdk.help/HelpAnswerSource // co.tracesource.sdk.help/HelpTurn.source.<get-source>|<get-source>(){}[0]
+    final val suggestedWalkthrough // co.tracesource.sdk.help/HelpTurn.suggestedWalkthrough|{}suggestedWalkthrough[0]
+        final fun <get-suggestedWalkthrough>(): co.tracesource.sdk.help/HelpWalkthrough? // co.tracesource.sdk.help/HelpTurn.suggestedWalkthrough.<get-suggestedWalkthrough>|<get-suggestedWalkthrough>(){}[0]
+
+    final fun component1(): kotlin/String // co.tracesource.sdk.help/HelpTurn.component1|component1(){}[0]
+    final fun component2(): kotlin/String // co.tracesource.sdk.help/HelpTurn.component2|component2(){}[0]
+    final fun component3(): kotlin/String // co.tracesource.sdk.help/HelpTurn.component3|component3(){}[0]
+    final fun component4(): co.tracesource.sdk.help/HelpAnswerSource // co.tracesource.sdk.help/HelpTurn.component4|component4(){}[0]
+    final fun component5(): co.tracesource.sdk.help/HelpWalkthrough? // co.tracesource.sdk.help/HelpTurn.component5|component5(){}[0]
+    final fun component6(): co.tracesource.sdk.help/HelpFeedbackEvent? // co.tracesource.sdk.help/HelpTurn.component6|component6(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., co.tracesource.sdk.help/HelpAnswerSource = ..., co.tracesource.sdk.help/HelpWalkthrough? = ..., co.tracesource.sdk.help/HelpFeedbackEvent? = ...): co.tracesource.sdk.help/HelpTurn // co.tracesource.sdk.help/HelpTurn.copy|copy(kotlin.String;kotlin.String;kotlin.String;co.tracesource.sdk.help.HelpAnswerSource;co.tracesource.sdk.help.HelpWalkthrough?;co.tracesource.sdk.help.HelpFeedbackEvent?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.help/HelpTurn.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.help/HelpTurn.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.help/HelpTurn.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.help/HelpWalkthrough { // co.tracesource.sdk.help/HelpWalkthrough|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/String = ..., kotlin.collections/List<co.tracesource.sdk.help/HelpWalkthroughStep>) // co.tracesource.sdk.help/HelpWalkthrough.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.collections.List<co.tracesource.sdk.help.HelpWalkthroughStep>){}[0]
+
+    final val description // co.tracesource.sdk.help/HelpWalkthrough.description|{}description[0]
+        final fun <get-description>(): kotlin/String // co.tracesource.sdk.help/HelpWalkthrough.description.<get-description>|<get-description>(){}[0]
+    final val id // co.tracesource.sdk.help/HelpWalkthrough.id|{}id[0]
+        final fun <get-id>(): kotlin/String // co.tracesource.sdk.help/HelpWalkthrough.id.<get-id>|<get-id>(){}[0]
+    final val steps // co.tracesource.sdk.help/HelpWalkthrough.steps|{}steps[0]
+        final fun <get-steps>(): kotlin.collections/List<co.tracesource.sdk.help/HelpWalkthroughStep> // co.tracesource.sdk.help/HelpWalkthrough.steps.<get-steps>|<get-steps>(){}[0]
+    final val title // co.tracesource.sdk.help/HelpWalkthrough.title|{}title[0]
+        final fun <get-title>(): kotlin/String // co.tracesource.sdk.help/HelpWalkthrough.title.<get-title>|<get-title>(){}[0]
+
+    final fun component1(): kotlin/String // co.tracesource.sdk.help/HelpWalkthrough.component1|component1(){}[0]
+    final fun component2(): kotlin/String // co.tracesource.sdk.help/HelpWalkthrough.component2|component2(){}[0]
+    final fun component3(): kotlin/String // co.tracesource.sdk.help/HelpWalkthrough.component3|component3(){}[0]
+    final fun component4(): kotlin.collections/List<co.tracesource.sdk.help/HelpWalkthroughStep> // co.tracesource.sdk.help/HelpWalkthrough.component4|component4(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin.collections/List<co.tracesource.sdk.help/HelpWalkthroughStep> = ...): co.tracesource.sdk.help/HelpWalkthrough // co.tracesource.sdk.help/HelpWalkthrough.copy|copy(kotlin.String;kotlin.String;kotlin.String;kotlin.collections.List<co.tracesource.sdk.help.HelpWalkthroughStep>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.help/HelpWalkthrough.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.help/HelpWalkthrough.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.help/HelpWalkthrough.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.help/HelpWalkthroughMatcher { // co.tracesource.sdk.help/HelpWalkthroughMatcher|null[0]
+    constructor <init>(kotlin/Double = ..., kotlin/Double = ..., kotlin/Double = ...) // co.tracesource.sdk.help/HelpWalkthroughMatcher.<init>|<init>(kotlin.Double;kotlin.Double;kotlin.Double){}[0]
+
+    final fun match(kotlin/String, kotlin.collections/List<co.tracesource.sdk.help/HelpWalkthrough>, kotlin.collections/List<co.tracesource.sdk.help/HelpScreenTarget>): co.tracesource.sdk.help/HelpMatchResult // co.tracesource.sdk.help/HelpWalkthroughMatcher.match|match(kotlin.String;kotlin.collections.List<co.tracesource.sdk.help.HelpWalkthrough>;kotlin.collections.List<co.tracesource.sdk.help.HelpScreenTarget>){}[0]
+
+    final object Companion { // co.tracesource.sdk.help/HelpWalkthroughMatcher.Companion|null[0]
+        final const val DEFAULT_MIN_SCORE // co.tracesource.sdk.help/HelpWalkthroughMatcher.Companion.DEFAULT_MIN_SCORE|{}DEFAULT_MIN_SCORE[0]
+            final fun <get-DEFAULT_MIN_SCORE>(): kotlin/Double // co.tracesource.sdk.help/HelpWalkthroughMatcher.Companion.DEFAULT_MIN_SCORE.<get-DEFAULT_MIN_SCORE>|<get-DEFAULT_MIN_SCORE>(){}[0]
+    }
+}
+
+final class co.tracesource.sdk.help/HelpWalkthroughStep { // co.tracesource.sdk.help/HelpWalkthroughStep|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/String, kotlin/String? = ...) // co.tracesource.sdk.help/HelpWalkthroughStep.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.String?){}[0]
+
+    final val body // co.tracesource.sdk.help/HelpWalkthroughStep.body|{}body[0]
+        final fun <get-body>(): kotlin/String // co.tracesource.sdk.help/HelpWalkthroughStep.body.<get-body>|<get-body>(){}[0]
+    final val routeHint // co.tracesource.sdk.help/HelpWalkthroughStep.routeHint|{}routeHint[0]
+        final fun <get-routeHint>(): kotlin/String? // co.tracesource.sdk.help/HelpWalkthroughStep.routeHint.<get-routeHint>|<get-routeHint>(){}[0]
+    final val targetId // co.tracesource.sdk.help/HelpWalkthroughStep.targetId|{}targetId[0]
+        final fun <get-targetId>(): kotlin/String // co.tracesource.sdk.help/HelpWalkthroughStep.targetId.<get-targetId>|<get-targetId>(){}[0]
+    final val title // co.tracesource.sdk.help/HelpWalkthroughStep.title|{}title[0]
+        final fun <get-title>(): kotlin/String // co.tracesource.sdk.help/HelpWalkthroughStep.title.<get-title>|<get-title>(){}[0]
+
+    final fun component1(): kotlin/String // co.tracesource.sdk.help/HelpWalkthroughStep.component1|component1(){}[0]
+    final fun component2(): kotlin/String // co.tracesource.sdk.help/HelpWalkthroughStep.component2|component2(){}[0]
+    final fun component3(): kotlin/String // co.tracesource.sdk.help/HelpWalkthroughStep.component3|component3(){}[0]
+    final fun component4(): kotlin/String? // co.tracesource.sdk.help/HelpWalkthroughStep.component4|component4(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String? = ...): co.tracesource.sdk.help/HelpWalkthroughStep // co.tracesource.sdk.help/HelpWalkthroughStep.copy|copy(kotlin.String;kotlin.String;kotlin.String;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.help/HelpWalkthroughStep.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.help/HelpWalkthroughStep.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.help/HelpWalkthroughStep.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.help/HelpWalkthroughSummary { // co.tracesource.sdk.help/HelpWalkthroughSummary|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Int) // co.tracesource.sdk.help/HelpWalkthroughSummary.<init>|<init>(kotlin.String;kotlin.String;kotlin.Int){}[0]
+
+    final val id // co.tracesource.sdk.help/HelpWalkthroughSummary.id|{}id[0]
+        final fun <get-id>(): kotlin/String // co.tracesource.sdk.help/HelpWalkthroughSummary.id.<get-id>|<get-id>(){}[0]
+    final val stepCount // co.tracesource.sdk.help/HelpWalkthroughSummary.stepCount|{}stepCount[0]
+        final fun <get-stepCount>(): kotlin/Int // co.tracesource.sdk.help/HelpWalkthroughSummary.stepCount.<get-stepCount>|<get-stepCount>(){}[0]
+    final val title // co.tracesource.sdk.help/HelpWalkthroughSummary.title|{}title[0]
+        final fun <get-title>(): kotlin/String // co.tracesource.sdk.help/HelpWalkthroughSummary.title.<get-title>|<get-title>(){}[0]
+
+    final fun component1(): kotlin/String // co.tracesource.sdk.help/HelpWalkthroughSummary.component1|component1(){}[0]
+    final fun component2(): kotlin/String // co.tracesource.sdk.help/HelpWalkthroughSummary.component2|component2(){}[0]
+    final fun component3(): kotlin/Int // co.tracesource.sdk.help/HelpWalkthroughSummary.component3|component3(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/Int = ...): co.tracesource.sdk.help/HelpWalkthroughSummary // co.tracesource.sdk.help/HelpWalkthroughSummary.copy|copy(kotlin.String;kotlin.String;kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // co.tracesource.sdk.help/HelpWalkthroughSummary.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // co.tracesource.sdk.help/HelpWalkthroughSummary.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // co.tracesource.sdk.help/HelpWalkthroughSummary.toString|toString(){}[0]
+}
+
+final class co.tracesource.sdk.help/HttpHelpTransport : co.tracesource.sdk.help/HelpTransport { // co.tracesource.sdk.help/HttpHelpTransport|null[0]
+    constructor <init>(co.tracesource.sdk.help/HelpConfig, io.ktor.client/HttpClient = ...) // co.tracesource.sdk.help/HttpHelpTransport.<init>|<init>(co.tracesource.sdk.help.HelpConfig;io.ktor.client.HttpClient){}[0]
+
+    final suspend fun answer(co.tracesource.sdk.help/HelpAnswerRequest): co.tracesource.sdk.help/HelpAnswerResponse // co.tracesource.sdk.help/HttpHelpTransport.answer|answer(co.tracesource.sdk.help.HelpAnswerRequest){}[0]
+    final suspend fun feedback(co.tracesource.sdk.help/HelpFeedbackRequest) // co.tracesource.sdk.help/HttpHelpTransport.feedback|feedback(co.tracesource.sdk.help.HelpFeedbackRequest){}[0]
+    final suspend fun report(co.tracesource.sdk.help/HelpReportRequest) // co.tracesource.sdk.help/HttpHelpTransport.report|report(co.tracesource.sdk.help.HelpReportRequest){}[0]
+
+    final object Companion { // co.tracesource.sdk.help/HttpHelpTransport.Companion|null[0]
+        final const val ANSWER_PATH // co.tracesource.sdk.help/HttpHelpTransport.Companion.ANSWER_PATH|{}ANSWER_PATH[0]
+            final fun <get-ANSWER_PATH>(): kotlin/String // co.tracesource.sdk.help/HttpHelpTransport.Companion.ANSWER_PATH.<get-ANSWER_PATH>|<get-ANSWER_PATH>(){}[0]
+        final const val FEEDBACK_PATH // co.tracesource.sdk.help/HttpHelpTransport.Companion.FEEDBACK_PATH|{}FEEDBACK_PATH[0]
+            final fun <get-FEEDBACK_PATH>(): kotlin/String // co.tracesource.sdk.help/HttpHelpTransport.Companion.FEEDBACK_PATH.<get-FEEDBACK_PATH>|<get-FEEDBACK_PATH>(){}[0]
+        final const val REPORT_PATH // co.tracesource.sdk.help/HttpHelpTransport.Companion.REPORT_PATH|{}REPORT_PATH[0]
+            final fun <get-REPORT_PATH>(): kotlin/String // co.tracesource.sdk.help/HttpHelpTransport.Companion.REPORT_PATH.<get-REPORT_PATH>|<get-REPORT_PATH>(){}[0]
+    }
+}
+
+sealed class co.tracesource.sdk.help/HelpException : kotlin/Exception { // co.tracesource.sdk.help/HelpException|null[0]
+    final class ConnectionFailed : co.tracesource.sdk.help/HelpException { // co.tracesource.sdk.help/HelpException.ConnectionFailed|null[0]
+        constructor <init>() // co.tracesource.sdk.help/HelpException.ConnectionFailed.<init>|<init>(){}[0]
+    }
+
+    final class ServerError : co.tracesource.sdk.help/HelpException { // co.tracesource.sdk.help/HelpException.ServerError|null[0]
+        constructor <init>(kotlin/Int) // co.tracesource.sdk.help/HelpException.ServerError.<init>|<init>(kotlin.Int){}[0]
+
+        final val status // co.tracesource.sdk.help/HelpException.ServerError.status|{}status[0]
+            final fun <get-status>(): kotlin/Int // co.tracesource.sdk.help/HelpException.ServerError.status.<get-status>|<get-status>(){}[0]
+    }
+
+    final class UnexpectedAnswer : co.tracesource.sdk.help/HelpException { // co.tracesource.sdk.help/HelpException.UnexpectedAnswer|null[0]
+        constructor <init>(kotlin/Int) // co.tracesource.sdk.help/HelpException.UnexpectedAnswer.<init>|<init>(kotlin.Int){}[0]
+
+        final val status // co.tracesource.sdk.help/HelpException.UnexpectedAnswer.status|{}status[0]
+            final fun <get-status>(): kotlin/Int // co.tracesource.sdk.help/HelpException.UnexpectedAnswer.status.<get-status>|<get-status>(){}[0]
+    }
+}
+
+final object co.tracesource.sdk.help/HelpPrivacySanitizer { // co.tracesource.sdk.help/HelpPrivacySanitizer|null[0]
+    final const val MAX_LABEL_LENGTH // co.tracesource.sdk.help/HelpPrivacySanitizer.MAX_LABEL_LENGTH|{}MAX_LABEL_LENGTH[0]
+        final fun <get-MAX_LABEL_LENGTH>(): kotlin/Int // co.tracesource.sdk.help/HelpPrivacySanitizer.MAX_LABEL_LENGTH.<get-MAX_LABEL_LENGTH>|<get-MAX_LABEL_LENGTH>(){}[0]
+    final const val MAX_ROLE_LENGTH // co.tracesource.sdk.help/HelpPrivacySanitizer.MAX_ROLE_LENGTH|{}MAX_ROLE_LENGTH[0]
+        final fun <get-MAX_ROLE_LENGTH>(): kotlin/Int // co.tracesource.sdk.help/HelpPrivacySanitizer.MAX_ROLE_LENGTH.<get-MAX_ROLE_LENGTH>|<get-MAX_ROLE_LENGTH>(){}[0]
+    final const val MAX_ROUTE_LENGTH // co.tracesource.sdk.help/HelpPrivacySanitizer.MAX_ROUTE_LENGTH|{}MAX_ROUTE_LENGTH[0]
+        final fun <get-MAX_ROUTE_LENGTH>(): kotlin/Int // co.tracesource.sdk.help/HelpPrivacySanitizer.MAX_ROUTE_LENGTH.<get-MAX_ROUTE_LENGTH>|<get-MAX_ROUTE_LENGTH>(){}[0]
+    final const val MAX_SCREEN_TITLE_LENGTH // co.tracesource.sdk.help/HelpPrivacySanitizer.MAX_SCREEN_TITLE_LENGTH|{}MAX_SCREEN_TITLE_LENGTH[0]
+        final fun <get-MAX_SCREEN_TITLE_LENGTH>(): kotlin/Int // co.tracesource.sdk.help/HelpPrivacySanitizer.MAX_SCREEN_TITLE_LENGTH.<get-MAX_SCREEN_TITLE_LENGTH>|<get-MAX_SCREEN_TITLE_LENGTH>(){}[0]
+    final const val MAX_SECTION_LENGTH // co.tracesource.sdk.help/HelpPrivacySanitizer.MAX_SECTION_LENGTH|{}MAX_SECTION_LENGTH[0]
+        final fun <get-MAX_SECTION_LENGTH>(): kotlin/Int // co.tracesource.sdk.help/HelpPrivacySanitizer.MAX_SECTION_LENGTH.<get-MAX_SECTION_LENGTH>|<get-MAX_SECTION_LENGTH>(){}[0]
+    final const val MAX_TARGETS // co.tracesource.sdk.help/HelpPrivacySanitizer.MAX_TARGETS|{}MAX_TARGETS[0]
+        final fun <get-MAX_TARGETS>(): kotlin/Int // co.tracesource.sdk.help/HelpPrivacySanitizer.MAX_TARGETS.<get-MAX_TARGETS>|<get-MAX_TARGETS>(){}[0]
+
+    final fun isValidTargetId(kotlin/String): kotlin/Boolean // co.tracesource.sdk.help/HelpPrivacySanitizer.isValidTargetId|isValidTargetId(kotlin.String){}[0]
+    final fun sanitizeRoute(kotlin/String): kotlin/String // co.tracesource.sdk.help/HelpPrivacySanitizer.sanitizeRoute|sanitizeRoute(kotlin.String){}[0]
+    final fun sanitizeScreenContext(kotlin/String, kotlin/String, co.tracesource.sdk.help/HelpPlatform, kotlin.collections/Collection<co.tracesource.sdk.help/HelpScreenTarget>, kotlin.collections/Collection<co.tracesource.sdk.help/HelpWalkthrough>): co.tracesource.sdk.help/HelpScreenContext // co.tracesource.sdk.help/HelpPrivacySanitizer.sanitizeScreenContext|sanitizeScreenContext(kotlin.String;kotlin.String;co.tracesource.sdk.help.HelpPlatform;kotlin.collections.Collection<co.tracesource.sdk.help.HelpScreenTarget>;kotlin.collections.Collection<co.tracesource.sdk.help.HelpWalkthrough>){}[0]
+    final fun sanitizeTarget(co.tracesource.sdk.help/HelpScreenTarget): co.tracesource.sdk.help/HelpScreenTarget? // co.tracesource.sdk.help/HelpPrivacySanitizer.sanitizeTarget|sanitizeTarget(co.tracesource.sdk.help.HelpScreenTarget){}[0]
+    final fun sanitizeTargetId(kotlin/String): kotlin/String? // co.tracesource.sdk.help/HelpPrivacySanitizer.sanitizeTargetId|sanitizeTargetId(kotlin.String){}[0]
+    final fun sanitizeTargets(kotlin.collections/Collection<co.tracesource.sdk.help/HelpScreenTarget>): kotlin.collections/List<co.tracesource.sdk.help/HelpScreenTarget> // co.tracesource.sdk.help/HelpPrivacySanitizer.sanitizeTargets|sanitizeTargets(kotlin.collections.Collection<co.tracesource.sdk.help.HelpScreenTarget>){}[0]
+    final fun sanitizeText(kotlin/String, kotlin/Int = ...): kotlin/String // co.tracesource.sdk.help/HelpPrivacySanitizer.sanitizeText|sanitizeText(kotlin.String;kotlin.Int){}[0]
+}
