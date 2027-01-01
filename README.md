@@ -1,6 +1,6 @@
 # TraceSource mobile SDK
 
-Staff schedules, and photo checks of your products, inside your own Android or iPhone app. Take one or both.
+Staff schedules, photo checks of your products, and contextual in-app help walkthroughs, inside your own Android or iPhone app. Take one or more.
 
 **Version 0.1.0, not published. The API behind it can give out tokens, but that is not released, and no staff call is built yet. Until then, use the mock server in this repository.**
 
@@ -12,8 +12,12 @@ Staff schedules, and photo checks of your products, inside your own Android or i
 | TraceSight | A photo of an item, and a result for each region that was set up | `tracesight` | `TraceSight` |
 | TraceSight camera | The phone's camera | `tracesight-camera` | in `TraceSight` |
 | TraceSight UI | The ready screens of a check. Optional. | `tracesight-ui` | `TraceSightUI` |
+| Help | 0-credit local walkthrough matching, privacy sanitizer, Help Hub state | `help` | `TraceSourceHelp` |
+| Help Compose UI | 1-line Jetpack Compose spotlight overlay and Help Hub sheet. Optional. | `help-compose` | — |
+| Help XML UI | 1-line Android XML Views spotlight overlay and target scanner. Optional. | `help-xml` | — |
+| Help SwiftUI | 1-line SwiftUI spotlight overlay and Help Hub sheet. Optional. | — | `TraceSourceHelpUI` |
 
-The ready screens share one `TraceSourceTheme` (`ui`, `TraceSourceUI`), which comes with them. **An app that takes only scheduling has no camera code and asks for no camera permission.** The build checks this on Android.
+The ready screens share one `TraceSourceTheme` (`ui`, `TraceSourceUI`), which comes with them. **An app that takes only scheduling or help has no camera code and asks for no camera permission.** The build checks this on Android.
 
 It needs Android 7 (API 24) or iOS 15. The logic is written once, in Kotlin. Swift apps get normal `async` functions and Swift errors.
 
@@ -38,6 +42,8 @@ maven("/path/to/tracesource-mobile-sdk/build/repo")
 // build.gradle.kts of the app. Take only what you use.
 implementation("co.tracesource.sdk:scheduling-ui:0.1.0") // or scheduling, without screens
 implementation("co.tracesource.sdk:tracesight-ui:0.1.0") // or tracesight, without screens and camera
+implementation("co.tracesource.sdk:help-compose:0.1.0")  // 1-line Jetpack Compose Help Intelligence
+implementation("co.tracesource.sdk:help-xml:0.1.0")      // 1-line Android XML Views Help Intelligence (no Compose)
 ```
 
 Tried with Android Gradle plugin 9.1, Kotlin 2.4 and `compileSdk` 36. **The oldest Kotlin is 2.1.20**; `scripts/check-oldest-kotlin.sh` builds an app with it. On Kotlin 2.2 or older, times need `optIn.add("kotlin.time.ExperimentalTime")` in your `compilerOptions`. A Kotlin Multiplatform app that builds for iPhone needs Kotlin 2.4.
@@ -112,6 +118,43 @@ On iPhone, add `NSCameraUsageDescription` to your app. On both phones the ready 
 
 **Not tried yet:** a real camera, a real phone, or a real inspection. The tests use drawn photos, and the mock server inspects nothing: the item id you send chooses the answer.
 
+## Help Intelligence
+
+1-line contextual help, 0-credit on-device walkthrough matching, and interactive spotlight overlays for Jetpack Compose, Android XML Views, and SwiftUI.
+
+**Jetpack Compose** (`help-compose`):
+
+```kotlin
+TraceSourceHelpHost(siteKey = "ts_pk_…", walkthroughs = walkthroughs) {
+    Button(
+        onClick = ::clockIn,
+        modifier = Modifier.traceSourceHelpTarget("btn_clock_in", label = "Clock in", section = "Today"),
+    ) { Text("Clock in") }
+}
+```
+
+**Android XML Views** (`help-xml`, no Compose dependency):
+
+```kotlin
+// Inside Activity.onCreate() after setContentView(...)
+val help = TraceSourceHelp.attach(this, siteKey = "ts_pk_…", walkthroughs = walkthroughs)
+// Tag views in XML with android:tag="ts:btn_clock_in" or R.id.tracesource_help_target_id
+```
+
+**SwiftUI** (`TraceSourceHelpUI`):
+
+```swift
+import TraceSourceHelpUI
+
+MyContentView()
+    .traceSourceHelpTarget("btn_clock_in", label: "Clock in", section: "Today")
+    .traceSourceHelp(siteKey: "ts_pk_…", walkthroughs: walkthroughs)
+```
+
+- **Zero PII in screen context.** Only structural target IDs, sanitized labels (at most 64 chars, emails and phone numbers stripped), and optional section names leave the phone (capped at 40 targets). `HelpXmlTargetScanner` never reads `EditText` text or password fields.
+- **0-credit local matching.** Registered walkthroughs and live screen targets are matched locally via BM25 first; the remote Embed Support API is called only when no local guide matches.
+- **Shared phones.** Pass `session` on Android (clears automatically at `awaitSignOut`) or `sessionID` / `clearSession()` on iPhone so the next person never sees prior questions or answers.
+
 ## What is built on the server
 
 None of these answers in production today. "Built, not released" means it works on a development branch. "Needs change" means similar logic exists on our server, but not at this address or for partners. "New" means not built.
@@ -137,8 +180,11 @@ None of these answers in production today. "Built, not released" means it works 
 | `tracesight.read`, `photoOf` (`photo(of:)`) | `GET /tracesight/products/{productId}/checks/{checkId}` | **Not built** (needs change) |
 | `tracesight.waitingForPerson` | `GET /tracesight/products/{productId}/checks?waiting=true` | **Not built** (needs change) |
 | `tracesight.decide` | `POST /tracesight/products/{productId}/checks/{checkId}/decision` | **Not built** (new) |
+| `help.ask` (remote fallback) | `POST /api/v1/embed/support/answer` | Built, not released |
+| `help.submitReport` | `POST /api/v1/embed/support/report` | Built, not released |
+| `help.recordFeedback` | `POST /api/v1/embed/support/feedback` | Built, not released |
 
-`savedShifts`, `clockStatus`, `dismissRefusedClock`, `photoStatus`, `prepare`, `hint` (Android only), `deleteExpired` and `dismissExpired` read or change the phone only.
+`savedShifts`, `clockStatus`, `dismissRefusedClock`, `photoStatus`, `prepare`, `hint` (Android only), `deleteExpired`, `dismissExpired`, and local 0-credit walkthrough matching (`HelpWalkthroughMatcher`) read or change the phone only.
 
 ## Good to know
 

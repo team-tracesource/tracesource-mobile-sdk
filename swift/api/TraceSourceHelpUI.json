@@ -1,0 +1,726 @@
+{
+  "ABIRoot": {
+    "kind": "Root",
+    "name": "TraceSourceHelpUI",
+    "printedName": "TraceSourceHelpUI",
+    "children": [
+      {
+        "kind": "Import",
+        "name": "SwiftOnoneSupport",
+        "printedName": "SwiftOnoneSupport",
+        "declKind": "Import",
+        "moduleName": "TraceSourceHelpUI"
+      },
+      {
+        "kind": "Import",
+        "name": "SwiftUI",
+        "printedName": "SwiftUI",
+        "declKind": "Import",
+        "moduleName": "TraceSourceHelpUI"
+      },
+      {
+        "kind": "Import",
+        "name": "TraceSourceHelp",
+        "printedName": "TraceSourceHelp",
+        "declKind": "Import",
+        "moduleName": "TraceSourceHelpUI"
+      },
+      {
+        "kind": "Import",
+        "name": "TraceSourceUI",
+        "printedName": "TraceSourceUI",
+        "declKind": "Import",
+        "moduleName": "TraceSourceHelpUI"
+      },
+      {
+        "kind": "Import",
+        "name": "_Concurrency",
+        "printedName": "_Concurrency",
+        "declKind": "Import",
+        "moduleName": "TraceSourceHelpUI"
+      },
+      {
+        "kind": "Import",
+        "name": "_StringProcessing",
+        "printedName": "_StringProcessing",
+        "declKind": "Import",
+        "moduleName": "TraceSourceHelpUI"
+      },
+      {
+        "kind": "Import",
+        "name": "_SwiftConcurrencyShims",
+        "printedName": "_SwiftConcurrencyShims",
+        "declKind": "Import",
+        "moduleName": "TraceSourceHelpUI"
+      },
+      {
+        "kind": "TypeDecl",
+        "name": "HelpTargetAnchor",
+        "printedName": "HelpTargetAnchor",
+        "children": [
+          {
+            "kind": "Var",
+            "name": "target",
+            "printedName": "target",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "HelpScreenTarget",
+                "printedName": "TraceSourceHelp.HelpScreenTarget",
+                "usr": "s:15TraceSourceHelp0C12ScreenTargetV"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:17TraceSourceHelpUI0C12TargetAnchorV6target0abC00c6ScreenE0Vvp",
+            "mangledName": "$s17TraceSourceHelpUI0C12TargetAnchorV6target0abC00c6ScreenE0Vvp",
+            "moduleName": "TraceSourceHelpUI",
+            "isInternal": true,
+            "declAttributes": [
+              "HasStorage"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "HelpScreenTarget",
+                    "printedName": "TraceSourceHelp.HelpScreenTarget",
+                    "usr": "s:15TraceSourceHelp0C12ScreenTargetV"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:17TraceSourceHelpUI0C12TargetAnchorV6target0abC00c6ScreenE0Vvg",
+                "mangledName": "$s17TraceSourceHelpUI0C12TargetAnchorV6target0abC00c6ScreenE0Vvg",
+                "moduleName": "TraceSourceHelpUI",
+                "implicit": true,
+                "isInternal": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Var",
+            "name": "bounds",
+            "printedName": "bounds",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Anchor",
+                "printedName": "SwiftUI.Anchor<CoreFoundation.CGRect>",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "CGRect",
+                    "printedName": "CoreFoundation.CGRect",
+                    "usr": "c:@S@CGRect"
+                  }
+                ],
+                "usr": "s:7SwiftUI6AnchorV"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:17TraceSourceHelpUI0C12TargetAnchorV6bounds05SwiftD00F0VySo6CGRectVGvp",
+            "mangledName": "$s17TraceSourceHelpUI0C12TargetAnchorV6bounds05SwiftD00F0VySo6CGRectVGvp",
+            "moduleName": "TraceSourceHelpUI",
+            "isInternal": true,
+            "declAttributes": [
+              "HasStorage"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Anchor",
+                    "printedName": "SwiftUI.Anchor<CoreFoundation.CGRect>",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "CGRect",
+                        "printedName": "CoreFoundation.CGRect",
+                        "usr": "c:@S@CGRect"
+                      }
+                    ],
+                    "usr": "s:7SwiftUI6AnchorV"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:17TraceSourceHelpUI0C12TargetAnchorV6bounds05SwiftD00F0VySo6CGRectVGvg",
+                "mangledName": "$s17TraceSourceHelpUI0C12TargetAnchorV6bounds05SwiftD00F0VySo6CGRectVGvg",
+                "moduleName": "TraceSourceHelpUI",
+                "implicit": true,
+                "isInternal": true,
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Function",
+            "name": "==",
+            "printedName": "==(_:_:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "HelpTargetAnchor",
+                "printedName": "TraceSourceHelpUI.HelpTargetAnchor",
+                "usr": "s:17TraceSourceHelpUI0C12TargetAnchorV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "HelpTargetAnchor",
+                "printedName": "TraceSourceHelpUI.HelpTargetAnchor",
+                "usr": "s:17TraceSourceHelpUI0C12TargetAnchorV"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:17TraceSourceHelpUI0C12TargetAnchorV2eeoiySbAC_ACtFZ",
+            "mangledName": "$s17TraceSourceHelpUI0C12TargetAnchorV2eeoiySbAC_ACtFZ",
+            "moduleName": "TraceSourceHelpUI",
+            "static": true,
+            "isInternal": true,
+            "funcSelfKind": "NonMutating"
+          }
+        ],
+        "declKind": "Struct",
+        "usr": "s:17TraceSourceHelpUI0C12TargetAnchorV",
+        "mangledName": "$s17TraceSourceHelpUI0C12TargetAnchorV",
+        "moduleName": "TraceSourceHelpUI",
+        "isInternal": true,
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "Equatable",
+            "printedName": "Equatable",
+            "usr": "s:SQ",
+            "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Sendable",
+            "printedName": "Sendable",
+            "usr": "s:s8SendableP",
+            "mangledName": "$ss8SendableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "SendableMetatype",
+            "printedName": "SendableMetatype",
+            "usr": "s:s16SendableMetatypeP",
+            "mangledName": "$ss16SendableMetatypeP"
+          }
+        ]
+      },
+      {
+        "kind": "TypeDecl",
+        "name": "HelpTargetPreferenceKey",
+        "printedName": "HelpTargetPreferenceKey",
+        "children": [
+          {
+            "kind": "Var",
+            "name": "defaultValue",
+            "printedName": "defaultValue",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Array",
+                "printedName": "[TraceSourceHelpUI.HelpTargetAnchor]",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "HelpTargetAnchor",
+                    "printedName": "TraceSourceHelpUI.HelpTargetAnchor",
+                    "usr": "s:17TraceSourceHelpUI0C12TargetAnchorV"
+                  }
+                ],
+                "usr": "s:Sa"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "s:17TraceSourceHelpUI0C19TargetPreferenceKeyV12defaultValueSayAA0cE6AnchorVGvpZ",
+            "mangledName": "$s17TraceSourceHelpUI0C19TargetPreferenceKeyV12defaultValueSayAA0cE6AnchorVGvpZ",
+            "moduleName": "TraceSourceHelpUI",
+            "static": true,
+            "isInternal": true,
+            "declAttributes": [
+              "HasInitialValue",
+              "HasStorage"
+            ],
+            "isLet": true,
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Array",
+                    "printedName": "[TraceSourceHelpUI.HelpTargetAnchor]",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "HelpTargetAnchor",
+                        "printedName": "TraceSourceHelpUI.HelpTargetAnchor",
+                        "usr": "s:17TraceSourceHelpUI0C12TargetAnchorV"
+                      }
+                    ],
+                    "usr": "s:Sa"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:17TraceSourceHelpUI0C19TargetPreferenceKeyV12defaultValueSayAA0cE6AnchorVGvgZ",
+                "mangledName": "$s17TraceSourceHelpUI0C19TargetPreferenceKeyV12defaultValueSayAA0cE6AnchorVGvgZ",
+                "moduleName": "TraceSourceHelpUI",
+                "static": true,
+                "implicit": true,
+                "isInternal": true,
+                "declAttributes": [
+                  "Transparent"
+                ],
+                "accessorKind": "get"
+              }
+            ]
+          },
+          {
+            "kind": "Function",
+            "name": "reduce",
+            "printedName": "reduce(value:nextValue:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Array",
+                "printedName": "[TraceSourceHelpUI.HelpTargetAnchor]",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "HelpTargetAnchor",
+                    "printedName": "TraceSourceHelpUI.HelpTargetAnchor",
+                    "usr": "s:17TraceSourceHelpUI0C12TargetAnchorV"
+                  }
+                ],
+                "paramValueOwnership": "InOut",
+                "usr": "s:Sa"
+              },
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "() -> [TraceSourceHelpUI.HelpTargetAnchor]",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Array",
+                    "printedName": "[TraceSourceHelpUI.HelpTargetAnchor]",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "HelpTargetAnchor",
+                        "printedName": "TraceSourceHelpUI.HelpTargetAnchor",
+                        "usr": "s:17TraceSourceHelpUI0C12TargetAnchorV"
+                      }
+                    ],
+                    "usr": "s:Sa"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
+                  }
+                ],
+                "typeAttributes": [
+                  "noescape"
+                ]
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:17TraceSourceHelpUI0C19TargetPreferenceKeyV6reduce5value9nextValueySayAA0cE6AnchorVGz_AIyXEtFZ",
+            "mangledName": "$s17TraceSourceHelpUI0C19TargetPreferenceKeyV6reduce5value9nextValueySayAA0cE6AnchorVGz_AIyXEtFZ",
+            "moduleName": "TraceSourceHelpUI",
+            "static": true,
+            "isInternal": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "TypeAlias",
+            "name": "Value",
+            "printedName": "Value",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Array",
+                "printedName": "[TraceSourceHelpUI.HelpTargetAnchor]",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "HelpTargetAnchor",
+                    "printedName": "TraceSourceHelpUI.HelpTargetAnchor",
+                    "usr": "s:17TraceSourceHelpUI0C12TargetAnchorV"
+                  }
+                ],
+                "usr": "s:Sa"
+              }
+            ],
+            "declKind": "TypeAlias",
+            "usr": "s:17TraceSourceHelpUI0C19TargetPreferenceKeyV5Valuea",
+            "mangledName": "$s17TraceSourceHelpUI0C19TargetPreferenceKeyV5Valuea",
+            "moduleName": "TraceSourceHelpUI",
+            "implicit": true,
+            "isInternal": true
+          }
+        ],
+        "declKind": "Struct",
+        "usr": "s:17TraceSourceHelpUI0C19TargetPreferenceKeyV",
+        "mangledName": "$s17TraceSourceHelpUI0C19TargetPreferenceKeyV",
+        "moduleName": "TraceSourceHelpUI",
+        "isInternal": true,
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "PreferenceKey",
+            "printedName": "PreferenceKey",
+            "children": [
+              {
+                "kind": "TypeWitness",
+                "name": "Value",
+                "printedName": "Value",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Array",
+                    "printedName": "[TraceSourceHelpUI.HelpTargetAnchor]",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "HelpTargetAnchor",
+                        "printedName": "TraceSourceHelpUI.HelpTargetAnchor",
+                        "usr": "s:17TraceSourceHelpUI0C12TargetAnchorV"
+                      }
+                    ],
+                    "usr": "s:Sa"
+                  }
+                ]
+              }
+            ],
+            "usr": "s:7SwiftUI13PreferenceKeyP",
+            "mangledName": "$s7SwiftUI13PreferenceKeyP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Sendable",
+            "printedName": "Sendable",
+            "usr": "s:s8SendableP",
+            "mangledName": "$ss8SendableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "SendableMetatype",
+            "printedName": "SendableMetatype",
+            "usr": "s:s16SendableMetatypeP",
+            "mangledName": "$ss16SendableMetatypeP"
+          }
+        ]
+      },
+      {
+        "kind": "TypeDecl",
+        "name": "View",
+        "printedName": "View",
+        "children": [
+          {
+            "kind": "Function",
+            "name": "traceSourceHelpTarget",
+            "printedName": "traceSourceHelpTarget(_:label:section:role:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "OpaqueTypeArchetype",
+                "printedName": "some SwiftUI.View",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "View",
+                    "printedName": "SwiftUI.View",
+                    "usr": "s:7SwiftUI4ViewP"
+                  }
+                ]
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "hasDefaultArg": true,
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:7SwiftUI4ViewP015TraceSourceHelpB0E05traceeF6Target_5label7section4roleQrSS_S2SSgSStF",
+            "mangledName": "$s7SwiftUI4ViewP015TraceSourceHelpB0E05traceeF6Target_5label7section4roleQrSS_S2SSgSStF",
+            "moduleName": "TraceSourceHelpUI",
+            "genericSig": "<Self where Self : SwiftUI.View>",
+            "declAttributes": [
+              "Preconcurrency",
+              "Custom"
+            ],
+            "isFromExtension": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "traceSourceHelp",
+            "printedName": "traceSourceHelp(siteKey:baseUrl:walkthroughs:route:screenTitle:theme:sessionID:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "OpaqueTypeArchetype",
+                "printedName": "some SwiftUI.View",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "View",
+                    "printedName": "SwiftUI.View",
+                    "usr": "s:7SwiftUI4ViewP"
+                  }
+                ]
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "URL",
+                "printedName": "Foundation.URL",
+                "hasDefaultArg": true,
+                "usr": "s:10Foundation3URLV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Array",
+                "printedName": "[TraceSourceHelp.HelpWalkthrough]",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "HelpWalkthrough",
+                    "printedName": "TraceSourceHelp.HelpWalkthrough",
+                    "usr": "s:15TraceSourceHelp0C11WalkthroughV"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sa"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "hasDefaultArg": true,
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "hasDefaultArg": true,
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "TraceSourceTheme",
+                "printedName": "TraceSourceUI.TraceSourceTheme",
+                "hasDefaultArg": true,
+                "usr": "s:13TraceSourceUI0aB5ThemeV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:7SwiftUI4ViewP015TraceSourceHelpB0E05traceeF07siteKey7baseUrl12walkthroughs5route11screenTitle5theme9sessionIDQrSS_10Foundation3URLVSay0deF00F11WalkthroughVGS2S0deB00dE5ThemeVSSSgtF",
+            "mangledName": "$s7SwiftUI4ViewP015TraceSourceHelpB0E05traceeF07siteKey7baseUrl12walkthroughs5route11screenTitle5theme9sessionIDQrSS_10Foundation3URLVSay0deF00F11WalkthroughVGS2S0deB00dE5ThemeVSSSgtF",
+            "moduleName": "TraceSourceHelpUI",
+            "genericSig": "<Self where Self : SwiftUI.View>",
+            "declAttributes": [
+              "Preconcurrency",
+              "Custom"
+            ],
+            "isFromExtension": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "traceSourceHelp",
+            "printedName": "traceSourceHelp(viewModel:theme:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "OpaqueTypeArchetype",
+                "printedName": "some SwiftUI.View",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "View",
+                    "printedName": "SwiftUI.View",
+                    "usr": "s:7SwiftUI4ViewP"
+                  }
+                ]
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "HelpHubViewModel",
+                "printedName": "TraceSourceHelp.HelpHubViewModel",
+                "usr": "s:15TraceSourceHelp0C12HubViewModelC"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "TraceSourceTheme",
+                "printedName": "TraceSourceUI.TraceSourceTheme",
+                "hasDefaultArg": true,
+                "usr": "s:13TraceSourceUI0aB5ThemeV"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:7SwiftUI4ViewP015TraceSourceHelpB0E05traceeF09viewModel5themeQr0deF00f3HubcI0C_0deB00dE5ThemeVtF",
+            "mangledName": "$s7SwiftUI4ViewP015TraceSourceHelpB0E05traceeF09viewModel5themeQr0deF00f3HubcI0C_0deB00dE5ThemeVtF",
+            "moduleName": "TraceSourceHelpUI",
+            "genericSig": "<Self where Self : SwiftUI.View>",
+            "declAttributes": [
+              "Preconcurrency",
+              "Custom"
+            ],
+            "isFromExtension": true,
+            "funcSelfKind": "NonMutating"
+          }
+        ],
+        "declKind": "Protocol",
+        "usr": "s:7SwiftUI4ViewP",
+        "mangledName": "$s7SwiftUI4ViewP",
+        "moduleName": "SwiftUICore",
+        "genericSig": "<Self.Body : SwiftUI.View>",
+        "intro_Macosx": "10.15",
+        "intro_iOS": "13.0",
+        "intro_tvOS": "13.0",
+        "intro_watchOS": "6.0",
+        "declAttributes": [
+          "Preconcurrency",
+          "TypeEraser",
+          "TypeEraser",
+          "OriginallyDefinedIn",
+          "OriginallyDefinedIn",
+          "OriginallyDefinedIn",
+          "OriginallyDefinedIn",
+          "Available",
+          "Available",
+          "Available",
+          "Available",
+          "Custom"
+        ],
+        "isExternal": true,
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          }
+        ]
+      }
+    ],
+    "json_format_version": 8
+  }
+}

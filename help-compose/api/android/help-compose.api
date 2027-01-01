@@ -1,0 +1,21 @@
+public final class co/tracesource/sdk/help/compose/ComposableSingletons$HelpHubSheetKt {
+	public static final field INSTANCE Lco/tracesource/sdk/help/compose/ComposableSingletons$HelpHubSheetKt;
+	public fun <init> ()V
+	public final fun getLambda$-1296427773$co_tracesource_sdk_help_compose ()Lkotlin/jvm/functions/Function3;
+	public final fun getLambda$1433038336$co_tracesource_sdk_help_compose ()Lkotlin/jvm/functions/Function3;
+}
+
+public final class co/tracesource/sdk/help/compose/HelpSpotlightOverlayKt {
+	public static final fun HelpSpotlightOverlay-bdLAHFQ (Lco/tracesource/sdk/help/HelpWalkthrough;ILco/tracesource/sdk/help/HelpWalkthroughStep;Lco/tracesource/sdk/help/HelpTargetBounds;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lco/tracesource/sdk/ui/TraceSourceTheme;Landroidx/compose/ui/Modifier;JLandroidx/compose/runtime/Composer;II)V
+}
+
+public final class co/tracesource/sdk/help/compose/HelpTargetModifierKt {
+	public static final fun traceSourceHelpTarget (Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Landroidx/compose/ui/Modifier;
+	public static synthetic fun traceSourceHelpTarget$default (Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Landroidx/compose/ui/Modifier;
+}
+
+public final class co/tracesource/sdk/help/compose/TraceSourceHelpHostKt {
+	public static final fun TraceSourceHelpHost (Lco/tracesource/sdk/help/HelpHubPresenter;Lco/tracesource/sdk/ui/TraceSourceTheme;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun TraceSourceHelpHost (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Lco/tracesource/sdk/ui/TraceSourceTheme;Lco/tracesource/sdk/Session;Lco/tracesource/sdk/help/HelpTransport;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+

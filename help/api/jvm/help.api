@@ -1,0 +1,490 @@
+public final class co/tracesource/sdk/help/HelpAnswerRequest {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lco/tracesource/sdk/help/HelpScreenContext;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lco/tracesource/sdk/help/HelpScreenContext;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Lco/tracesource/sdk/help/HelpScreenContext;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lco/tracesource/sdk/help/HelpScreenContext;)Lco/tracesource/sdk/help/HelpAnswerRequest;
+	public static synthetic fun copy$default (Lco/tracesource/sdk/help/HelpAnswerRequest;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lco/tracesource/sdk/help/HelpScreenContext;ILjava/lang/Object;)Lco/tracesource/sdk/help/HelpAnswerRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getConversationId ()Ljava/lang/String;
+	public final fun getKey ()Ljava/lang/String;
+	public final fun getLocale ()Ljava/lang/String;
+	public final fun getQuestion ()Ljava/lang/String;
+	public final fun getRoute ()Ljava/lang/String;
+	public final fun getScreenContext ()Lco/tracesource/sdk/help/HelpScreenContext;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/help/HelpAnswerResponse {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/util/List;
+	public final fun component6 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)Lco/tracesource/sdk/help/HelpAnswerResponse;
+	public static synthetic fun copy$default (Lco/tracesource/sdk/help/HelpAnswerResponse;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lco/tracesource/sdk/help/HelpAnswerResponse;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAnswer ()Ljava/lang/String;
+	public final fun getConversationId ()Ljava/lang/String;
+	public final fun getSteps ()Ljava/util/List;
+	public final fun getSuggestedTargetIds ()Ljava/util/List;
+	public final fun getSuggestedWalkthroughId ()Ljava/lang/String;
+	public final fun getSuggestedWalkthroughTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/help/HelpAnswerSource : java/lang/Enum {
+	public static final field LOCAL_MATCH Lco/tracesource/sdk/help/HelpAnswerSource;
+	public static final field REMOTE_AI Lco/tracesource/sdk/help/HelpAnswerSource;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lco/tracesource/sdk/help/HelpAnswerSource;
+	public static fun values ()[Lco/tracesource/sdk/help/HelpAnswerSource;
+}
+
+public final class co/tracesource/sdk/help/HelpConfig {
+	public static final field Companion Lco/tracesource/sdk/help/HelpConfig$Companion;
+	public static final field DEFAULT_BASE_URL Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Z
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;)Lco/tracesource/sdk/help/HelpConfig;
+	public static synthetic fun copy$default (Lco/tracesource/sdk/help/HelpConfig;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;ILjava/lang/Object;)Lco/tracesource/sdk/help/HelpConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAutoDiscover ()Z
+	public final fun getBaseUrl ()Ljava/lang/String;
+	public final fun getLocale ()Ljava/lang/String;
+	public final fun getNormalizedBaseUrl ()Ljava/lang/String;
+	public final fun getSiteKey ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/help/HelpConfig$Companion {
+}
+
+public abstract class co/tracesource/sdk/help/HelpException : java/lang/Exception {
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class co/tracesource/sdk/help/HelpException$ConnectionFailed : co/tracesource/sdk/help/HelpException {
+	public fun <init> ()V
+}
+
+public final class co/tracesource/sdk/help/HelpException$ServerError : co/tracesource/sdk/help/HelpException {
+	public fun <init> (I)V
+	public final fun getStatus ()I
+}
+
+public final class co/tracesource/sdk/help/HelpException$UnexpectedAnswer : co/tracesource/sdk/help/HelpException {
+	public fun <init> (I)V
+	public final fun getStatus ()I
+}
+
+public final class co/tracesource/sdk/help/HelpFeedbackEvent : java/lang/Enum {
+	public static final field HELPFUL Lco/tracesource/sdk/help/HelpFeedbackEvent;
+	public static final field NOT_HELPFUL Lco/tracesource/sdk/help/HelpFeedbackEvent;
+	public static final field WALKTHROUGH_COMPLETED Lco/tracesource/sdk/help/HelpFeedbackEvent;
+	public static final field WALKTHROUGH_SKIPPED Lco/tracesource/sdk/help/HelpFeedbackEvent;
+	public static final field WALKTHROUGH_STARTED Lco/tracesource/sdk/help/HelpFeedbackEvent;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWireValue ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lco/tracesource/sdk/help/HelpFeedbackEvent;
+	public static fun values ()[Lco/tracesource/sdk/help/HelpFeedbackEvent;
+}
+
+public final class co/tracesource/sdk/help/HelpFeedbackRequest {
+	public fun <init> (Ljava/lang/String;Lco/tracesource/sdk/help/HelpFeedbackEvent;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Lco/tracesource/sdk/help/HelpFeedbackEvent;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lco/tracesource/sdk/help/HelpFeedbackEvent;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Lco/tracesource/sdk/help/HelpFeedbackEvent;Ljava/lang/String;Ljava/lang/String;)Lco/tracesource/sdk/help/HelpFeedbackRequest;
+	public static synthetic fun copy$default (Lco/tracesource/sdk/help/HelpFeedbackRequest;Ljava/lang/String;Lco/tracesource/sdk/help/HelpFeedbackEvent;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lco/tracesource/sdk/help/HelpFeedbackRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEvent ()Lco/tracesource/sdk/help/HelpFeedbackEvent;
+	public final fun getKey ()Ljava/lang/String;
+	public final fun getRoute ()Ljava/lang/String;
+	public final fun getWalkthroughId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/help/HelpHubPresenter {
+	public fun <init> (Lco/tracesource/sdk/help/HelpConfig;Lkotlinx/coroutines/CoroutineScope;Lco/tracesource/sdk/help/HelpPlatform;Ljava/util/List;Lco/tracesource/sdk/help/HelpTransport;Lco/tracesource/sdk/help/HelpWalkthroughMatcher;Lco/tracesource/sdk/Session;)V
+	public synthetic fun <init> (Lco/tracesource/sdk/help/HelpConfig;Lkotlinx/coroutines/CoroutineScope;Lco/tracesource/sdk/help/HelpPlatform;Ljava/util/List;Lco/tracesource/sdk/help/HelpTransport;Lco/tracesource/sdk/help/HelpWalkthroughMatcher;Lco/tracesource/sdk/Session;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun ask (Ljava/lang/String;)V
+	public final fun askRemote (Ljava/lang/String;)V
+	public final fun bindToSession (Lco/tracesource/sdk/Session;)V
+	public final fun clearSession ()V
+	public final fun close ()V
+	public final fun dismissProblem ()V
+	public final fun getConfig ()Lco/tracesource/sdk/help/HelpConfig;
+	public final fun getPlatform ()Lco/tracesource/sdk/help/HelpPlatform;
+	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun nextStep ()V
+	public final fun open (Lco/tracesource/sdk/help/HelpTab;)V
+	public static synthetic fun open$default (Lco/tracesource/sdk/help/HelpHubPresenter;Lco/tracesource/sdk/help/HelpTab;ILjava/lang/Object;)V
+	public final fun previousStep ()V
+	public final fun recordFeedback (Lco/tracesource/sdk/help/HelpFeedbackEvent;Ljava/lang/String;Ljava/lang/String;)V
+	public static synthetic fun recordFeedback$default (Lco/tracesource/sdk/help/HelpHubPresenter;Lco/tracesource/sdk/help/HelpFeedbackEvent;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+	public final fun registerTarget (Lco/tracesource/sdk/help/HelpScreenTarget;Lco/tracesource/sdk/help/HelpTargetBounds;)V
+	public final fun replaceTargets (Ljava/util/List;)V
+	public final fun resetReportStatus ()V
+	public final fun selectTab (Lco/tracesource/sdk/help/HelpTab;)V
+	public final fun setWalkthroughs (Ljava/util/List;)V
+	public final fun skipWalkthrough ()V
+	public final fun startWalkthrough (Lco/tracesource/sdk/help/HelpWalkthrough;)V
+	public final fun startWalkthrough (Ljava/lang/String;)Z
+	public final fun submitReport (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun toggle ()V
+	public final fun unregisterTarget (Ljava/lang/String;)V
+	public final fun updateScreen (Ljava/lang/String;Ljava/lang/String;)V
+	public static synthetic fun updateScreen$default (Lco/tracesource/sdk/help/HelpHubPresenter;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+}
+
+public final class co/tracesource/sdk/help/HelpHubState {
+	public fun <init> ()V
+	public fun <init> (ZLco/tracesource/sdk/help/HelpTab;Ljava/util/List;ZLco/tracesource/sdk/help/HelpProblem;Ljava/util/List;Ljava/util/Set;Lco/tracesource/sdk/help/HelpWalkthrough;ILjava/util/Map;Ljava/lang/String;Ljava/lang/String;Lco/tracesource/sdk/help/HelpReportStatus;Ljava/lang/String;Z)V
+	public synthetic fun <init> (ZLco/tracesource/sdk/help/HelpTab;Ljava/util/List;ZLco/tracesource/sdk/help/HelpProblem;Ljava/util/List;Ljava/util/Set;Lco/tracesource/sdk/help/HelpWalkthrough;ILjava/util/Map;Ljava/lang/String;Ljava/lang/String;Lco/tracesource/sdk/help/HelpReportStatus;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component10 ()Ljava/util/Map;
+	public final fun component11 ()Ljava/lang/String;
+	public final fun component12 ()Ljava/lang/String;
+	public final fun component13 ()Lco/tracesource/sdk/help/HelpReportStatus;
+	public final fun component14 ()Ljava/lang/String;
+	public final fun component15 ()Z
+	public final fun component2 ()Lco/tracesource/sdk/help/HelpTab;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Z
+	public final fun component5 ()Lco/tracesource/sdk/help/HelpProblem;
+	public final fun component6 ()Ljava/util/List;
+	public final fun component7 ()Ljava/util/Set;
+	public final fun component8 ()Lco/tracesource/sdk/help/HelpWalkthrough;
+	public final fun component9 ()I
+	public final fun copy (ZLco/tracesource/sdk/help/HelpTab;Ljava/util/List;ZLco/tracesource/sdk/help/HelpProblem;Ljava/util/List;Ljava/util/Set;Lco/tracesource/sdk/help/HelpWalkthrough;ILjava/util/Map;Ljava/lang/String;Ljava/lang/String;Lco/tracesource/sdk/help/HelpReportStatus;Ljava/lang/String;Z)Lco/tracesource/sdk/help/HelpHubState;
+	public static synthetic fun copy$default (Lco/tracesource/sdk/help/HelpHubState;ZLco/tracesource/sdk/help/HelpTab;Ljava/util/List;ZLco/tracesource/sdk/help/HelpProblem;Ljava/util/List;Ljava/util/Set;Lco/tracesource/sdk/help/HelpWalkthrough;ILjava/util/Map;Ljava/lang/String;Ljava/lang/String;Lco/tracesource/sdk/help/HelpReportStatus;Ljava/lang/String;ZILjava/lang/Object;)Lco/tracesource/sdk/help/HelpHubState;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActiveTab ()Lco/tracesource/sdk/help/HelpTab;
+	public final fun getActiveTargetBounds ()Lco/tracesource/sdk/help/HelpTargetBounds;
+	public final fun getActiveWalkthrough ()Lco/tracesource/sdk/help/HelpWalkthrough;
+	public final fun getCompletedIds ()Ljava/util/Set;
+	public final fun getConversationId ()Ljava/lang/String;
+	public final fun getCurrentStep ()Lco/tracesource/sdk/help/HelpWalkthroughStep;
+	public final fun getCurrentStepIndex ()I
+	public final fun getProblem ()Lco/tracesource/sdk/help/HelpProblem;
+	public final fun getRegisteredTargets ()Ljava/util/Map;
+	public final fun getReportStatus ()Lco/tracesource/sdk/help/HelpReportStatus;
+	public final fun getRoute ()Ljava/lang/String;
+	public final fun getScreenTitle ()Ljava/lang/String;
+	public final fun getTurns ()Ljava/util/List;
+	public final fun getWalkthroughs ()Ljava/util/List;
+	public fun hashCode ()I
+	public final fun isAsking ()Z
+	public final fun isOpen ()Z
+	public final fun isSignedOut ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class co/tracesource/sdk/help/HelpMatchResult {
+}
+
+public final class co/tracesource/sdk/help/HelpMatchResult$NoMatch : co/tracesource/sdk/help/HelpMatchResult {
+	public static final field INSTANCE Lco/tracesource/sdk/help/HelpMatchResult$NoMatch;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/help/HelpMatchResult$SynthesizedTargetMatch : co/tracesource/sdk/help/HelpMatchResult {
+	public fun <init> (Lco/tracesource/sdk/help/HelpWalkthrough;Ljava/util/List;D)V
+	public final fun component1 ()Lco/tracesource/sdk/help/HelpWalkthrough;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()D
+	public final fun copy (Lco/tracesource/sdk/help/HelpWalkthrough;Ljava/util/List;D)Lco/tracesource/sdk/help/HelpMatchResult$SynthesizedTargetMatch;
+	public static synthetic fun copy$default (Lco/tracesource/sdk/help/HelpMatchResult$SynthesizedTargetMatch;Lco/tracesource/sdk/help/HelpWalkthrough;Ljava/util/List;DILjava/lang/Object;)Lco/tracesource/sdk/help/HelpMatchResult$SynthesizedTargetMatch;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getScore ()D
+	public final fun getTargets ()Ljava/util/List;
+	public final fun getWalkthrough ()Lco/tracesource/sdk/help/HelpWalkthrough;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/help/HelpMatchResult$WalkthroughMatch : co/tracesource/sdk/help/HelpMatchResult {
+	public fun <init> (Lco/tracesource/sdk/help/HelpWalkthrough;D)V
+	public final fun component1 ()Lco/tracesource/sdk/help/HelpWalkthrough;
+	public final fun component2 ()D
+	public final fun copy (Lco/tracesource/sdk/help/HelpWalkthrough;D)Lco/tracesource/sdk/help/HelpMatchResult$WalkthroughMatch;
+	public static synthetic fun copy$default (Lco/tracesource/sdk/help/HelpMatchResult$WalkthroughMatch;Lco/tracesource/sdk/help/HelpWalkthrough;DILjava/lang/Object;)Lco/tracesource/sdk/help/HelpMatchResult$WalkthroughMatch;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getScore ()D
+	public final fun getWalkthrough ()Lco/tracesource/sdk/help/HelpWalkthrough;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/help/HelpPlatform : java/lang/Enum {
+	public static final field ANDROID_COMPOSE Lco/tracesource/sdk/help/HelpPlatform;
+	public static final field ANDROID_XML Lco/tracesource/sdk/help/HelpPlatform;
+	public static final field IOS_SWIFTUI Lco/tracesource/sdk/help/HelpPlatform;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWireValue ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lco/tracesource/sdk/help/HelpPlatform;
+	public static fun values ()[Lco/tracesource/sdk/help/HelpPlatform;
+}
+
+public final class co/tracesource/sdk/help/HelpPrivacySanitizer {
+	public static final field INSTANCE Lco/tracesource/sdk/help/HelpPrivacySanitizer;
+	public static final field MAX_LABEL_LENGTH I
+	public static final field MAX_ROLE_LENGTH I
+	public static final field MAX_ROUTE_LENGTH I
+	public static final field MAX_SCREEN_TITLE_LENGTH I
+	public static final field MAX_SECTION_LENGTH I
+	public static final field MAX_TARGETS I
+	public final fun isValidTargetId (Ljava/lang/String;)Z
+	public final fun sanitizeRoute (Ljava/lang/String;)Ljava/lang/String;
+	public final fun sanitizeScreenContext (Ljava/lang/String;Ljava/lang/String;Lco/tracesource/sdk/help/HelpPlatform;Ljava/util/Collection;Ljava/util/Collection;)Lco/tracesource/sdk/help/HelpScreenContext;
+	public final fun sanitizeTarget (Lco/tracesource/sdk/help/HelpScreenTarget;)Lco/tracesource/sdk/help/HelpScreenTarget;
+	public final fun sanitizeTargetId (Ljava/lang/String;)Ljava/lang/String;
+	public final fun sanitizeTargets (Ljava/util/Collection;)Ljava/util/List;
+	public final fun sanitizeText (Ljava/lang/String;I)Ljava/lang/String;
+	public static synthetic fun sanitizeText$default (Lco/tracesource/sdk/help/HelpPrivacySanitizer;Ljava/lang/String;IILjava/lang/Object;)Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/help/HelpProblem : java/lang/Enum {
+	public static final field OFFLINE Lco/tracesource/sdk/help/HelpProblem;
+	public static final field OTHER Lco/tracesource/sdk/help/HelpProblem;
+	public static final field SERVER_ERROR Lco/tracesource/sdk/help/HelpProblem;
+	public static final field SIGNED_OUT Lco/tracesource/sdk/help/HelpProblem;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lco/tracesource/sdk/help/HelpProblem;
+	public static fun values ()[Lco/tracesource/sdk/help/HelpProblem;
+}
+
+public final class co/tracesource/sdk/help/HelpRegisteredTarget {
+	public fun <init> (Lco/tracesource/sdk/help/HelpScreenTarget;Lco/tracesource/sdk/help/HelpTargetBounds;)V
+	public final fun component1 ()Lco/tracesource/sdk/help/HelpScreenTarget;
+	public final fun component2 ()Lco/tracesource/sdk/help/HelpTargetBounds;
+	public final fun copy (Lco/tracesource/sdk/help/HelpScreenTarget;Lco/tracesource/sdk/help/HelpTargetBounds;)Lco/tracesource/sdk/help/HelpRegisteredTarget;
+	public static synthetic fun copy$default (Lco/tracesource/sdk/help/HelpRegisteredTarget;Lco/tracesource/sdk/help/HelpScreenTarget;Lco/tracesource/sdk/help/HelpTargetBounds;ILjava/lang/Object;)Lco/tracesource/sdk/help/HelpRegisteredTarget;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBounds ()Lco/tracesource/sdk/help/HelpTargetBounds;
+	public final fun getTarget ()Lco/tracesource/sdk/help/HelpScreenTarget;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/help/HelpReportRequest {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lco/tracesource/sdk/help/HelpReportRequest;
+	public static synthetic fun copy$default (Lco/tracesource/sdk/help/HelpReportRequest;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lco/tracesource/sdk/help/HelpReportRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDetails ()Ljava/lang/String;
+	public final fun getKey ()Ljava/lang/String;
+	public final fun getRoute ()Ljava/lang/String;
+	public final fun getSummary ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/help/HelpReportStatus : java/lang/Enum {
+	public static final field FAILED Lco/tracesource/sdk/help/HelpReportStatus;
+	public static final field IDLE Lco/tracesource/sdk/help/HelpReportStatus;
+	public static final field SUBMITTED Lco/tracesource/sdk/help/HelpReportStatus;
+	public static final field SUBMITTING Lco/tracesource/sdk/help/HelpReportStatus;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lco/tracesource/sdk/help/HelpReportStatus;
+	public static fun values ()[Lco/tracesource/sdk/help/HelpReportStatus;
+}
+
+public final class co/tracesource/sdk/help/HelpScreenContext {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lco/tracesource/sdk/help/HelpPlatform;Ljava/util/List;Ljava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lco/tracesource/sdk/help/HelpPlatform;
+	public final fun component4 ()Ljava/util/List;
+	public final fun component5 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lco/tracesource/sdk/help/HelpPlatform;Ljava/util/List;Ljava/util/List;)Lco/tracesource/sdk/help/HelpScreenContext;
+	public static synthetic fun copy$default (Lco/tracesource/sdk/help/HelpScreenContext;Ljava/lang/String;Ljava/lang/String;Lco/tracesource/sdk/help/HelpPlatform;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lco/tracesource/sdk/help/HelpScreenContext;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAvailableWalkthroughs ()Ljava/util/List;
+	public final fun getPlatform ()Lco/tracesource/sdk/help/HelpPlatform;
+	public final fun getRoute ()Ljava/lang/String;
+	public final fun getScreenTitle ()Ljava/lang/String;
+	public final fun getTargets ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/help/HelpScreenTarget {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lco/tracesource/sdk/help/HelpScreenTarget;
+	public static synthetic fun copy$default (Lco/tracesource/sdk/help/HelpScreenTarget;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lco/tracesource/sdk/help/HelpScreenTarget;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getRole ()Ljava/lang/String;
+	public final fun getSection ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/help/HelpTab : java/lang/Enum {
+	public static final field GUIDE Lco/tracesource/sdk/help/HelpTab;
+	public static final field REPORT Lco/tracesource/sdk/help/HelpTab;
+	public static final field WALKTHROUGHS Lco/tracesource/sdk/help/HelpTab;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lco/tracesource/sdk/help/HelpTab;
+	public static fun values ()[Lco/tracesource/sdk/help/HelpTab;
+}
+
+public final class co/tracesource/sdk/help/HelpTargetBounds {
+	public fun <init> (FFFF)V
+	public final fun component1 ()F
+	public final fun component2 ()F
+	public final fun component3 ()F
+	public final fun component4 ()F
+	public final fun copy (FFFF)Lco/tracesource/sdk/help/HelpTargetBounds;
+	public static synthetic fun copy$default (Lco/tracesource/sdk/help/HelpTargetBounds;FFFFILjava/lang/Object;)Lco/tracesource/sdk/help/HelpTargetBounds;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBottom ()F
+	public final fun getCenterX ()F
+	public final fun getCenterY ()F
+	public final fun getHeight ()F
+	public final fun getLeft ()F
+	public final fun getRight ()F
+	public final fun getTop ()F
+	public final fun getWidth ()F
+	public fun hashCode ()I
+	public final fun isValid ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class co/tracesource/sdk/help/HelpTransport {
+	public abstract fun answer (Lco/tracesource/sdk/help/HelpAnswerRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun feedback (Lco/tracesource/sdk/help/HelpFeedbackRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun report (Lco/tracesource/sdk/help/HelpReportRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class co/tracesource/sdk/help/HelpTurn {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lco/tracesource/sdk/help/HelpAnswerSource;Lco/tracesource/sdk/help/HelpWalkthrough;Lco/tracesource/sdk/help/HelpFeedbackEvent;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lco/tracesource/sdk/help/HelpAnswerSource;Lco/tracesource/sdk/help/HelpWalkthrough;Lco/tracesource/sdk/help/HelpFeedbackEvent;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lco/tracesource/sdk/help/HelpAnswerSource;
+	public final fun component5 ()Lco/tracesource/sdk/help/HelpWalkthrough;
+	public final fun component6 ()Lco/tracesource/sdk/help/HelpFeedbackEvent;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lco/tracesource/sdk/help/HelpAnswerSource;Lco/tracesource/sdk/help/HelpWalkthrough;Lco/tracesource/sdk/help/HelpFeedbackEvent;)Lco/tracesource/sdk/help/HelpTurn;
+	public static synthetic fun copy$default (Lco/tracesource/sdk/help/HelpTurn;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lco/tracesource/sdk/help/HelpAnswerSource;Lco/tracesource/sdk/help/HelpWalkthrough;Lco/tracesource/sdk/help/HelpFeedbackEvent;ILjava/lang/Object;)Lco/tracesource/sdk/help/HelpTurn;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAnswer ()Ljava/lang/String;
+	public final fun getFeedbackGiven ()Lco/tracesource/sdk/help/HelpFeedbackEvent;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getQuestion ()Ljava/lang/String;
+	public final fun getSource ()Lco/tracesource/sdk/help/HelpAnswerSource;
+	public final fun getSuggestedWalkthrough ()Lco/tracesource/sdk/help/HelpWalkthrough;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/help/HelpWalkthrough {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)Lco/tracesource/sdk/help/HelpWalkthrough;
+	public static synthetic fun copy$default (Lco/tracesource/sdk/help/HelpWalkthrough;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lco/tracesource/sdk/help/HelpWalkthrough;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getSteps ()Ljava/util/List;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/help/HelpWalkthroughMatcher {
+	public static final field Companion Lco/tracesource/sdk/help/HelpWalkthroughMatcher$Companion;
+	public static final field DEFAULT_MIN_SCORE D
+	public fun <init> ()V
+	public fun <init> (DDD)V
+	public synthetic fun <init> (DDDILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun match (Ljava/lang/String;Ljava/util/List;Ljava/util/List;)Lco/tracesource/sdk/help/HelpMatchResult;
+}
+
+public final class co/tracesource/sdk/help/HelpWalkthroughMatcher$Companion {
+}
+
+public final class co/tracesource/sdk/help/HelpWalkthroughStep {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lco/tracesource/sdk/help/HelpWalkthroughStep;
+	public static synthetic fun copy$default (Lco/tracesource/sdk/help/HelpWalkthroughStep;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lco/tracesource/sdk/help/HelpWalkthroughStep;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBody ()Ljava/lang/String;
+	public final fun getRouteHint ()Ljava/lang/String;
+	public final fun getTargetId ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/help/HelpWalkthroughSummary {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;I)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()I
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;I)Lco/tracesource/sdk/help/HelpWalkthroughSummary;
+	public static synthetic fun copy$default (Lco/tracesource/sdk/help/HelpWalkthroughSummary;Ljava/lang/String;Ljava/lang/String;IILjava/lang/Object;)Lco/tracesource/sdk/help/HelpWalkthroughSummary;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getStepCount ()I
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class co/tracesource/sdk/help/HttpHelpTransport : co/tracesource/sdk/help/HelpTransport {
+	public static final field ANSWER_PATH Ljava/lang/String;
+	public static final field Companion Lco/tracesource/sdk/help/HttpHelpTransport$Companion;
+	public static final field FEEDBACK_PATH Ljava/lang/String;
+	public static final field REPORT_PATH Ljava/lang/String;
+	public fun <init> (Lco/tracesource/sdk/help/HelpConfig;Lio/ktor/client/HttpClient;)V
+	public synthetic fun <init> (Lco/tracesource/sdk/help/HelpConfig;Lio/ktor/client/HttpClient;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun answer (Lco/tracesource/sdk/help/HelpAnswerRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun feedback (Lco/tracesource/sdk/help/HelpFeedbackRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun report (Lco/tracesource/sdk/help/HelpReportRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class co/tracesource/sdk/help/HttpHelpTransport$Companion {
+}
+

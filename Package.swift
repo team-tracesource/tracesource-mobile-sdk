@@ -14,6 +14,8 @@ let package = Package(
         .library(name: "TraceSourceSchedulingUI", targets: ["TraceSourceSchedulingUI"]),
         .library(name: "TraceSight", targets: ["TraceSight"]),
         .library(name: "TraceSightUI", targets: ["TraceSightUI"]),
+        .library(name: "TraceSourceHelp", targets: ["TraceSourceHelp"]),
+        .library(name: "TraceSourceHelpUI", targets: ["TraceSourceHelpUI"]),
     ],
     targets: [
         .binaryTarget(
@@ -50,9 +52,19 @@ let package = Package(
             dependencies: ["TraceSight", "TraceSourceUI"],
             path: "swift/Sources/TraceSightUI"
         ),
+        .target(
+            name: "TraceSourceHelp",
+            path: "swift/Sources/TraceSourceHelp",
+            resources: [.process("PrivacyInfo.xcprivacy")]
+        ),
+        .target(
+            name: "TraceSourceHelpUI",
+            dependencies: ["TraceSourceHelp", "TraceSourceUI"],
+            path: "swift/Sources/TraceSourceHelpUI"
+        ),
         .testTarget(
             name: "TraceSourceTests",
-            dependencies: ["TraceSourceSchedulingUI", "TraceSightUI"],
+            dependencies: ["TraceSourceSchedulingUI", "TraceSightUI", "TraceSourceHelpUI"],
             path: "swift/Tests/TraceSourceTests"
         ),
     ]
