@@ -1,0 +1,8 @@
+jdk:
+  - openjdk17
+
+before_install:
+  - if [ -n "$ANDROID_HOME" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true; "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null 2>&1 || true; fi
+
+install:
+  - ./gradlew :core:publishToMavenLocal :ui:publishToMavenLocal :scheduling:publishToMavenLocal :scheduling-ui:publishToMavenLocal :tracesight:publishToMavenLocal :tracesight-camera:publishToMavenLocal :tracesight-ui:publishToMavenLocal :help:publishToMavenLocal :help-compose:publishToMavenLocal :help-xml:publishToMavenLocal -x test -Pgroup="$GROUP" -Pversion="$VERSION" -Pkotlin.native.ignoreDisabledTargets=true --no-daemon --stacktrace

@@ -20,7 +20,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "TraceSourceKit",
-            path: "apple/build/XCFrameworks/release/TraceSourceKit.xcframework"
+            url: "https://github.com/team-tracesource/tracesource-mobile-sdk/releases/download/v0.1.0/TraceSourceKit.xcframework.zip",
+            checksum: "cb7df9263f3e37faea46b800ebca4f2c098b157ff36a1e76ce444a591ba67c4b"
         ),
         .target(
             name: "TraceSourceCore",
